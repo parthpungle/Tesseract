@@ -15,6 +15,13 @@
       "when": 1796541275803,
       "tag": "0001_timescale_rls",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796543470008,
+      "tag": "0002_pipeline_runs",
+      "breakpoints": true
     }
   ]
 }

@@ -30,6 +30,7 @@ describe("migrations", () => {
         "metrics",
         "notification_channels",
         "organizations",
+        "pipeline_runs",
         "policies",
         "resources",
         "simulation_events",

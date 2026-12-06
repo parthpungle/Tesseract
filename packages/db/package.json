@@ -5,7 +5,8 @@
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
-    "./schema": "./src/schema.ts"
+    "./schema": "./src/schema.ts",
+    "./testing": "./src/test-utils.ts"
   },
   "scripts": {
     "typecheck": "tsc -p tsconfig.json",

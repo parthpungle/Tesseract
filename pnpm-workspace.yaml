@@ -10,3 +10,7 @@ packages:
 allowBuilds:
   esbuild: true
   mongodb-memory-server: false
+  # Only a version-compat check for its optional CLI; the runtime needs no build.
+  protobufjs: false
+  # BullMQ → msgpackr: optional native accelerator with prebuilds and a JS fallback.
+  msgpackr-extract: false

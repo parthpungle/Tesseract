@@ -1,0 +1,31 @@
+{
+  "name": "@cloudsnip/pipeline",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./redis": "./src/redis.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@cloudsnip/cloud": "workspace:*",
+    "@cloudsnip/db": "workspace:*",
+    "@cloudsnip/intelligence": "workspace:*",
+    "@cloudsnip/shared": "workspace:*",
+    "@socket.io/redis-emitter": "^5.1.0",
+    "bullmq": "^5.81.6",
+    "drizzle-orm": "^0.44.0",
+    "ioredis": "^5.11.1",
+    "zod": "^4.1.0"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.3.7",
+    "@types/node": "^22.19.15",
+    "typescript": "^5.9.3",
+    "vitest": "^3.2.0"
+  }
+}

@@ -1,0 +1,100 @@
+/**
+ * Wires the jobs to a queue.
+ *
+ *  - `createPipeline(deps)` is the consumer side (apps/worker, or the API
+ *    with an embedded worker): job handlers plus the repeat schedules.
+ *  - `pipelineClient(queue)` is the producer side the API uses to request
+ *    scans, executions, rollbacks and simulations.
+ */
+
+import { organizations } from "@cloudsnip/db";
+import { type Ctx, makeCtx, type PipelineDeps } from "./context";
+import { collect, scanOrg, tick } from "./jobs/collect";
+import { detect } from "./jobs/detect";
+import { checkBudgets, prune, runIntelligence } from "./jobs/governance";
+import { execute, expireAction, plan, rollback, sweep } from "./jobs/remediate";
+import type { JobHandlers, JobQueue } from "./queue";
+import { type SimulationScenario, simulate } from "./simulation";
+
+const PRUNE_EVERY_MS = 6 * 3_600_000;
+
+export function createHandlers(ctx: Ctx): JobHandlers {
+  return {
+    tick: async () => ({ ...(await tick(ctx)), ...(await sweep(ctx)) }),
+    scan: ({ orgId }) => scanOrg(ctx, orgId),
+    collect: ({ orgId, accountId }) => collect(ctx, orgId, accountId),
+    detect: ({ orgId }) => detect(ctx, orgId),
+    plan: ({ orgId }) => plan(ctx, orgId),
+    execute: ({ orgId, actionId }, job) => execute(ctx, orgId, actionId, job),
+    rollback: ({ orgId, actionId, requestedBy }) => rollback(ctx, orgId, actionId, requestedBy),
+    "expire-action": ({ orgId, actionId }) => expireAction(ctx, orgId, actionId),
+    budgets: ({ orgId }) => checkBudgets(ctx, orgId),
+    intelligence: ({ orgId }) => runIntelligence(ctx, orgId),
+    simulate: ({ orgId, scenario, trigger }) => simulate(ctx, orgId, scenario, trigger),
+    "simulate-tick": async () => {
+      const orgs = await ctx.db.select({ id: organizations.id }).from(organizations);
+      for (const { id } of orgs) {
+        await ctx.queue.add(
+          "simulate",
+          { orgId: id, scenario: null, trigger: "auto" },
+          { attempts: 1 },
+        );
+      }
+      return { orgs: orgs.length };
+    },
+    prune: () => prune(ctx),
+  };
+}
+
+export function createPipeline(deps: PipelineDeps) {
+  const ctx = makeCtx(deps);
+  const handlers = createHandlers(ctx);
+  return {
+    ctx,
+    handlers,
+    /** Start consuming jobs and register the schedules. */
+    async start({ runNow = true }: { runNow?: boolean } = {}) {
+      ctx.queue.process(handlers);
+      await ctx.queue.repeat("tick", {}, ctx.config.collectIntervalMs, "tick");
+      await ctx.queue.repeat("prune", {}, PRUNE_EVERY_MS, "prune");
+      if (ctx.config.simulationIntervalMs) {
+        await ctx.queue.repeat(
+          "simulate-tick",
+          {},
+          ctx.config.simulationIntervalMs,
+          "simulate-tick",
+        );
+      }
+      if (runNow) await ctx.queue.add("tick", {}, { jobId: `tick:start:${Date.now()}` });
+      ctx.logger.info(
+        {
+          cloudMode: ctx.config.cloudMode,
+          collectIntervalMs: ctx.config.collectIntervalMs,
+          ml: ctx.config.mlServiceUrl ?? "off",
+          dryRun: ctx.config.dryRun,
+        },
+        "pipeline started",
+      );
+    },
+  };
+}
+
+export type Pipeline = ReturnType<typeof createPipeline>;
+
+export function pipelineClient(queue: JobQueue) {
+  return {
+    scan: (orgId: string) => queue.add("scan", { orgId }, { jobId: `scan:${orgId}` }),
+    execute: (orgId: string, actionId: string) =>
+      queue.add("execute", { orgId, actionId }, { jobId: `execute:${actionId}` }),
+    rollback: (orgId: string, actionId: string, requestedBy: string | null) =>
+      queue.add(
+        "rollback",
+        { orgId, actionId, requestedBy },
+        { jobId: `rollback:${actionId}`, attempts: 1 },
+      ),
+    simulate: (orgId: string, scenario: SimulationScenario | null) =>
+      queue.add("simulate", { orgId, scenario, trigger: "manual" }, { attempts: 1 }),
+  };
+}
+
+export type PipelineClient = ReturnType<typeof pipelineClient>;

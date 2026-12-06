@@ -141,17 +141,24 @@ describe("migrateFromMongo (end to end)", () => {
         unit: "Percent",
       })),
     );
-    await m
-      .collection("costsummaries")
-      .insertMany([
-        {
-          time: t0,
-          service: "Compute Engine",
-          total_cost: 1.2,
-          currency: "USD",
-          resource_count: 1,
-        },
-      ]);
+    await m.collection("metrics").insertMany(
+      [0, 1, 2].map((i) => ({
+        time: new Date(t0.getTime() + i * 3_600_000),
+        resource_id: "vm-1",
+        resource_type: "compute",
+        metric_name: "estimated_cost",
+        value: 0.05,
+      })),
+    );
+    await m.collection("costsummaries").insertMany([
+      {
+        time: t0,
+        service: "Compute Engine",
+        total_cost: 1.2,
+        currency: "USD",
+        resource_count: 1,
+      },
+    ]);
     await m.collection("anomalies").insertMany([
       {
         _id: anomalyId,
@@ -184,23 +191,19 @@ describe("migrateFromMongo (end to end)", () => {
       },
       { resource_id: "vm-1", resource_type: "compute", action_type: "teleport", status: "success" },
     ]);
-    await m
-      .collection("budgets")
-      .insertOne({
-        name: "All",
-        resource_type: "all",
-        monthly_limit: 100,
-        alert_thresholds: [50, 80, 100],
-        alerts_sent: [50],
-      });
-    await m
-      .collection("simulationevents")
-      .insertOne({
-        scenario: "idle_instance",
-        resource_id: "vm-1",
-        description: "demo",
-        triggered_by: "manual",
-      });
+    await m.collection("budgets").insertOne({
+      name: "All",
+      resource_type: "all",
+      monthly_limit: 100,
+      alert_thresholds: [50, 80, 100],
+      alerts_sent: [50],
+    });
+    await m.collection("simulationevents").insertOne({
+      scenario: "idle_instance",
+      resource_id: "vm-1",
+      description: "demo",
+      triggered_by: "manual",
+    });
   }, 120_000);
 
   afterAll(async () => {
@@ -219,6 +222,7 @@ describe("migrateFromMongo (end to end)", () => {
       placeholder_resources: 1,
       metrics: 25,
       cost_samples: 1,
+      resource_cost_samples: 3,
       anomalies: 2,
       actions: 1,
       budgets: 1,
@@ -261,7 +265,7 @@ describe("migrateFromMongo (end to end)", () => {
     expect(report.inserted.policies).toBeUndefined();
 
     expect(await pg.db.select().from(metrics)).toHaveLength(26);
-    expect(await pg.db.select().from(costSamples)).toHaveLength(1);
+    expect(await pg.db.select().from(costSamples)).toHaveLength(4);
     expect(await pg.db.select().from(anomalies)).toHaveLength(2);
     expect(await pg.db.select().from(actions)).toHaveLength(1);
     expect(await pg.db.select().from(budgets)).toHaveLength(1);

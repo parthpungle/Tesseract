@@ -1,0 +1,165 @@
+import type { Database } from "@cloudsnip/db";
+import type { PipelineClient } from "@cloudsnip/pipeline";
+import cors from "@fastify/cors";
+import helmet from "@fastify/helmet";
+import rateLimit from "@fastify/rate-limit";
+import swagger from "@fastify/swagger";
+import swaggerUi from "@fastify/swagger-ui";
+import Fastify, { type FastifyServerOptions } from "fastify";
+import {
+  hasZodFastifySchemaValidationErrors,
+  isResponseSerializationError,
+  jsonSchemaTransform,
+  jsonSchemaTransformObject,
+  serializerCompiler,
+  validatorCompiler,
+  type ZodTypeProvider,
+} from "fastify-type-provider-zod";
+import type { Config } from "./config";
+import { HttpError } from "./lib/http-errors";
+import { ORG_HEADER, tenantPlugin } from "./plugins/tenant";
+import { actionsRoutes } from "./routes/actions";
+import { analyticsRoutes } from "./routes/analytics";
+import { anomaliesRoutes } from "./routes/anomalies";
+import { budgetsRoutes } from "./routes/budgets";
+import { complianceRoutes } from "./routes/compliance";
+import { costsRoutes } from "./routes/costs";
+import { dashboardRoutes } from "./routes/dashboard";
+import { healthRoutes } from "./routes/health";
+import { kpiRoutes } from "./routes/kpis";
+import { recommendationsRoutes } from "./routes/recommendations";
+import { resourcesRoutes } from "./routes/resources";
+import { simulationRoutes } from "./routes/simulation";
+import { whatIfRoutes } from "./routes/what-if";
+
+export interface AppDeps {
+  db: Database;
+  config: Config;
+  logger?: FastifyServerOptions["logger"];
+  /** Enqueues background jobs. Null: scan/rollback/simulation answer 503. */
+  jobs?: PipelineClient | null;
+}
+
+declare module "fastify" {
+  interface FastifyInstance {
+    jobs: PipelineClient | null;
+  }
+}
+
+export async function buildApp({ db, config, logger, jobs = null }: AppDeps) {
+  const app = Fastify({
+    logger: logger ?? { level: config.LOG_LEVEL },
+    trustProxy: true,
+  }).withTypeProvider<ZodTypeProvider>();
+
+  app.decorate("jobs", jobs);
+  app.setValidatorCompiler(validatorCompiler);
+  app.setSerializerCompiler(serializerCompiler);
+
+  app.setErrorHandler((err, req, reply) => {
+    if (hasZodFastifySchemaValidationErrors(err)) {
+      return reply.code(400).send({
+        statusCode: 400,
+        error: "Bad Request",
+        message: "Request doesn't match the schema",
+        details: err.validation,
+      });
+    }
+    if (isResponseSerializationError(err)) {
+      req.log.error({ issues: err.cause.issues }, "response failed schema");
+      return reply.code(500).send({
+        statusCode: 500,
+        error: "Internal Server Error",
+        message: "Response doesn't match the schema",
+      });
+    }
+    if (err instanceof HttpError) {
+      return reply.code(err.statusCode).send({
+        statusCode: err.statusCode,
+        error: httpReason(err.statusCode),
+        message: err.message,
+        ...(err.details === undefined ? {} : { details: err.details }),
+      });
+    }
+    const status = (err as { statusCode?: number }).statusCode ?? 500;
+    if (status >= 500) req.log.error(err);
+    return reply.code(status).send({
+      statusCode: status,
+      error: httpReason(status),
+      message:
+        status >= 500 && config.NODE_ENV === "production"
+          ? "Internal Server Error"
+          : (err as Error).message,
+    });
+  });
+
+  await app.register(helmet, {
+    // Swagger UI needs inline scripts/styles; the API itself serves JSON only.
+    contentSecurityPolicy: false,
+  });
+  await app.register(cors, {
+    origin: config.CORS_ORIGINS.split(",").map((o) => o.trim()),
+    allowedHeaders: ["content-type", "authorization", ORG_HEADER],
+  });
+  await app.register(rateLimit, { max: config.RATE_LIMIT_MAX, timeWindow: "1 minute" });
+
+  await app.register(swagger, {
+    openapi: {
+      info: {
+        title: "CloudSnip API",
+        version: "0.2.0",
+        description: "Cloud cost anomaly detection, remediation and FinOps analytics.",
+      },
+      components: {
+        securitySchemes: {
+          orgHeader: { type: "apiKey", in: "header", name: ORG_HEADER },
+        },
+      },
+      security: [{ orgHeader: [] }],
+    },
+    transform: jsonSchemaTransform,
+    transformObject: jsonSchemaTransformObject,
+  });
+  if (config.API_DOCS) {
+    await app.register(swaggerUi, { routePrefix: "/docs" });
+  }
+
+  await app.register(tenantPlugin, { db, config });
+
+  await app.register(healthRoutes, { config });
+  await app.register(
+    async (api) => {
+      await api.register(dashboardRoutes, { prefix: "/dashboard", config });
+      await api.register(resourcesRoutes, { prefix: "/resources" });
+      await api.register(anomaliesRoutes, { prefix: "/anomalies" });
+      await api.register(actionsRoutes, { prefix: "/actions" });
+      await api.register(budgetsRoutes, { prefix: "/budgets" });
+      await api.register(costsRoutes, { prefix: "/costs" });
+      await api.register(whatIfRoutes, { prefix: "/costs/what-if" });
+      await api.register(complianceRoutes, { prefix: "/compliance" });
+      await api.register(recommendationsRoutes, { prefix: "/recommendations" });
+      await api.register(analyticsRoutes, { prefix: "/analytics" });
+      await api.register(kpiRoutes, { prefix: "/analytics/kpis" });
+      await api.register(simulationRoutes, { prefix: "/simulation" });
+    },
+    { prefix: "/api" },
+  );
+
+  return app;
+}
+
+export type App = Awaited<ReturnType<typeof buildApp>>;
+
+function httpReason(status: number): string {
+  const reasons: Record<number, string> = {
+    400: "Bad Request",
+    401: "Unauthorized",
+    403: "Forbidden",
+    404: "Not Found",
+    409: "Conflict",
+    429: "Too Many Requests",
+    501: "Not Implemented",
+    503: "Service Unavailable",
+  };
+  return reasons[status] ?? (status >= 500 ? "Internal Server Error" : "Error");
+}

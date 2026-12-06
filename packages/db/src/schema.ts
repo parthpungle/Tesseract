@@ -56,6 +56,17 @@ export const simulationTriggerEnum = pgEnum("simulation_trigger", values(Simulat
 export const anomalyFeedbackEnum = pgEnum("anomaly_feedback", ["confirmed", "not_an_issue"]);
 export const actorTypeEnum = pgEnum("actor_type", ["system", "user", "slack", "teams"]);
 export const notificationKindEnum = pgEnum("notification_kind", ["slack", "teams", "email"]);
+export const detectionSourceEnum = pgEnum("detection_source", [
+  "ml",
+  "rules",
+  "ml+rules",
+  "legacy",
+]);
+export const pipelineRunStatusEnum = pgEnum("pipeline_run_status", [
+  "running",
+  "success",
+  "failed",
+]);
 
 const id = () => uuid("id").primaryKey().defaultRandom();
 const tsz = (name: string) => timestamp(name, { withTimezone: true });
@@ -183,7 +194,10 @@ export const costSamples = pgTable(
     orgId: uuid("org_id").notNull(),
     cloudAccountId: uuid("cloud_account_id"),
     service: text("service").notNull(),
-    /** Null for service-level rollups that are not tied to one resource. */
+    /**
+     * NULL = service-level rollup (billing export / costsummaries).
+     * Set = per-resource hourly cost estimate. Never sum the two kinds together.
+     */
     resourceId: uuid("resource_id"),
     cost: doublePrecision("cost").notNull(),
     currency: text("currency").notNull().default("USD"),
@@ -218,7 +232,10 @@ export const anomalies = pgTable(
       impact: string;
       confidenceStatement: string;
     }>(),
+    /** When the anomalous behaviour started in the data. detected_at − observed_at = detection latency. */
+    observedAt: tsz("observed_at"),
     detectedAt: tsz("detected_at").notNull().defaultNow(),
+    detectionSource: detectionSourceEnum("detection_source"),
     resolved: boolean("resolved").notNull().default(false),
     resolvedAt: tsz("resolved_at"),
     resolvedBy: text("resolved_by"),
@@ -359,6 +376,26 @@ export const simulationEvents = pgTable(
   (t) => [index("simulation_events_org_time_idx").on(t.orgId, t.triggeredAt.desc())],
 );
 
+/** One row per worker job run (collect, detect, remediate, …). Feeds pipeline status. */
+export const pipelineRuns = pgTable(
+  "pipeline_runs",
+  {
+    id: id(),
+    orgId: orgId(),
+    cloudAccountId: uuid("cloud_account_id").references(() => cloudAccounts.id, {
+      onDelete: "set null",
+    }),
+    kind: text("kind").notNull(),
+    status: pipelineRunStatusEnum("status").notNull().default("running"),
+    startedAt: tsz("started_at").notNull().defaultNow(),
+    finishedAt: tsz("finished_at"),
+    durationMs: integer("duration_ms"),
+    stats: jsonb("stats").$type<Record<string, number>>().notNull().default({}),
+    error: text("error"),
+  },
+  (t) => [index("pipeline_runs_org_kind_started_idx").on(t.orgId, t.kind, t.startedAt.desc())],
+);
+
 /** Tables protected by Row-Level Security on `org_id`. */
 export const TENANT_TABLES = [
   "cloud_accounts",
@@ -372,4 +409,5 @@ export const TENANT_TABLES = [
   "policies",
   "notification_channels",
   "simulation_events",
+  "pipeline_runs",
 ] as const;

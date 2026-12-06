@@ -21,7 +21,7 @@ import {
   SimulationTrigger,
   WorkloadProfile,
 } from "@cloudsnip/shared";
-import { eq, max } from "drizzle-orm";
+import { and, eq, isNotNull, isNull, max } from "drizzle-orm";
 import type { Db as MongoDb, ObjectId } from "mongodb";
 import type { Database } from "./client";
 import {
@@ -40,6 +40,18 @@ import {
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
 const NAMESPACE = "cloudsnip-mongo-migration";
+
+/** Legacy metric name holding a resource's hourly cost estimate. */
+const COST_METRIC = "estimated_cost";
+
+/** Same service names the legacy billing collector used. */
+const SERVICE_NAMES: Record<string, string> = {
+  compute: "Compute Engine",
+  cloud_function: "Cloud Functions",
+  gcs: "Cloud Storage",
+  disk: "Persistent Disk",
+  cloud_sql: "Cloud SQL",
+};
 
 /** Deterministic RFC 4122 v5-style UUID for a legacy Mongo document. */
 export function legacyUuid(collection: string, id: ObjectId | string): string {
@@ -142,6 +154,7 @@ export function mapAnomaly(doc: MongoDoc, orgId: string, resourceId: string) {
     description: typeof doc.description === "string" ? doc.description : null,
     explanation: mapExplanation(doc.explanation),
     detectedAt: date(doc.detected_at) ?? new Date(),
+    detectionSource: "legacy" as const,
     resolved: doc.resolved === true,
     resolvedAt: date(doc.resolved_at),
     resolvedBy: typeof doc.resolved_by === "string" ? doc.resolved_by : null,
@@ -275,7 +288,11 @@ export async function migrateFromMongo(
     bump(inserted, "metrics", metricBatch.length);
     metricBatch = [];
   };
-  const metricFilter = latestMetric ? { time: { $gt: latestMetric } } : {};
+  // Legacy per-resource cost lived in metrics as "estimated_cost"; it goes to cost_samples below.
+  const metricFilter = {
+    metric_name: { $ne: COST_METRIC },
+    ...(latestMetric ? { time: { $gt: latestMetric } } : {}),
+  };
   for await (const doc of mongo
     .collection<MongoDoc>("metrics")
     .find(metricFilter)
@@ -298,19 +315,62 @@ export async function migrateFromMongo(
   }
   await flushMetrics();
 
-  // Cost summaries → cost_samples (incremental)
-  const [{ latest: latestCost } = { latest: null }] = await db
-    .select({ latest: max(costSamples.time) })
-    .from(costSamples)
-    .where(eq(costSamples.orgId, orgId));
+  // Cost samples (incremental). Two kinds share the table:
+  //  - service rollups (resource_id NULL) from the legacy costsummaries collection
+  //  - per-resource hourly cost (resource_id set) from legacy "estimated_cost" metrics
+  const latestCostWhere = async (perResource: boolean) => {
+    const [row] = await db
+      .select({ latest: max(costSamples.time) })
+      .from(costSamples)
+      .where(
+        and(
+          eq(costSamples.orgId, orgId),
+          perResource ? isNotNull(costSamples.resourceId) : isNull(costSamples.resourceId),
+        ),
+      );
+    return row?.latest ?? null;
+  };
+  const latestServiceCost = await latestCostWhere(false);
+  const latestResourceCost = await latestCostWhere(true);
+
   let costBatch: (typeof costSamples.$inferInsert)[] = [];
+  let costBatchKey = "cost_samples";
   const flushCosts = async () => {
     if (costBatch.length === 0) return;
     await db.insert(costSamples).values(costBatch);
-    bump(inserted, "cost_samples", costBatch.length);
+    bump(inserted, costBatchKey, costBatch.length);
     costBatch = [];
   };
-  const costFilter = latestCost ? { time: { $gt: latestCost } } : {};
+
+  for await (const doc of mongo
+    .collection<MongoDoc>("metrics")
+    .find({
+      metric_name: COST_METRIC,
+      ...(latestResourceCost ? { time: { $gt: latestResourceCost } } : {}),
+    })
+    .sort({ time: 1 })) {
+    costBatchKey = "resource_cost_samples";
+    const resourceId = await resolveResource(doc.resource_id, doc.resource_type);
+    const cost = num(doc.value);
+    if (!resourceId || cost === null || !date(doc.time)) {
+      bump(skipped, "resource_cost_samples");
+      continue;
+    }
+    costBatch.push({
+      time: doc.time as Date,
+      orgId,
+      service: SERVICE_NAMES[String(doc.resource_type)] ?? String(doc.resource_type),
+      resourceId,
+      cost,
+      currency: "USD",
+      resourceCount: 1,
+    });
+    if (costBatch.length >= batchSize) await flushCosts();
+  }
+  await flushCosts();
+
+  costBatchKey = "cost_samples";
+  const costFilter = latestServiceCost ? { time: { $gt: latestServiceCost } } : {};
   for await (const doc of mongo
     .collection<MongoDoc>("costsummaries")
     .find(costFilter)
