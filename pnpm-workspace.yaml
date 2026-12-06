@@ -1,0 +1,12 @@
+# New workspace layout (see docs/STACK_PLAN.md).
+# The legacy `client/` and `server/` apps keep their own npm installs until
+# they are replaced by `apps/web` and `apps/api` in later phases.
+packages:
+  - "apps/*"
+  - "packages/*"
+
+# Install scripts: esbuild needs its native binary; mongodb-memory-server's
+# postinstall only pre-downloads mongod, which it also does lazily in tests.
+allowBuilds:
+  esbuild: true
+  mongodb-memory-server: false

@@ -1,0 +1,23 @@
+{
+  "name": "cloudsnip",
+  "private": true,
+  "packageManager": "pnpm@12.26.0",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "turbo run build",
+    "typecheck": "turbo run typecheck",
+    "test": "turbo run test",
+    "lint": "biome check packages",
+    "format": "biome format --write packages",
+    "db:generate": "pnpm --filter @cloudsnip/db db:generate",
+    "db:migrate": "pnpm --filter @cloudsnip/db db:migrate",
+    "db:migrate-from-mongo": "pnpm --filter @cloudsnip/db migrate:mongo"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.2.0",
+    "turbo": "^2.5.0",
+    "typescript": "^5.9.3"
+  }
+}

@@ -1,0 +1,375 @@
+/**
+ * CloudSnip Postgres schema (Drizzle ORM).
+ *
+ * - Every tenant-owned table carries `org_id`; Row-Level Security policies
+ *   (see drizzle/*_timescale_rls.sql) restrict rows to `app.current_org_id`.
+ * - `metrics` and `cost_samples` are time-series tables. When the
+ *   TimescaleDB extension is available they become hypertables with a
+ *   30-day retention policy on metrics and hourly/daily cost rollups.
+ *   They deliberately have no primary key or foreign keys so they can be
+ *   hypertables and so bulk ingest stays cheap.
+ */
+import {
+  ActionStatus,
+  ActionType,
+  AnomalyType,
+  CloudProvider,
+  CostClassification,
+  MemberRole,
+  ResourceType,
+  Severity,
+  SimulationTrigger,
+  WorkloadProfile,
+} from "@cloudsnip/shared";
+import { sql } from "drizzle-orm";
+import {
+  boolean,
+  doublePrecision,
+  index,
+  integer,
+  jsonb,
+  pgEnum,
+  pgTable,
+  primaryKey,
+  text,
+  timestamp,
+  uniqueIndex,
+  uuid,
+} from "drizzle-orm/pg-core";
+
+// ─── Enums (single source of truth: @cloudsnip/shared) ────────────────────────
+
+/** zod 4 exposes enum options as an array; Drizzle wants a non-empty tuple. */
+const values = <T extends string>(e: { options: readonly T[] }) =>
+  e.options as unknown as [T, ...T[]];
+
+export const cloudProviderEnum = pgEnum("cloud_provider", values(CloudProvider));
+export const resourceTypeEnum = pgEnum("resource_type", values(ResourceType));
+export const severityEnum = pgEnum("severity", values(Severity));
+export const anomalyTypeEnum = pgEnum("anomaly_type", values(AnomalyType));
+export const actionTypeEnum = pgEnum("action_type", values(ActionType));
+export const actionStatusEnum = pgEnum("action_status", values(ActionStatus));
+export const workloadProfileEnum = pgEnum("workload_profile", values(WorkloadProfile));
+export const costClassificationEnum = pgEnum("cost_classification", values(CostClassification));
+export const memberRoleEnum = pgEnum("member_role", values(MemberRole));
+export const simulationTriggerEnum = pgEnum("simulation_trigger", values(SimulationTrigger));
+export const anomalyFeedbackEnum = pgEnum("anomaly_feedback", ["confirmed", "not_an_issue"]);
+export const actorTypeEnum = pgEnum("actor_type", ["system", "user", "slack", "teams"]);
+export const notificationKindEnum = pgEnum("notification_kind", ["slack", "teams", "email"]);
+
+const id = () => uuid("id").primaryKey().defaultRandom();
+const tsz = (name: string) => timestamp(name, { withTimezone: true });
+const createdAt = () => tsz("created_at").notNull().defaultNow();
+const orgId = () =>
+  uuid("org_id")
+    .notNull()
+    .references(() => organizations.id, { onDelete: "cascade" });
+
+// ─── Tenancy & identity ───────────────────────────────────────────────────────
+
+export const organizations = pgTable("organizations", {
+  id: id(),
+  name: text("name").notNull(),
+  slug: text("slug").notNull().unique(),
+  createdAt: createdAt(),
+});
+
+export const users = pgTable("users", {
+  id: id(),
+  /** Subject id from the auth provider (WorkOS / Clerk). */
+  authSubject: text("auth_subject").unique(),
+  email: text("email").notNull().unique(),
+  name: text("name"),
+  createdAt: createdAt(),
+});
+
+export const memberships = pgTable(
+  "memberships",
+  {
+    orgId: orgId(),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    role: memberRoleEnum("role").notNull().default("viewer"),
+    createdAt: createdAt(),
+  },
+  (t) => [primaryKey({ columns: [t.orgId, t.userId] })],
+);
+
+export const cloudAccounts = pgTable(
+  "cloud_accounts",
+  {
+    id: id(),
+    orgId: orgId(),
+    provider: cloudProviderEnum("provider").notNull(),
+    /** GCP project id, AWS account id or Azure subscription id. */
+    externalId: text("external_id").notNull(),
+    displayName: text("display_name").notNull(),
+    defaultRegion: text("default_region"),
+    /** Reference to a secret (e.g. Secret Manager name), never the secret itself. */
+    credentialsRef: text("credentials_ref"),
+    enabled: boolean("enabled").notNull().default(true),
+    createdAt: createdAt(),
+  },
+  (t) => [uniqueIndex("cloud_accounts_org_provider_ext_uq").on(t.orgId, t.provider, t.externalId)],
+);
+
+// ─── Inventory ────────────────────────────────────────────────────────────────
+
+export const resources = pgTable(
+  "resources",
+  {
+    id: id(),
+    orgId: orgId(),
+    cloudAccountId: uuid("cloud_account_id").references(() => cloudAccounts.id, {
+      onDelete: "set null",
+    }),
+    externalId: text("external_id").notNull(),
+    resourceType: resourceTypeEnum("resource_type").notNull(),
+    name: text("name"),
+    status: text("status"),
+    region: text("region"),
+    tags: jsonb("tags").$type<Record<string, string>>().notNull().default({}),
+    hourlyCost: doublePrecision("hourly_cost").notNull().default(0),
+    instanceType: text("instance_type"),
+    workloadProfile: workloadProfileEnum("workload_profile"),
+    classification: costClassificationEnum("classification"),
+    predictedUsage: jsonb("predicted_usage").$type<{
+      next24hAvgCpu?: number;
+      next7dAvgCpu?: number;
+      trend?: string;
+      growthRate?: number;
+    }>(),
+    costContribution: doublePrecision("cost_contribution"),
+    efficiencyScore: doublePrecision("efficiency_score"),
+    metadata: jsonb("metadata").$type<Record<string, unknown>>().notNull().default({}),
+    firstSeen: tsz("first_seen").notNull().defaultNow(),
+    lastSeen: tsz("last_seen").notNull().defaultNow(),
+  },
+  (t) => [
+    uniqueIndex("resources_org_external_uq").on(t.orgId, t.externalId),
+    index("resources_org_type_idx").on(t.orgId, t.resourceType),
+    index("resources_org_classification_idx").on(t.orgId, t.classification),
+  ],
+);
+
+// ─── Time series (hypertables when TimescaleDB is present) ────────────────────
+
+export const metrics = pgTable(
+  "metrics",
+  {
+    time: tsz("time").notNull(),
+    orgId: uuid("org_id").notNull(),
+    resourceId: uuid("resource_id").notNull(),
+    metricName: text("metric_name").notNull(),
+    value: doublePrecision("value").notNull(),
+    unit: text("unit"),
+  },
+  (t) => [
+    index("metrics_org_resource_metric_time_idx").on(
+      t.orgId,
+      t.resourceId,
+      t.metricName,
+      t.time.desc(),
+    ),
+    index("metrics_time_idx").on(t.time.desc()),
+  ],
+);
+
+export const costSamples = pgTable(
+  "cost_samples",
+  {
+    time: tsz("time").notNull(),
+    orgId: uuid("org_id").notNull(),
+    cloudAccountId: uuid("cloud_account_id"),
+    service: text("service").notNull(),
+    /** Null for service-level rollups that are not tied to one resource. */
+    resourceId: uuid("resource_id"),
+    cost: doublePrecision("cost").notNull(),
+    currency: text("currency").notNull().default("USD"),
+    resourceCount: integer("resource_count").notNull().default(0),
+  },
+  (t) => [
+    index("cost_samples_org_service_time_idx").on(t.orgId, t.service, t.time.desc()),
+    index("cost_samples_org_resource_time_idx").on(t.orgId, t.resourceId, t.time.desc()),
+  ],
+);
+
+// ─── Detection & remediation ──────────────────────────────────────────────────
+
+export const anomalies = pgTable(
+  "anomalies",
+  {
+    id: id(),
+    orgId: orgId(),
+    resourceId: uuid("resource_id")
+      .notNull()
+      .references(() => resources.id, { onDelete: "cascade" }),
+    anomalyType: anomalyTypeEnum("anomaly_type").notNull(),
+    severity: severityEnum("severity").notNull().default("medium"),
+    score: doublePrecision("score").notNull(),
+    metricSnapshot: jsonb("metric_snapshot").$type<Record<string, number>>().notNull().default({}),
+    description: text("description"),
+    explanation: jsonb("explanation").$type<{
+      headline: string;
+      whatHappened: string;
+      whyItMatters: string;
+      whatWeDid: string;
+      impact: string;
+      confidenceStatement: string;
+    }>(),
+    detectedAt: tsz("detected_at").notNull().defaultNow(),
+    resolved: boolean("resolved").notNull().default(false),
+    resolvedAt: tsz("resolved_at"),
+    resolvedBy: text("resolved_by"),
+    feedback: anomalyFeedbackEnum("feedback"),
+  },
+  (t) => [
+    index("anomalies_org_detected_idx").on(t.orgId, t.detectedAt.desc()),
+    index("anomalies_org_open_idx").on(t.orgId, t.severity).where(sql`${t.resolved} = false`),
+    index("anomalies_resource_idx").on(t.resourceId),
+  ],
+);
+
+export const actions = pgTable(
+  "actions",
+  {
+    id: id(),
+    orgId: orgId(),
+    anomalyId: uuid("anomaly_id").references(() => anomalies.id, { onDelete: "set null" }),
+    resourceId: uuid("resource_id")
+      .notNull()
+      .references(() => resources.id, { onDelete: "cascade" }),
+    actionType: actionTypeEnum("action_type").notNull(),
+    status: actionStatusEnum("status").notNull().default("pending"),
+    policyReason: text("policy_reason"),
+    reversible: boolean("reversible").notNull(),
+    costBeforeHourly: doublePrecision("cost_before_hourly"),
+    costAfterHourly: doublePrecision("cost_after_hourly"),
+    savingsHourly: doublePrecision("savings_hourly"),
+    savingsMonthlyProjected: doublePrecision("savings_monthly_projected"),
+    /** Resource state captured before execution; input to rollback. */
+    stateBefore: jsonb("state_before").$type<Record<string, unknown>>(),
+    details: jsonb("details").$type<Record<string, unknown>>().notNull().default({}),
+    dryRun: boolean("dry_run").notNull().default(false),
+    /** Prevents the same remediation being queued twice by retried jobs. */
+    idempotencyKey: text("idempotency_key"),
+    requestedAt: tsz("requested_at").notNull().defaultNow(),
+    decidedAt: tsz("decided_at"),
+    decidedBy: uuid("decided_by").references(() => users.id, { onDelete: "set null" }),
+    executedAt: tsz("executed_at"),
+  },
+  (t) => [
+    uniqueIndex("actions_org_idempotency_uq").on(t.orgId, t.idempotencyKey),
+    index("actions_org_requested_idx").on(t.orgId, t.requestedAt.desc()),
+    index("actions_org_pending_idx").on(t.orgId).where(sql`${t.status} = 'pending_approval'`),
+    index("actions_resource_idx").on(t.resourceId),
+  ],
+);
+
+/** Append-only audit trail of every status change on an action. */
+export const actionEvents = pgTable(
+  "action_events",
+  {
+    id: id(),
+    orgId: orgId(),
+    actionId: uuid("action_id")
+      .notNull()
+      .references(() => actions.id, { onDelete: "cascade" }),
+    at: tsz("at").notNull().defaultNow(),
+    fromStatus: actionStatusEnum("from_status"),
+    toStatus: actionStatusEnum("to_status").notNull(),
+    actorType: actorTypeEnum("actor_type").notNull(),
+    actorUserId: uuid("actor_user_id").references(() => users.id, { onDelete: "set null" }),
+    note: text("note"),
+  },
+  (t) => [index("action_events_action_idx").on(t.actionId, t.at)],
+);
+
+// ─── Governance ───────────────────────────────────────────────────────────────
+
+export const budgets = pgTable(
+  "budgets",
+  {
+    id: id(),
+    orgId: orgId(),
+    name: text("name").notNull(),
+    /** Null = applies to all resource types. */
+    resourceType: resourceTypeEnum("resource_type"),
+    monthlyLimit: doublePrecision("monthly_limit").notNull(),
+    alertThresholds: integer("alert_thresholds").array().notNull().default(sql`ARRAY[50, 80, 100]`),
+    currentSpend: doublePrecision("current_spend").notNull().default(0),
+    alertsSent: integer("alerts_sent").array().notNull().default(sql`ARRAY[]::integer[]`),
+    lastChecked: tsz("last_checked"),
+    createdAt: createdAt(),
+  },
+  (t) => [index("budgets_org_idx").on(t.orgId)],
+);
+
+export const policies = pgTable(
+  "policies",
+  {
+    id: id(),
+    orgId: orgId(),
+    name: text("name").notNull(),
+    enabled: boolean("enabled").notNull().default(true),
+    /** Resources whose tags contain any of these key/value pairs are never auto-actioned. */
+    protectedTags: jsonb("protected_tags").$type<Record<string, string>>().notNull().default({}),
+    /** Action types allowed to run without approval. */
+    autoApproveActions: actionTypeEnum("auto_approve_actions")
+      .array()
+      .notNull()
+      .default(sql`ARRAY[]::action_type[]`),
+    minAutoConfidence: doublePrecision("min_auto_confidence").notNull().default(0.9),
+    createdAt: createdAt(),
+  },
+  (t) => [index("policies_org_idx").on(t.orgId)],
+);
+
+export const notificationChannels = pgTable(
+  "notification_channels",
+  {
+    id: id(),
+    orgId: orgId(),
+    kind: notificationKindEnum("kind").notNull(),
+    /** Slack/Teams channel id or email address. Secrets live in credentialsRef. */
+    target: text("target").notNull(),
+    credentialsRef: text("credentials_ref"),
+    minSeverity: severityEnum("min_severity").notNull().default("medium"),
+    enabled: boolean("enabled").notNull().default(true),
+    createdAt: createdAt(),
+  },
+  (t) => [index("notification_channels_org_idx").on(t.orgId)],
+);
+
+export const simulationEvents = pgTable(
+  "simulation_events",
+  {
+    id: id(),
+    orgId: orgId(),
+    scenario: text("scenario").notNull(),
+    resourceExternalId: text("resource_external_id").notNull(),
+    resourceName: text("resource_name"),
+    injectedPoints: integer("injected_points").notNull().default(0),
+    cloudActionTaken: boolean("cloud_action_taken").notNull().default(false),
+    description: text("description").notNull(),
+    triggeredBy: simulationTriggerEnum("triggered_by").notNull().default("auto"),
+    triggeredAt: tsz("triggered_at").notNull().defaultNow(),
+  },
+  (t) => [index("simulation_events_org_time_idx").on(t.orgId, t.triggeredAt.desc())],
+);
+
+/** Tables protected by Row-Level Security on `org_id`. */
+export const TENANT_TABLES = [
+  "cloud_accounts",
+  "resources",
+  "metrics",
+  "cost_samples",
+  "anomalies",
+  "actions",
+  "action_events",
+  "budgets",
+  "policies",
+  "notification_channels",
+  "simulation_events",
+] as const;

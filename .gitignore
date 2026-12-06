@@ -9,3 +9,4 @@ service-account-key.json
 __pycache__/
 *.pyc
 ml-service/.venv/
+.turbo/

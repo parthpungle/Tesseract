@@ -1,0 +1,32 @@
+{
+  "name": "@cloudsnip/db",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./schema": "./src/schema.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "tsx scripts/migrate.ts",
+    "migrate:mongo": "tsx scripts/migrate-from-mongo.ts"
+  },
+  "dependencies": {
+    "@cloudsnip/shared": "workspace:*",
+    "drizzle-orm": "^0.44.0",
+    "mongodb": "^7.1.1",
+    "postgres": "^3.4.7"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.3.7",
+    "@types/node": "^22.19.15",
+    "drizzle-kit": "^0.31.4",
+    "mongodb-memory-server": "^11.3.0",
+    "tsx": "^4.21.0",
+    "typescript": "^5.9.3",
+    "vitest": "^3.2.0"
+  }
+}
