@@ -78,40 +78,6 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   return result;
 };
 
-export type getCostBreakdownResponse200 = {
-  data: GetCostBreakdown200
-  status: 200
-}
-
-export type getCostBreakdownResponse400 = {
-  data: ErrorResponse
-  status: 400
-}
-
-export type getCostBreakdownResponse401 = {
-  data: ErrorResponse
-  status: 401
-}
-
-export type getCostBreakdownResponse403 = {
-  data: ErrorResponse
-  status: 403
-}
-
-export type getCostBreakdownResponse404 = {
-  data: ErrorResponse
-  status: 404
-}
-
-export type getCostBreakdownResponseSuccess = (getCostBreakdownResponse200) & {
-  headers: Headers;
-};
-export type getCostBreakdownResponseError = (getCostBreakdownResponse400 | getCostBreakdownResponse401 | getCostBreakdownResponse403 | getCostBreakdownResponse404) & {
-  headers: Headers;
-};
-
-export type getCostBreakdownResponse = (getCostBreakdownResponseSuccess | getCostBreakdownResponseError)
-
 export const getGetCostBreakdownUrl = () => {
 
 
@@ -120,9 +86,9 @@ export const getGetCostBreakdownUrl = () => {
   return `/api/analytics/cost-breakdown`
 }
 
-export const getCostBreakdown = async ( options?: Parameters<typeof apiFetch>[1]): Promise<getCostBreakdownResponse> => {
+export const getCostBreakdown = async ( options?: Parameters<typeof apiFetch>[1]): Promise<GetCostBreakdown200> => {
 
-  return apiFetch<getCostBreakdownResponse>(getGetCostBreakdownUrl(),
+  return apiFetch<GetCostBreakdown200>(getGetCostBreakdownUrl(),
   {
     ...options,
     method: 'GET'
@@ -205,40 +171,6 @@ export function useGetCostBreakdown<TData = Awaited<ReturnType<typeof getCostBre
 
 
 
-export type getClassificationResponse200 = {
-  data: GetClassification200
-  status: 200
-}
-
-export type getClassificationResponse400 = {
-  data: ErrorResponse
-  status: 400
-}
-
-export type getClassificationResponse401 = {
-  data: ErrorResponse
-  status: 401
-}
-
-export type getClassificationResponse403 = {
-  data: ErrorResponse
-  status: 403
-}
-
-export type getClassificationResponse404 = {
-  data: ErrorResponse
-  status: 404
-}
-
-export type getClassificationResponseSuccess = (getClassificationResponse200) & {
-  headers: Headers;
-};
-export type getClassificationResponseError = (getClassificationResponse400 | getClassificationResponse401 | getClassificationResponse403 | getClassificationResponse404) & {
-  headers: Headers;
-};
-
-export type getClassificationResponse = (getClassificationResponseSuccess | getClassificationResponseError)
-
 export const getGetClassificationUrl = () => {
 
 
@@ -247,9 +179,9 @@ export const getGetClassificationUrl = () => {
   return `/api/analytics/classification`
 }
 
-export const getClassification = async ( options?: Parameters<typeof apiFetch>[1]): Promise<getClassificationResponse> => {
+export const getClassification = async ( options?: Parameters<typeof apiFetch>[1]): Promise<GetClassification200> => {
 
-  return apiFetch<getClassificationResponse>(getGetClassificationUrl(),
+  return apiFetch<GetClassification200>(getGetClassificationUrl(),
   {
     ...options,
     method: 'GET'
@@ -332,40 +264,6 @@ export function useGetClassification<TData = Awaited<ReturnType<typeof getClassi
 
 
 
-export type listRecommendationsResponse200 = {
-  data: ListRecommendations200
-  status: 200
-}
-
-export type listRecommendationsResponse400 = {
-  data: ErrorResponse
-  status: 400
-}
-
-export type listRecommendationsResponse401 = {
-  data: ErrorResponse
-  status: 401
-}
-
-export type listRecommendationsResponse403 = {
-  data: ErrorResponse
-  status: 403
-}
-
-export type listRecommendationsResponse404 = {
-  data: ErrorResponse
-  status: 404
-}
-
-export type listRecommendationsResponseSuccess = (listRecommendationsResponse200) & {
-  headers: Headers;
-};
-export type listRecommendationsResponseError = (listRecommendationsResponse400 | listRecommendationsResponse401 | listRecommendationsResponse403 | listRecommendationsResponse404) & {
-  headers: Headers;
-};
-
-export type listRecommendationsResponse = (listRecommendationsResponseSuccess | listRecommendationsResponseError)
-
 export const getListRecommendationsUrl = () => {
 
 
@@ -374,9 +272,9 @@ export const getListRecommendationsUrl = () => {
   return `/api/analytics/recommendations`
 }
 
-export const listRecommendations = async ( options?: Parameters<typeof apiFetch>[1]): Promise<listRecommendationsResponse> => {
+export const listRecommendations = async ( options?: Parameters<typeof apiFetch>[1]): Promise<ListRecommendations200> => {
 
-  return apiFetch<listRecommendationsResponse>(getListRecommendationsUrl(),
+  return apiFetch<ListRecommendations200>(getListRecommendationsUrl(),
   {
     ...options,
     method: 'GET'
@@ -459,40 +357,6 @@ export function useListRecommendations<TData = Awaited<ReturnType<typeof listRec
 
 
 
-export type listDecisionsResponse200 = {
-  data: ListDecisions200
-  status: 200
-}
-
-export type listDecisionsResponse400 = {
-  data: ErrorResponse
-  status: 400
-}
-
-export type listDecisionsResponse401 = {
-  data: ErrorResponse
-  status: 401
-}
-
-export type listDecisionsResponse403 = {
-  data: ErrorResponse
-  status: 403
-}
-
-export type listDecisionsResponse404 = {
-  data: ErrorResponse
-  status: 404
-}
-
-export type listDecisionsResponseSuccess = (listDecisionsResponse200) & {
-  headers: Headers;
-};
-export type listDecisionsResponseError = (listDecisionsResponse400 | listDecisionsResponse401 | listDecisionsResponse403 | listDecisionsResponse404) & {
-  headers: Headers;
-};
-
-export type listDecisionsResponse = (listDecisionsResponseSuccess | listDecisionsResponseError)
-
 export const getListDecisionsUrl = () => {
 
 
@@ -504,9 +368,9 @@ export const getListDecisionsUrl = () => {
 /**
  * Decision-engine verdict per resource. Honours do-not-terminate tags, production and growth.
  */
-export const listDecisions = async ( options?: Parameters<typeof apiFetch>[1]): Promise<listDecisionsResponse> => {
+export const listDecisions = async ( options?: Parameters<typeof apiFetch>[1]): Promise<ListDecisions200> => {
 
-  return apiFetch<listDecisionsResponse>(getListDecisionsUrl(),
+  return apiFetch<ListDecisions200>(getListDecisionsUrl(),
   {
     ...options,
     method: 'GET'
@@ -593,40 +457,6 @@ export function useListDecisions<TData = Awaited<ReturnType<typeof listDecisions
 
 
 
-export type simulateScenarioResponse200 = {
-  data: ScenarioResult
-  status: 200
-}
-
-export type simulateScenarioResponse400 = {
-  data: ErrorResponse
-  status: 400
-}
-
-export type simulateScenarioResponse401 = {
-  data: ErrorResponse
-  status: 401
-}
-
-export type simulateScenarioResponse403 = {
-  data: ErrorResponse
-  status: 403
-}
-
-export type simulateScenarioResponse404 = {
-  data: ErrorResponse
-  status: 404
-}
-
-export type simulateScenarioResponseSuccess = (simulateScenarioResponse200) & {
-  headers: Headers;
-};
-export type simulateScenarioResponseError = (simulateScenarioResponse400 | simulateScenarioResponse401 | simulateScenarioResponse403 | simulateScenarioResponse404) & {
-  headers: Headers;
-};
-
-export type simulateScenarioResponse = (simulateScenarioResponseSuccess | simulateScenarioResponseError)
-
 export const getSimulateScenarioUrl = () => {
 
 
@@ -638,9 +468,9 @@ export const getSimulateScenarioUrl = () => {
 /**
  * Requires the `viewer` role.
  */
-export const simulateScenario = async (simulateScenarioBody: SimulateScenarioBody, options?: Parameters<typeof apiFetch>[1]): Promise<simulateScenarioResponse> => {
+export const simulateScenario = async (simulateScenarioBody: SimulateScenarioBody, options?: Parameters<typeof apiFetch>[1]): Promise<ScenarioResult> => {
 
-  return apiFetch<simulateScenarioResponse>(getSimulateScenarioUrl(),
+  return apiFetch<ScenarioResult>(getSimulateScenarioUrl(),
   {
     ...options,
     method: 'POST',
@@ -698,41 +528,7 @@ export const useSimulateScenario = <TError = ErrorResponse,
       > => {
       return useMutation(getSimulateScenarioMutationOptions(options), queryClient);
     }
-    export type getKpisResponse200 = {
-  data: Kpis
-  status: 200
-}
-
-export type getKpisResponse400 = {
-  data: ErrorResponse
-  status: 400
-}
-
-export type getKpisResponse401 = {
-  data: ErrorResponse
-  status: 401
-}
-
-export type getKpisResponse403 = {
-  data: ErrorResponse
-  status: 403
-}
-
-export type getKpisResponse404 = {
-  data: ErrorResponse
-  status: 404
-}
-
-export type getKpisResponseSuccess = (getKpisResponse200) & {
-  headers: Headers;
-};
-export type getKpisResponseError = (getKpisResponse400 | getKpisResponse401 | getKpisResponse403 | getKpisResponse404) & {
-  headers: Headers;
-};
-
-export type getKpisResponse = (getKpisResponseSuccess | getKpisResponseError)
-
-export const getGetKpisUrl = (params?: GetKpisParams,) => {
+    export const getGetKpisUrl = (params?: GetKpisParams,) => {
   const normalizedParams = new URLSearchParams();
 
   Object.entries(params || {}).forEach(([key, value]) => {
@@ -747,9 +543,9 @@ export const getGetKpisUrl = (params?: GetKpisParams,) => {
   return stringifiedParams.length > 0 ? `/api/analytics/kpis?${stringifiedParams}` : `/api/analytics/kpis`
 }
 
-export const getKpis = async (params?: GetKpisParams, options?: Parameters<typeof apiFetch>[1]): Promise<getKpisResponse> => {
+export const getKpis = async (params?: GetKpisParams, options?: Parameters<typeof apiFetch>[1]): Promise<Kpis> => {
 
-  return apiFetch<getKpisResponse>(getGetKpisUrl(params),
+  return apiFetch<Kpis>(getGetKpisUrl(params),
   {
     ...options,
     method: 'GET'

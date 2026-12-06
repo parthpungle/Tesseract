@@ -76,40 +76,6 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   return result;
 };
 
-export type listScenariosResponse200 = {
-  data: ListScenarios200
-  status: 200
-}
-
-export type listScenariosResponse400 = {
-  data: ErrorResponse
-  status: 400
-}
-
-export type listScenariosResponse401 = {
-  data: ErrorResponse
-  status: 401
-}
-
-export type listScenariosResponse403 = {
-  data: ErrorResponse
-  status: 403
-}
-
-export type listScenariosResponse404 = {
-  data: ErrorResponse
-  status: 404
-}
-
-export type listScenariosResponseSuccess = (listScenariosResponse200) & {
-  headers: Headers;
-};
-export type listScenariosResponseError = (listScenariosResponse400 | listScenariosResponse401 | listScenariosResponse403 | listScenariosResponse404) & {
-  headers: Headers;
-};
-
-export type listScenariosResponse = (listScenariosResponseSuccess | listScenariosResponseError)
-
 export const getListScenariosUrl = () => {
 
 
@@ -118,9 +84,9 @@ export const getListScenariosUrl = () => {
   return `/api/simulation/scenarios`
 }
 
-export const listScenarios = async ( options?: Parameters<typeof apiFetch>[1]): Promise<listScenariosResponse> => {
+export const listScenarios = async ( options?: Parameters<typeof apiFetch>[1]): Promise<ListScenarios200> => {
 
-  return apiFetch<listScenariosResponse>(getListScenariosUrl(),
+  return apiFetch<ListScenarios200>(getListScenariosUrl(),
   {
     ...options,
     method: 'GET'
@@ -203,40 +169,6 @@ export function useListScenarios<TData = Awaited<ReturnType<typeof listScenarios
 
 
 
-export type listSimulationHistoryResponse200 = {
-  data: ListSimulationHistory200
-  status: 200
-}
-
-export type listSimulationHistoryResponse400 = {
-  data: ErrorResponse
-  status: 400
-}
-
-export type listSimulationHistoryResponse401 = {
-  data: ErrorResponse
-  status: 401
-}
-
-export type listSimulationHistoryResponse403 = {
-  data: ErrorResponse
-  status: 403
-}
-
-export type listSimulationHistoryResponse404 = {
-  data: ErrorResponse
-  status: 404
-}
-
-export type listSimulationHistoryResponseSuccess = (listSimulationHistoryResponse200) & {
-  headers: Headers;
-};
-export type listSimulationHistoryResponseError = (listSimulationHistoryResponse400 | listSimulationHistoryResponse401 | listSimulationHistoryResponse403 | listSimulationHistoryResponse404) & {
-  headers: Headers;
-};
-
-export type listSimulationHistoryResponse = (listSimulationHistoryResponseSuccess | listSimulationHistoryResponseError)
-
 export const getListSimulationHistoryUrl = (params?: ListSimulationHistoryParams,) => {
   const normalizedParams = new URLSearchParams();
 
@@ -252,9 +184,9 @@ export const getListSimulationHistoryUrl = (params?: ListSimulationHistoryParams
   return stringifiedParams.length > 0 ? `/api/simulation/history?${stringifiedParams}` : `/api/simulation/history`
 }
 
-export const listSimulationHistory = async (params?: ListSimulationHistoryParams, options?: Parameters<typeof apiFetch>[1]): Promise<listSimulationHistoryResponse> => {
+export const listSimulationHistory = async (params?: ListSimulationHistoryParams, options?: Parameters<typeof apiFetch>[1]): Promise<ListSimulationHistory200> => {
 
-  return apiFetch<listSimulationHistoryResponse>(getListSimulationHistoryUrl(params),
+  return apiFetch<ListSimulationHistory200>(getListSimulationHistoryUrl(params),
   {
     ...options,
     method: 'GET'
@@ -337,45 +269,6 @@ export function useListSimulationHistory<TData = Awaited<ReturnType<typeof listS
 
 
 
-export type triggerScenarioResponse202 = {
-  data: TriggerScenario202
-  status: 202
-}
-
-export type triggerScenarioResponse400 = {
-  data: ErrorResponse
-  status: 400
-}
-
-export type triggerScenarioResponse401 = {
-  data: ErrorResponse
-  status: 401
-}
-
-export type triggerScenarioResponse403 = {
-  data: ErrorResponse
-  status: 403
-}
-
-export type triggerScenarioResponse404 = {
-  data: ErrorResponse
-  status: 404
-}
-
-export type triggerScenarioResponse503 = {
-  data: ErrorResponse
-  status: 503
-}
-
-export type triggerScenarioResponseSuccess = (triggerScenarioResponse202) & {
-  headers: Headers;
-};
-export type triggerScenarioResponseError = (triggerScenarioResponse400 | triggerScenarioResponse401 | triggerScenarioResponse403 | triggerScenarioResponse404 | triggerScenarioResponse503) & {
-  headers: Headers;
-};
-
-export type triggerScenarioResponse = (triggerScenarioResponseSuccess | triggerScenarioResponseError)
-
 export const getTriggerScenarioUrl = () => {
 
 
@@ -389,9 +282,9 @@ export const getTriggerScenarioUrl = () => {
  *
  * Requires the `admin` role.
  */
-export const triggerScenario = async (triggerScenarioBody: TriggerScenarioBody, options?: Parameters<typeof apiFetch>[1]): Promise<triggerScenarioResponse> => {
+export const triggerScenario = async (triggerScenarioBody: TriggerScenarioBody, options?: Parameters<typeof apiFetch>[1]): Promise<TriggerScenario202> => {
 
-  return apiFetch<triggerScenarioResponse>(getTriggerScenarioUrl(),
+  return apiFetch<TriggerScenario202>(getTriggerScenarioUrl(),
   {
     ...options,
     method: 'POST',
@@ -453,46 +346,7 @@ export const useTriggerScenario = <TError = ErrorResponse,
       > => {
       return useMutation(getTriggerScenarioMutationOptions(options), queryClient);
     }
-    export type runAutoSimulationResponse202 = {
-  data: RunAutoSimulation202
-  status: 202
-}
-
-export type runAutoSimulationResponse400 = {
-  data: ErrorResponse
-  status: 400
-}
-
-export type runAutoSimulationResponse401 = {
-  data: ErrorResponse
-  status: 401
-}
-
-export type runAutoSimulationResponse403 = {
-  data: ErrorResponse
-  status: 403
-}
-
-export type runAutoSimulationResponse404 = {
-  data: ErrorResponse
-  status: 404
-}
-
-export type runAutoSimulationResponse503 = {
-  data: ErrorResponse
-  status: 503
-}
-
-export type runAutoSimulationResponseSuccess = (runAutoSimulationResponse202) & {
-  headers: Headers;
-};
-export type runAutoSimulationResponseError = (runAutoSimulationResponse400 | runAutoSimulationResponse401 | runAutoSimulationResponse403 | runAutoSimulationResponse404 | runAutoSimulationResponse503) & {
-  headers: Headers;
-};
-
-export type runAutoSimulationResponse = (runAutoSimulationResponseSuccess | runAutoSimulationResponseError)
-
-export const getRunAutoSimulationUrl = () => {
+    export const getRunAutoSimulationUrl = () => {
 
 
 
@@ -505,9 +359,9 @@ export const getRunAutoSimulationUrl = () => {
  *
  * Requires the `admin` role.
  */
-export const runAutoSimulation = async ( options?: Parameters<typeof apiFetch>[1]): Promise<runAutoSimulationResponse> => {
+export const runAutoSimulation = async ( options?: Parameters<typeof apiFetch>[1]): Promise<RunAutoSimulation202> => {
 
-  return apiFetch<runAutoSimulationResponse>(getRunAutoSimulationUrl(),
+  return apiFetch<RunAutoSimulation202>(getRunAutoSimulationUrl(),
   {
     ...options,
     method: 'POST'

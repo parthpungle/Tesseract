@@ -10,6 +10,8 @@ pnpm db:migrate
 pnpm dev:api                               # http://localhost:4100, docs at /docs
 ```
 
+No database handy? `pnpm dev:demo` starts the same API on in-memory Postgres (PGlite) with the demo cloud and the embedded pipeline. Data is lost on restart; for local frontend work only (`apps/web/README.md`).
+
 ### Background jobs (`WORKER_MODE`)
 
 | Mode | When | What runs where |

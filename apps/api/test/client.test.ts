@@ -33,21 +33,18 @@ describe("generated client", () => {
   it("sends the token and org header and parses typed responses", async () => {
     org = t.orgA;
     const res = await listResources({ resourceType: "compute" });
-    expect(res.status).toBe(200);
-    if (res.status === 200) {
-      expect(res.data.data.map((r) => r.externalId).sort()).toEqual(["vm-idle", "vm-web"]);
-    }
+    expect(res.data.map((r) => r.externalId).sort()).toEqual(["vm-idle", "vm-web"]);
     const summary = await getDashboardSummary();
-    expect(summary.status === 200 && summary.data.pendingApprovals).toBe(1);
+    expect(summary.pendingApprovals).toBe(1);
   });
 
   it("serialises query params and request bodies", async () => {
     org = t.orgA;
     const open = await listAnomalies({ resolved: false });
-    expect(open.status === 200 && open.data.data).toHaveLength(1);
+    expect(open.data).toHaveLength(1);
 
     const approved = await approveAction(t.action.pendingStop.id, { note: "via client" });
-    expect(approved.status === 200 && approved.data.status).toBe("approved");
+    expect(approved.status).toBe("approved");
   });
 
   it("throws ApiError for error responses", async () => {

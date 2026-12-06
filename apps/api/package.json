@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "tsx watch src/server.ts",
     "start": "tsx src/server.ts",
+    "dev:demo": "tsx scripts/dev-demo.ts",
     "typecheck": "tsc -p tsconfig.json",
     "test": "vitest run",
     "openapi": "tsx scripts/emit-openapi.ts"

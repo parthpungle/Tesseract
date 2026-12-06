@@ -75,30 +75,6 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   return result;
 };
 
-export type getMeResponse200 = {
-  data: Me
-  status: 200
-}
-
-export type getMeResponse401 = {
-  data: ErrorResponse
-  status: 401
-}
-
-export type getMeResponse403 = {
-  data: ErrorResponse
-  status: 403
-}
-
-export type getMeResponseSuccess = (getMeResponse200) & {
-  headers: Headers;
-};
-export type getMeResponseError = (getMeResponse401 | getMeResponse403) & {
-  headers: Headers;
-};
-
-export type getMeResponse = (getMeResponseSuccess | getMeResponseError)
-
 export const getGetMeUrl = () => {
 
 
@@ -112,9 +88,9 @@ export const getGetMeUrl = () => {
  *
  * Signed-in users only (no API keys); not scoped to an organization.
  */
-export const getMe = async ( options?: Parameters<typeof apiFetch>[1]): Promise<getMeResponse> => {
+export const getMe = async ( options?: Parameters<typeof apiFetch>[1]): Promise<Me> => {
 
-  return apiFetch<getMeResponse>(getGetMeUrl(),
+  return apiFetch<Me>(getGetMeUrl(),
   {
     ...options,
     method: 'GET'
@@ -217,45 +193,6 @@ export function useGetMe<TData = Awaited<ReturnType<typeof getMe>>, TError = Err
 
 
 
-export type createOrganizationResponse201 = {
-  data: OrgSummary
-  status: 201
-}
-
-export type createOrganizationResponse400 = {
-  data: ErrorResponse
-  status: 400
-}
-
-export type createOrganizationResponse401 = {
-  data: ErrorResponse
-  status: 401
-}
-
-export type createOrganizationResponse403 = {
-  data: ErrorResponse
-  status: 403
-}
-
-export type createOrganizationResponse404 = {
-  data: ErrorResponse
-  status: 404
-}
-
-export type createOrganizationResponse409 = {
-  data: ErrorResponse
-  status: 409
-}
-
-export type createOrganizationResponseSuccess = (createOrganizationResponse201) & {
-  headers: Headers;
-};
-export type createOrganizationResponseError = (createOrganizationResponse400 | createOrganizationResponse401 | createOrganizationResponse403 | createOrganizationResponse404 | createOrganizationResponse409) & {
-  headers: Headers;
-};
-
-export type createOrganizationResponse = (createOrganizationResponseSuccess | createOrganizationResponseError)
-
 export const getCreateOrganizationUrl = () => {
 
 
@@ -269,9 +206,9 @@ export const getCreateOrganizationUrl = () => {
  *
  * Signed-in users only (no API keys); not scoped to an organization.
  */
-export const createOrganization = async (createOrganizationBody: CreateOrganizationBody, options?: Parameters<typeof apiFetch>[1]): Promise<createOrganizationResponse> => {
+export const createOrganization = async (createOrganizationBody: CreateOrganizationBody, options?: Parameters<typeof apiFetch>[1]): Promise<OrgSummary> => {
 
-  return apiFetch<createOrganizationResponse>(getCreateOrganizationUrl(),
+  return apiFetch<OrgSummary>(getCreateOrganizationUrl(),
   {
     ...options,
     method: 'POST',
@@ -333,46 +270,7 @@ export const useCreateOrganization = <TError = ErrorResponse,
       > => {
       return useMutation(getCreateOrganizationMutationOptions(options), queryClient);
     }
-    export type acceptInviteResponse200 = {
-  data: AcceptInvite200
-  status: 200
-}
-
-export type acceptInviteResponse400 = {
-  data: ErrorResponse
-  status: 400
-}
-
-export type acceptInviteResponse401 = {
-  data: ErrorResponse
-  status: 401
-}
-
-export type acceptInviteResponse403 = {
-  data: ErrorResponse
-  status: 403
-}
-
-export type acceptInviteResponse404 = {
-  data: ErrorResponse
-  status: 404
-}
-
-export type acceptInviteResponse409 = {
-  data: ErrorResponse
-  status: 409
-}
-
-export type acceptInviteResponseSuccess = (acceptInviteResponse200) & {
-  headers: Headers;
-};
-export type acceptInviteResponseError = (acceptInviteResponse400 | acceptInviteResponse401 | acceptInviteResponse403 | acceptInviteResponse404 | acceptInviteResponse409) & {
-  headers: Headers;
-};
-
-export type acceptInviteResponse = (acceptInviteResponseSuccess | acceptInviteResponseError)
-
-export const getAcceptInviteUrl = () => {
+    export const getAcceptInviteUrl = () => {
 
 
 
@@ -385,9 +283,9 @@ export const getAcceptInviteUrl = () => {
  *
  * Signed-in users only (no API keys); not scoped to an organization.
  */
-export const acceptInvite = async (acceptInviteBody: AcceptInviteBody, options?: Parameters<typeof apiFetch>[1]): Promise<acceptInviteResponse> => {
+export const acceptInvite = async (acceptInviteBody: AcceptInviteBody, options?: Parameters<typeof apiFetch>[1]): Promise<AcceptInvite200> => {
 
-  return apiFetch<acceptInviteResponse>(getAcceptInviteUrl(),
+  return apiFetch<AcceptInvite200>(getAcceptInviteUrl(),
   {
     ...options,
     method: 'POST',

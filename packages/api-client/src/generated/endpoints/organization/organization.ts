@@ -81,40 +81,6 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   return result;
 };
 
-export type getOrganizationResponse200 = {
-  data: Organization
-  status: 200
-}
-
-export type getOrganizationResponse400 = {
-  data: ErrorResponse
-  status: 400
-}
-
-export type getOrganizationResponse401 = {
-  data: ErrorResponse
-  status: 401
-}
-
-export type getOrganizationResponse403 = {
-  data: ErrorResponse
-  status: 403
-}
-
-export type getOrganizationResponse404 = {
-  data: ErrorResponse
-  status: 404
-}
-
-export type getOrganizationResponseSuccess = (getOrganizationResponse200) & {
-  headers: Headers;
-};
-export type getOrganizationResponseError = (getOrganizationResponse400 | getOrganizationResponse401 | getOrganizationResponse403 | getOrganizationResponse404) & {
-  headers: Headers;
-};
-
-export type getOrganizationResponse = (getOrganizationResponseSuccess | getOrganizationResponseError)
-
 export const getGetOrganizationUrl = () => {
 
 
@@ -123,9 +89,9 @@ export const getGetOrganizationUrl = () => {
   return `/api/org`
 }
 
-export const getOrganization = async ( options?: Parameters<typeof apiFetch>[1]): Promise<getOrganizationResponse> => {
+export const getOrganization = async ( options?: Parameters<typeof apiFetch>[1]): Promise<Organization> => {
 
-  return apiFetch<getOrganizationResponse>(getGetOrganizationUrl(),
+  return apiFetch<Organization>(getGetOrganizationUrl(),
   {
     ...options,
     method: 'GET'
@@ -208,40 +174,6 @@ export function useGetOrganization<TData = Awaited<ReturnType<typeof getOrganiza
 
 
 
-export type updateOrganizationResponse200 = {
-  data: Organization
-  status: 200
-}
-
-export type updateOrganizationResponse400 = {
-  data: ErrorResponse
-  status: 400
-}
-
-export type updateOrganizationResponse401 = {
-  data: ErrorResponse
-  status: 401
-}
-
-export type updateOrganizationResponse403 = {
-  data: ErrorResponse
-  status: 403
-}
-
-export type updateOrganizationResponse404 = {
-  data: ErrorResponse
-  status: 404
-}
-
-export type updateOrganizationResponseSuccess = (updateOrganizationResponse200) & {
-  headers: Headers;
-};
-export type updateOrganizationResponseError = (updateOrganizationResponse400 | updateOrganizationResponse401 | updateOrganizationResponse403 | updateOrganizationResponse404) & {
-  headers: Headers;
-};
-
-export type updateOrganizationResponse = (updateOrganizationResponseSuccess | updateOrganizationResponseError)
-
 export const getUpdateOrganizationUrl = () => {
 
 
@@ -253,9 +185,9 @@ export const getUpdateOrganizationUrl = () => {
 /**
  * Requires the `admin` role.
  */
-export const updateOrganization = async (updateOrganizationBody: UpdateOrganizationBody, options?: Parameters<typeof apiFetch>[1]): Promise<updateOrganizationResponse> => {
+export const updateOrganization = async (updateOrganizationBody: UpdateOrganizationBody, options?: Parameters<typeof apiFetch>[1]): Promise<Organization> => {
 
-  return apiFetch<updateOrganizationResponse>(getUpdateOrganizationUrl(),
+  return apiFetch<Organization>(getUpdateOrganizationUrl(),
   {
     ...options,
     method: 'PATCH',
@@ -313,41 +245,7 @@ export const useUpdateOrganization = <TError = ErrorResponse,
       > => {
       return useMutation(getUpdateOrganizationMutationOptions(options), queryClient);
     }
-    export type listMembersResponse200 = {
-  data: ListMembers200
-  status: 200
-}
-
-export type listMembersResponse400 = {
-  data: ErrorResponse
-  status: 400
-}
-
-export type listMembersResponse401 = {
-  data: ErrorResponse
-  status: 401
-}
-
-export type listMembersResponse403 = {
-  data: ErrorResponse
-  status: 403
-}
-
-export type listMembersResponse404 = {
-  data: ErrorResponse
-  status: 404
-}
-
-export type listMembersResponseSuccess = (listMembersResponse200) & {
-  headers: Headers;
-};
-export type listMembersResponseError = (listMembersResponse400 | listMembersResponse401 | listMembersResponse403 | listMembersResponse404) & {
-  headers: Headers;
-};
-
-export type listMembersResponse = (listMembersResponseSuccess | listMembersResponseError)
-
-export const getListMembersUrl = () => {
+    export const getListMembersUrl = () => {
 
 
 
@@ -355,9 +253,9 @@ export const getListMembersUrl = () => {
   return `/api/org/members`
 }
 
-export const listMembers = async ( options?: Parameters<typeof apiFetch>[1]): Promise<listMembersResponse> => {
+export const listMembers = async ( options?: Parameters<typeof apiFetch>[1]): Promise<ListMembers200> => {
 
-  return apiFetch<listMembersResponse>(getListMembersUrl(),
+  return apiFetch<ListMembers200>(getListMembersUrl(),
   {
     ...options,
     method: 'GET'
@@ -440,45 +338,6 @@ export function useListMembers<TData = Awaited<ReturnType<typeof listMembers>>, 
 
 
 
-export type updateMemberRoleResponse200 = {
-  data: Member
-  status: 200
-}
-
-export type updateMemberRoleResponse400 = {
-  data: ErrorResponse
-  status: 400
-}
-
-export type updateMemberRoleResponse401 = {
-  data: ErrorResponse
-  status: 401
-}
-
-export type updateMemberRoleResponse403 = {
-  data: ErrorResponse
-  status: 403
-}
-
-export type updateMemberRoleResponse404 = {
-  data: ErrorResponse
-  status: 404
-}
-
-export type updateMemberRoleResponse409 = {
-  data: ErrorResponse
-  status: 409
-}
-
-export type updateMemberRoleResponseSuccess = (updateMemberRoleResponse200) & {
-  headers: Headers;
-};
-export type updateMemberRoleResponseError = (updateMemberRoleResponse400 | updateMemberRoleResponse401 | updateMemberRoleResponse403 | updateMemberRoleResponse404 | updateMemberRoleResponse409) & {
-  headers: Headers;
-};
-
-export type updateMemberRoleResponse = (updateMemberRoleResponseSuccess | updateMemberRoleResponseError)
-
 export const getUpdateMemberRoleUrl = (userId: string,) => {
 
 
@@ -491,9 +350,9 @@ export const getUpdateMemberRoleUrl = (userId: string,) => {
  * Requires the `admin` role.
  */
 export const updateMemberRole = async (userId: string,
-    updateMemberRoleBody: UpdateMemberRoleBody, options?: Parameters<typeof apiFetch>[1]): Promise<updateMemberRoleResponse> => {
+    updateMemberRoleBody: UpdateMemberRoleBody, options?: Parameters<typeof apiFetch>[1]): Promise<Member> => {
 
-  return apiFetch<updateMemberRoleResponse>(getUpdateMemberRoleUrl(userId),
+  return apiFetch<Member>(getUpdateMemberRoleUrl(userId),
   {
     ...options,
     method: 'PATCH',
@@ -551,46 +410,7 @@ export const useUpdateMemberRole = <TError = ErrorResponse,
       > => {
       return useMutation(getUpdateMemberRoleMutationOptions(options), queryClient);
     }
-    export type removeMemberResponse204 = {
-  data: null
-  status: 204
-}
-
-export type removeMemberResponse400 = {
-  data: ErrorResponse
-  status: 400
-}
-
-export type removeMemberResponse401 = {
-  data: ErrorResponse
-  status: 401
-}
-
-export type removeMemberResponse403 = {
-  data: ErrorResponse
-  status: 403
-}
-
-export type removeMemberResponse404 = {
-  data: ErrorResponse
-  status: 404
-}
-
-export type removeMemberResponse409 = {
-  data: ErrorResponse
-  status: 409
-}
-
-export type removeMemberResponseSuccess = (removeMemberResponse204) & {
-  headers: Headers;
-};
-export type removeMemberResponseError = (removeMemberResponse400 | removeMemberResponse401 | removeMemberResponse403 | removeMemberResponse404 | removeMemberResponse409) & {
-  headers: Headers;
-};
-
-export type removeMemberResponse = (removeMemberResponseSuccess | removeMemberResponseError)
-
-export const getRemoveMemberUrl = (userId: string,) => {
+    export const getRemoveMemberUrl = (userId: string,) => {
 
 
 
@@ -601,9 +421,9 @@ export const getRemoveMemberUrl = (userId: string,) => {
 /**
  * Requires the `admin` role.
  */
-export const removeMember = async (userId: string, options?: Parameters<typeof apiFetch>[1]): Promise<removeMemberResponse> => {
+export const removeMember = async (userId: string, options?: Parameters<typeof apiFetch>[1]): Promise<null> => {
 
-  return apiFetch<removeMemberResponse>(getRemoveMemberUrl(userId),
+  return apiFetch<null>(getRemoveMemberUrl(userId),
   {
     ...options,
     method: 'DELETE'
@@ -661,46 +481,7 @@ export const useRemoveMember = <TError = ErrorResponse,
       > => {
       return useMutation(getRemoveMemberMutationOptions(options), queryClient);
     }
-    export type leaveOrganizationResponse204 = {
-  data: null
-  status: 204
-}
-
-export type leaveOrganizationResponse400 = {
-  data: ErrorResponse
-  status: 400
-}
-
-export type leaveOrganizationResponse401 = {
-  data: ErrorResponse
-  status: 401
-}
-
-export type leaveOrganizationResponse403 = {
-  data: ErrorResponse
-  status: 403
-}
-
-export type leaveOrganizationResponse404 = {
-  data: ErrorResponse
-  status: 404
-}
-
-export type leaveOrganizationResponse409 = {
-  data: ErrorResponse
-  status: 409
-}
-
-export type leaveOrganizationResponseSuccess = (leaveOrganizationResponse204) & {
-  headers: Headers;
-};
-export type leaveOrganizationResponseError = (leaveOrganizationResponse400 | leaveOrganizationResponse401 | leaveOrganizationResponse403 | leaveOrganizationResponse404 | leaveOrganizationResponse409) & {
-  headers: Headers;
-};
-
-export type leaveOrganizationResponse = (leaveOrganizationResponseSuccess | leaveOrganizationResponseError)
-
-export const getLeaveOrganizationUrl = () => {
+    export const getLeaveOrganizationUrl = () => {
 
 
 
@@ -713,9 +494,9 @@ export const getLeaveOrganizationUrl = () => {
  *
  * Requires the `viewer` role.
  */
-export const leaveOrganization = async ( options?: Parameters<typeof apiFetch>[1]): Promise<leaveOrganizationResponse> => {
+export const leaveOrganization = async ( options?: Parameters<typeof apiFetch>[1]): Promise<null> => {
 
-  return apiFetch<leaveOrganizationResponse>(getLeaveOrganizationUrl(),
+  return apiFetch<null>(getLeaveOrganizationUrl(),
   {
     ...options,
     method: 'POST'
@@ -777,41 +558,7 @@ export const useLeaveOrganization = <TError = ErrorResponse,
       > => {
       return useMutation(getLeaveOrganizationMutationOptions(options), queryClient);
     }
-    export type listInvitesResponse200 = {
-  data: ListInvites200
-  status: 200
-}
-
-export type listInvitesResponse400 = {
-  data: ErrorResponse
-  status: 400
-}
-
-export type listInvitesResponse401 = {
-  data: ErrorResponse
-  status: 401
-}
-
-export type listInvitesResponse403 = {
-  data: ErrorResponse
-  status: 403
-}
-
-export type listInvitesResponse404 = {
-  data: ErrorResponse
-  status: 404
-}
-
-export type listInvitesResponseSuccess = (listInvitesResponse200) & {
-  headers: Headers;
-};
-export type listInvitesResponseError = (listInvitesResponse400 | listInvitesResponse401 | listInvitesResponse403 | listInvitesResponse404) & {
-  headers: Headers;
-};
-
-export type listInvitesResponse = (listInvitesResponseSuccess | listInvitesResponseError)
-
-export const getListInvitesUrl = () => {
+    export const getListInvitesUrl = () => {
 
 
 
@@ -822,9 +569,9 @@ export const getListInvitesUrl = () => {
 /**
  * Requires the `admin` role.
  */
-export const listInvites = async ( options?: Parameters<typeof apiFetch>[1]): Promise<listInvitesResponse> => {
+export const listInvites = async ( options?: Parameters<typeof apiFetch>[1]): Promise<ListInvites200> => {
 
-  return apiFetch<listInvitesResponse>(getListInvitesUrl(),
+  return apiFetch<ListInvites200>(getListInvitesUrl(),
   {
     ...options,
     method: 'GET'
@@ -911,45 +658,6 @@ export function useListInvites<TData = Awaited<ReturnType<typeof listInvites>>, 
 
 
 
-export type createInviteResponse201 = {
-  data: CreateInvite201
-  status: 201
-}
-
-export type createInviteResponse400 = {
-  data: ErrorResponse
-  status: 400
-}
-
-export type createInviteResponse401 = {
-  data: ErrorResponse
-  status: 401
-}
-
-export type createInviteResponse403 = {
-  data: ErrorResponse
-  status: 403
-}
-
-export type createInviteResponse404 = {
-  data: ErrorResponse
-  status: 404
-}
-
-export type createInviteResponse409 = {
-  data: ErrorResponse
-  status: 409
-}
-
-export type createInviteResponseSuccess = (createInviteResponse201) & {
-  headers: Headers;
-};
-export type createInviteResponseError = (createInviteResponse400 | createInviteResponse401 | createInviteResponse403 | createInviteResponse404 | createInviteResponse409) & {
-  headers: Headers;
-};
-
-export type createInviteResponse = (createInviteResponseSuccess | createInviteResponseError)
-
 export const getCreateInviteUrl = () => {
 
 
@@ -963,9 +671,9 @@ export const getCreateInviteUrl = () => {
  *
  * Requires the `admin` role.
  */
-export const createInvite = async (createInviteBody: CreateInviteBody, options?: Parameters<typeof apiFetch>[1]): Promise<createInviteResponse> => {
+export const createInvite = async (createInviteBody: CreateInviteBody, options?: Parameters<typeof apiFetch>[1]): Promise<CreateInvite201> => {
 
-  return apiFetch<createInviteResponse>(getCreateInviteUrl(),
+  return apiFetch<CreateInvite201>(getCreateInviteUrl(),
   {
     ...options,
     method: 'POST',
@@ -1027,41 +735,7 @@ export const useCreateInvite = <TError = ErrorResponse,
       > => {
       return useMutation(getCreateInviteMutationOptions(options), queryClient);
     }
-    export type revokeInviteResponse204 = {
-  data: null
-  status: 204
-}
-
-export type revokeInviteResponse400 = {
-  data: ErrorResponse
-  status: 400
-}
-
-export type revokeInviteResponse401 = {
-  data: ErrorResponse
-  status: 401
-}
-
-export type revokeInviteResponse403 = {
-  data: ErrorResponse
-  status: 403
-}
-
-export type revokeInviteResponse404 = {
-  data: ErrorResponse
-  status: 404
-}
-
-export type revokeInviteResponseSuccess = (revokeInviteResponse204) & {
-  headers: Headers;
-};
-export type revokeInviteResponseError = (revokeInviteResponse400 | revokeInviteResponse401 | revokeInviteResponse403 | revokeInviteResponse404) & {
-  headers: Headers;
-};
-
-export type revokeInviteResponse = (revokeInviteResponseSuccess | revokeInviteResponseError)
-
-export const getRevokeInviteUrl = (id: string,) => {
+    export const getRevokeInviteUrl = (id: string,) => {
 
 
 
@@ -1072,9 +746,9 @@ export const getRevokeInviteUrl = (id: string,) => {
 /**
  * Requires the `admin` role.
  */
-export const revokeInvite = async (id: string, options?: Parameters<typeof apiFetch>[1]): Promise<revokeInviteResponse> => {
+export const revokeInvite = async (id: string, options?: Parameters<typeof apiFetch>[1]): Promise<null> => {
 
-  return apiFetch<revokeInviteResponse>(getRevokeInviteUrl(id),
+  return apiFetch<null>(getRevokeInviteUrl(id),
   {
     ...options,
     method: 'DELETE'
@@ -1132,41 +806,7 @@ export const useRevokeInvite = <TError = ErrorResponse,
       > => {
       return useMutation(getRevokeInviteMutationOptions(options), queryClient);
     }
-    export type listApiKeysResponse200 = {
-  data: ListApiKeys200
-  status: 200
-}
-
-export type listApiKeysResponse400 = {
-  data: ErrorResponse
-  status: 400
-}
-
-export type listApiKeysResponse401 = {
-  data: ErrorResponse
-  status: 401
-}
-
-export type listApiKeysResponse403 = {
-  data: ErrorResponse
-  status: 403
-}
-
-export type listApiKeysResponse404 = {
-  data: ErrorResponse
-  status: 404
-}
-
-export type listApiKeysResponseSuccess = (listApiKeysResponse200) & {
-  headers: Headers;
-};
-export type listApiKeysResponseError = (listApiKeysResponse400 | listApiKeysResponse401 | listApiKeysResponse403 | listApiKeysResponse404) & {
-  headers: Headers;
-};
-
-export type listApiKeysResponse = (listApiKeysResponseSuccess | listApiKeysResponseError)
-
-export const getListApiKeysUrl = () => {
+    export const getListApiKeysUrl = () => {
 
 
 
@@ -1177,9 +817,9 @@ export const getListApiKeysUrl = () => {
 /**
  * Requires the `admin` role.
  */
-export const listApiKeys = async ( options?: Parameters<typeof apiFetch>[1]): Promise<listApiKeysResponse> => {
+export const listApiKeys = async ( options?: Parameters<typeof apiFetch>[1]): Promise<ListApiKeys200> => {
 
-  return apiFetch<listApiKeysResponse>(getListApiKeysUrl(),
+  return apiFetch<ListApiKeys200>(getListApiKeysUrl(),
   {
     ...options,
     method: 'GET'
@@ -1266,40 +906,6 @@ export function useListApiKeys<TData = Awaited<ReturnType<typeof listApiKeys>>, 
 
 
 
-export type createApiKeyResponse201 = {
-  data: CreateApiKey201
-  status: 201
-}
-
-export type createApiKeyResponse400 = {
-  data: ErrorResponse
-  status: 400
-}
-
-export type createApiKeyResponse401 = {
-  data: ErrorResponse
-  status: 401
-}
-
-export type createApiKeyResponse403 = {
-  data: ErrorResponse
-  status: 403
-}
-
-export type createApiKeyResponse404 = {
-  data: ErrorResponse
-  status: 404
-}
-
-export type createApiKeyResponseSuccess = (createApiKeyResponse201) & {
-  headers: Headers;
-};
-export type createApiKeyResponseError = (createApiKeyResponse400 | createApiKeyResponse401 | createApiKeyResponse403 | createApiKeyResponse404) & {
-  headers: Headers;
-};
-
-export type createApiKeyResponse = (createApiKeyResponseSuccess | createApiKeyResponseError)
-
 export const getCreateApiKeyUrl = () => {
 
 
@@ -1313,9 +919,9 @@ export const getCreateApiKeyUrl = () => {
  *
  * Requires the `admin` role.
  */
-export const createApiKey = async (createApiKeyBody: CreateApiKeyBody, options?: Parameters<typeof apiFetch>[1]): Promise<createApiKeyResponse> => {
+export const createApiKey = async (createApiKeyBody: CreateApiKeyBody, options?: Parameters<typeof apiFetch>[1]): Promise<CreateApiKey201> => {
 
-  return apiFetch<createApiKeyResponse>(getCreateApiKeyUrl(),
+  return apiFetch<CreateApiKey201>(getCreateApiKeyUrl(),
   {
     ...options,
     method: 'POST',
@@ -1377,41 +983,7 @@ export const useCreateApiKey = <TError = ErrorResponse,
       > => {
       return useMutation(getCreateApiKeyMutationOptions(options), queryClient);
     }
-    export type revokeApiKeyResponse204 = {
-  data: null
-  status: 204
-}
-
-export type revokeApiKeyResponse400 = {
-  data: ErrorResponse
-  status: 400
-}
-
-export type revokeApiKeyResponse401 = {
-  data: ErrorResponse
-  status: 401
-}
-
-export type revokeApiKeyResponse403 = {
-  data: ErrorResponse
-  status: 403
-}
-
-export type revokeApiKeyResponse404 = {
-  data: ErrorResponse
-  status: 404
-}
-
-export type revokeApiKeyResponseSuccess = (revokeApiKeyResponse204) & {
-  headers: Headers;
-};
-export type revokeApiKeyResponseError = (revokeApiKeyResponse400 | revokeApiKeyResponse401 | revokeApiKeyResponse403 | revokeApiKeyResponse404) & {
-  headers: Headers;
-};
-
-export type revokeApiKeyResponse = (revokeApiKeyResponseSuccess | revokeApiKeyResponseError)
-
-export const getRevokeApiKeyUrl = (id: string,) => {
+    export const getRevokeApiKeyUrl = (id: string,) => {
 
 
 
@@ -1422,9 +994,9 @@ export const getRevokeApiKeyUrl = (id: string,) => {
 /**
  * Requires the `admin` role.
  */
-export const revokeApiKey = async (id: string, options?: Parameters<typeof apiFetch>[1]): Promise<revokeApiKeyResponse> => {
+export const revokeApiKey = async (id: string, options?: Parameters<typeof apiFetch>[1]): Promise<null> => {
 
-  return apiFetch<revokeApiKeyResponse>(getRevokeApiKeyUrl(id),
+  return apiFetch<null>(getRevokeApiKeyUrl(id),
   {
     ...options,
     method: 'DELETE'

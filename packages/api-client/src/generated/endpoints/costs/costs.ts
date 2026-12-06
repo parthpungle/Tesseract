@@ -79,40 +79,6 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   return result;
 };
 
-export type getCostTrendResponse200 = {
-  data: GetCostTrend200
-  status: 200
-}
-
-export type getCostTrendResponse400 = {
-  data: ErrorResponse
-  status: 400
-}
-
-export type getCostTrendResponse401 = {
-  data: ErrorResponse
-  status: 401
-}
-
-export type getCostTrendResponse403 = {
-  data: ErrorResponse
-  status: 403
-}
-
-export type getCostTrendResponse404 = {
-  data: ErrorResponse
-  status: 404
-}
-
-export type getCostTrendResponseSuccess = (getCostTrendResponse200) & {
-  headers: Headers;
-};
-export type getCostTrendResponseError = (getCostTrendResponse400 | getCostTrendResponse401 | getCostTrendResponse403 | getCostTrendResponse404) & {
-  headers: Headers;
-};
-
-export type getCostTrendResponse = (getCostTrendResponseSuccess | getCostTrendResponseError)
-
 export const getGetCostTrendUrl = (params?: GetCostTrendParams,) => {
   const normalizedParams = new URLSearchParams();
 
@@ -131,9 +97,9 @@ export const getGetCostTrendUrl = (params?: GetCostTrendParams,) => {
 /**
  * Hourly cost rate ($/hr) per resource type, bucketed by hour or day.
  */
-export const getCostTrend = async (params?: GetCostTrendParams, options?: Parameters<typeof apiFetch>[1]): Promise<getCostTrendResponse> => {
+export const getCostTrend = async (params?: GetCostTrendParams, options?: Parameters<typeof apiFetch>[1]): Promise<GetCostTrend200> => {
 
-  return apiFetch<getCostTrendResponse>(getGetCostTrendUrl(params),
+  return apiFetch<GetCostTrend200>(getGetCostTrendUrl(params),
   {
     ...options,
     method: 'GET'
@@ -220,40 +186,6 @@ export function useGetCostTrend<TData = Awaited<ReturnType<typeof getCostTrend>>
 
 
 
-export type getCostByServiceResponse200 = {
-  data: GetCostByService200
-  status: 200
-}
-
-export type getCostByServiceResponse400 = {
-  data: ErrorResponse
-  status: 400
-}
-
-export type getCostByServiceResponse401 = {
-  data: ErrorResponse
-  status: 401
-}
-
-export type getCostByServiceResponse403 = {
-  data: ErrorResponse
-  status: 403
-}
-
-export type getCostByServiceResponse404 = {
-  data: ErrorResponse
-  status: 404
-}
-
-export type getCostByServiceResponseSuccess = (getCostByServiceResponse200) & {
-  headers: Headers;
-};
-export type getCostByServiceResponseError = (getCostByServiceResponse400 | getCostByServiceResponse401 | getCostByServiceResponse403 | getCostByServiceResponse404) & {
-  headers: Headers;
-};
-
-export type getCostByServiceResponse = (getCostByServiceResponseSuccess | getCostByServiceResponseError)
-
 export const getGetCostByServiceUrl = () => {
 
 
@@ -265,9 +197,9 @@ export const getGetCostByServiceUrl = () => {
 /**
  * Total cost per service over the last 7 days (service-level samples).
  */
-export const getCostByService = async ( options?: Parameters<typeof apiFetch>[1]): Promise<getCostByServiceResponse> => {
+export const getCostByService = async ( options?: Parameters<typeof apiFetch>[1]): Promise<GetCostByService200> => {
 
-  return apiFetch<getCostByServiceResponse>(getGetCostByServiceUrl(),
+  return apiFetch<GetCostByService200>(getGetCostByServiceUrl(),
   {
     ...options,
     method: 'GET'
@@ -354,40 +286,6 @@ export function useGetCostByService<TData = Awaited<ReturnType<typeof getCostByS
 
 
 
-export type getDailyCostResponse200 = {
-  data: GetDailyCost200
-  status: 200
-}
-
-export type getDailyCostResponse400 = {
-  data: ErrorResponse
-  status: 400
-}
-
-export type getDailyCostResponse401 = {
-  data: ErrorResponse
-  status: 401
-}
-
-export type getDailyCostResponse403 = {
-  data: ErrorResponse
-  status: 403
-}
-
-export type getDailyCostResponse404 = {
-  data: ErrorResponse
-  status: 404
-}
-
-export type getDailyCostResponseSuccess = (getDailyCostResponse200) & {
-  headers: Headers;
-};
-export type getDailyCostResponseError = (getDailyCostResponse400 | getDailyCostResponse401 | getDailyCostResponse403 | getDailyCostResponse404) & {
-  headers: Headers;
-};
-
-export type getDailyCostResponse = (getDailyCostResponseSuccess | getDailyCostResponseError)
-
 export const getGetDailyCostUrl = () => {
 
 
@@ -399,9 +297,9 @@ export const getGetDailyCostUrl = () => {
 /**
  * Daily cost per service over the last 30 days.
  */
-export const getDailyCost = async ( options?: Parameters<typeof apiFetch>[1]): Promise<getDailyCostResponse> => {
+export const getDailyCost = async ( options?: Parameters<typeof apiFetch>[1]): Promise<GetDailyCost200> => {
 
-  return apiFetch<getDailyCostResponse>(getGetDailyCostUrl(),
+  return apiFetch<GetDailyCost200>(getGetDailyCostUrl(),
   {
     ...options,
     method: 'GET'
@@ -488,40 +386,6 @@ export function useGetDailyCost<TData = Awaited<ReturnType<typeof getDailyCost>>
 
 
 
-export type getCostByLabelResponse200 = {
-  data: GetCostByLabel200
-  status: 200
-}
-
-export type getCostByLabelResponse400 = {
-  data: ErrorResponse
-  status: 400
-}
-
-export type getCostByLabelResponse401 = {
-  data: ErrorResponse
-  status: 401
-}
-
-export type getCostByLabelResponse403 = {
-  data: ErrorResponse
-  status: 403
-}
-
-export type getCostByLabelResponse404 = {
-  data: ErrorResponse
-  status: 404
-}
-
-export type getCostByLabelResponseSuccess = (getCostByLabelResponse200) & {
-  headers: Headers;
-};
-export type getCostByLabelResponseError = (getCostByLabelResponse400 | getCostByLabelResponse401 | getCostByLabelResponse403 | getCostByLabelResponse404) & {
-  headers: Headers;
-};
-
-export type getCostByLabelResponse = (getCostByLabelResponseSuccess | getCostByLabelResponseError)
-
 export const getGetCostByLabelUrl = () => {
 
 
@@ -533,9 +397,9 @@ export const getGetCostByLabelUrl = () => {
 /**
  * Monthly run-rate grouped by `key:value` label; unlabelled resources grouped together.
  */
-export const getCostByLabel = async ( options?: Parameters<typeof apiFetch>[1]): Promise<getCostByLabelResponse> => {
+export const getCostByLabel = async ( options?: Parameters<typeof apiFetch>[1]): Promise<GetCostByLabel200> => {
 
-  return apiFetch<getCostByLabelResponse>(getGetCostByLabelUrl(),
+  return apiFetch<GetCostByLabel200>(getGetCostByLabelUrl(),
   {
     ...options,
     method: 'GET'
@@ -622,40 +486,6 @@ export function useGetCostByLabel<TData = Awaited<ReturnType<typeof getCostByLab
 
 
 
-export type getCostForecastResponse200 = {
-  data: CostForecast
-  status: 200
-}
-
-export type getCostForecastResponse400 = {
-  data: ErrorResponse
-  status: 400
-}
-
-export type getCostForecastResponse401 = {
-  data: ErrorResponse
-  status: 401
-}
-
-export type getCostForecastResponse403 = {
-  data: ErrorResponse
-  status: 403
-}
-
-export type getCostForecastResponse404 = {
-  data: ErrorResponse
-  status: 404
-}
-
-export type getCostForecastResponseSuccess = (getCostForecastResponse200) & {
-  headers: Headers;
-};
-export type getCostForecastResponseError = (getCostForecastResponse400 | getCostForecastResponse401 | getCostForecastResponse403 | getCostForecastResponse404) & {
-  headers: Headers;
-};
-
-export type getCostForecastResponse = (getCostForecastResponseSuccess | getCostForecastResponseError)
-
 export const getGetCostForecastUrl = () => {
 
 
@@ -667,9 +497,9 @@ export const getGetCostForecastUrl = () => {
 /**
  * 7-day forecast of the fleet hourly cost rate (Holt double exponential smoothing on the last 7 days).
  */
-export const getCostForecast = async ( options?: Parameters<typeof apiFetch>[1]): Promise<getCostForecastResponse> => {
+export const getCostForecast = async ( options?: Parameters<typeof apiFetch>[1]): Promise<CostForecast> => {
 
-  return apiFetch<getCostForecastResponse>(getGetCostForecastUrl(),
+  return apiFetch<CostForecast>(getGetCostForecastUrl(),
   {
     ...options,
     method: 'GET'
@@ -756,40 +586,6 @@ export function useGetCostForecast<TData = Awaited<ReturnType<typeof getCostFore
 
 
 
-export type estimateWhatIfResponse200 = {
-  data: WhatIfResult
-  status: 200
-}
-
-export type estimateWhatIfResponse400 = {
-  data: ErrorResponse
-  status: 400
-}
-
-export type estimateWhatIfResponse401 = {
-  data: ErrorResponse
-  status: 401
-}
-
-export type estimateWhatIfResponse403 = {
-  data: ErrorResponse
-  status: 403
-}
-
-export type estimateWhatIfResponse404 = {
-  data: ErrorResponse
-  status: 404
-}
-
-export type estimateWhatIfResponseSuccess = (estimateWhatIfResponse200) & {
-  headers: Headers;
-};
-export type estimateWhatIfResponseError = (estimateWhatIfResponse400 | estimateWhatIfResponse401 | estimateWhatIfResponse403 | estimateWhatIfResponse404) & {
-  headers: Headers;
-};
-
-export type estimateWhatIfResponse = (estimateWhatIfResponseSuccess | estimateWhatIfResponseError)
-
 export const getEstimateWhatIfUrl = () => {
 
 
@@ -803,9 +599,9 @@ export const getEstimateWhatIfUrl = () => {
  *
  * Requires the `viewer` role.
  */
-export const estimateWhatIf = async (whatIfRequestInput: WhatIfRequestInput, options?: Parameters<typeof apiFetch>[1]): Promise<estimateWhatIfResponse> => {
+export const estimateWhatIf = async (whatIfRequestInput: WhatIfRequestInput, options?: Parameters<typeof apiFetch>[1]): Promise<WhatIfResult> => {
 
-  return apiFetch<estimateWhatIfResponse>(getEstimateWhatIfUrl(),
+  return apiFetch<WhatIfResult>(getEstimateWhatIfUrl(),
   {
     ...options,
     method: 'POST',
@@ -867,41 +663,7 @@ export const useEstimateWhatIf = <TError = ErrorResponse,
       > => {
       return useMutation(getEstimateWhatIfMutationOptions(options), queryClient);
     }
-    export type getWhatIfOptionsResponse200 = {
-  data: GetWhatIfOptions200
-  status: 200
-}
-
-export type getWhatIfOptionsResponse400 = {
-  data: ErrorResponse
-  status: 400
-}
-
-export type getWhatIfOptionsResponse401 = {
-  data: ErrorResponse
-  status: 401
-}
-
-export type getWhatIfOptionsResponse403 = {
-  data: ErrorResponse
-  status: 403
-}
-
-export type getWhatIfOptionsResponse404 = {
-  data: ErrorResponse
-  status: 404
-}
-
-export type getWhatIfOptionsResponseSuccess = (getWhatIfOptionsResponse200) & {
-  headers: Headers;
-};
-export type getWhatIfOptionsResponseError = (getWhatIfOptionsResponse400 | getWhatIfOptionsResponse401 | getWhatIfOptionsResponse403 | getWhatIfOptionsResponse404) & {
-  headers: Headers;
-};
-
-export type getWhatIfOptionsResponse = (getWhatIfOptionsResponseSuccess | getWhatIfOptionsResponseError)
-
-export const getGetWhatIfOptionsUrl = () => {
+    export const getGetWhatIfOptionsUrl = () => {
 
 
 
@@ -909,9 +671,9 @@ export const getGetWhatIfOptionsUrl = () => {
   return `/api/costs/what-if/options`
 }
 
-export const getWhatIfOptions = async ( options?: Parameters<typeof apiFetch>[1]): Promise<getWhatIfOptionsResponse> => {
+export const getWhatIfOptions = async ( options?: Parameters<typeof apiFetch>[1]): Promise<GetWhatIfOptions200> => {
 
-  return apiFetch<getWhatIfOptionsResponse>(getGetWhatIfOptionsUrl(),
+  return apiFetch<GetWhatIfOptions200>(getGetWhatIfOptionsUrl(),
   {
     ...options,
     method: 'GET'

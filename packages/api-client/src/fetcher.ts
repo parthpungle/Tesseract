@@ -1,7 +1,8 @@
 /**
- * Fetch wrapper used by every generated hook (orval `mutator`).
- * Adds the base URL, bearer token and organization header, and throws
- * ApiError on non-2xx so TanStack Query puts failures in `error` instead of `data`.
+ * Fetch wrapper used by every generated function and hook (orval `mutator`).
+ * Adds the base URL, bearer token and organization header. Resolves to the
+ * response body; throws ApiError on non-2xx, so TanStack Query puts failures
+ * in `error` and `data` is always the success type.
  */
 
 export interface ApiClientConfig {
@@ -44,5 +45,5 @@ export async function apiFetch<T>(url: string, options: RequestInit = {}): Promi
   const text = res.status === 204 ? "" : await res.text();
   const data = text ? JSON.parse(text) : null;
   if (!res.ok) throw new ApiError(res.status, data);
-  return { data, status: res.status, headers: res.headers } as T;
+  return data as T;
 }

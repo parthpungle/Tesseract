@@ -55,40 +55,6 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   return result;
 };
 
-export type getDashboardSummaryResponse200 = {
-  data: DashboardSummary
-  status: 200
-}
-
-export type getDashboardSummaryResponse400 = {
-  data: ErrorResponse
-  status: 400
-}
-
-export type getDashboardSummaryResponse401 = {
-  data: ErrorResponse
-  status: 401
-}
-
-export type getDashboardSummaryResponse403 = {
-  data: ErrorResponse
-  status: 403
-}
-
-export type getDashboardSummaryResponse404 = {
-  data: ErrorResponse
-  status: 404
-}
-
-export type getDashboardSummaryResponseSuccess = (getDashboardSummaryResponse200) & {
-  headers: Headers;
-};
-export type getDashboardSummaryResponseError = (getDashboardSummaryResponse400 | getDashboardSummaryResponse401 | getDashboardSummaryResponse403 | getDashboardSummaryResponse404) & {
-  headers: Headers;
-};
-
-export type getDashboardSummaryResponse = (getDashboardSummaryResponseSuccess | getDashboardSummaryResponseError)
-
 export const getGetDashboardSummaryUrl = () => {
 
 
@@ -97,9 +63,9 @@ export const getGetDashboardSummaryUrl = () => {
   return `/api/dashboard/summary`
 }
 
-export const getDashboardSummary = async ( options?: Parameters<typeof apiFetch>[1]): Promise<getDashboardSummaryResponse> => {
+export const getDashboardSummary = async ( options?: Parameters<typeof apiFetch>[1]): Promise<DashboardSummary> => {
 
-  return apiFetch<getDashboardSummaryResponse>(getGetDashboardSummaryUrl(),
+  return apiFetch<DashboardSummary>(getGetDashboardSummaryUrl(),
   {
     ...options,
     method: 'GET'
@@ -182,40 +148,6 @@ export function useGetDashboardSummary<TData = Awaited<ReturnType<typeof getDash
 
 
 
-export type getAnomalyTimelineResponse200 = {
-  data: GetAnomalyTimeline200
-  status: 200
-}
-
-export type getAnomalyTimelineResponse400 = {
-  data: ErrorResponse
-  status: 400
-}
-
-export type getAnomalyTimelineResponse401 = {
-  data: ErrorResponse
-  status: 401
-}
-
-export type getAnomalyTimelineResponse403 = {
-  data: ErrorResponse
-  status: 403
-}
-
-export type getAnomalyTimelineResponse404 = {
-  data: ErrorResponse
-  status: 404
-}
-
-export type getAnomalyTimelineResponseSuccess = (getAnomalyTimelineResponse200) & {
-  headers: Headers;
-};
-export type getAnomalyTimelineResponseError = (getAnomalyTimelineResponse400 | getAnomalyTimelineResponse401 | getAnomalyTimelineResponse403 | getAnomalyTimelineResponse404) & {
-  headers: Headers;
-};
-
-export type getAnomalyTimelineResponse = (getAnomalyTimelineResponseSuccess | getAnomalyTimelineResponseError)
-
 export const getGetAnomalyTimelineUrl = (params?: GetAnomalyTimelineParams,) => {
   const normalizedParams = new URLSearchParams();
 
@@ -231,9 +163,9 @@ export const getGetAnomalyTimelineUrl = (params?: GetAnomalyTimelineParams,) => 
   return stringifiedParams.length > 0 ? `/api/dashboard/anomaly-timeline?${stringifiedParams}` : `/api/dashboard/anomaly-timeline`
 }
 
-export const getAnomalyTimeline = async (params?: GetAnomalyTimelineParams, options?: Parameters<typeof apiFetch>[1]): Promise<getAnomalyTimelineResponse> => {
+export const getAnomalyTimeline = async (params?: GetAnomalyTimelineParams, options?: Parameters<typeof apiFetch>[1]): Promise<GetAnomalyTimeline200> => {
 
-  return apiFetch<getAnomalyTimelineResponse>(getGetAnomalyTimelineUrl(params),
+  return apiFetch<GetAnomalyTimeline200>(getGetAnomalyTimelineUrl(params),
   {
     ...options,
     method: 'GET'
@@ -316,40 +248,6 @@ export function useGetAnomalyTimeline<TData = Awaited<ReturnType<typeof getAnoma
 
 
 
-export type getPipelineStatusResponse200 = {
-  data: PipelineStatus
-  status: 200
-}
-
-export type getPipelineStatusResponse400 = {
-  data: ErrorResponse
-  status: 400
-}
-
-export type getPipelineStatusResponse401 = {
-  data: ErrorResponse
-  status: 401
-}
-
-export type getPipelineStatusResponse403 = {
-  data: ErrorResponse
-  status: 403
-}
-
-export type getPipelineStatusResponse404 = {
-  data: ErrorResponse
-  status: 404
-}
-
-export type getPipelineStatusResponseSuccess = (getPipelineStatusResponse200) & {
-  headers: Headers;
-};
-export type getPipelineStatusResponseError = (getPipelineStatusResponse400 | getPipelineStatusResponse401 | getPipelineStatusResponse403 | getPipelineStatusResponse404) & {
-  headers: Headers;
-};
-
-export type getPipelineStatusResponse = (getPipelineStatusResponseSuccess | getPipelineStatusResponseError)
-
 export const getGetPipelineStatusUrl = () => {
 
 
@@ -361,9 +259,9 @@ export const getGetPipelineStatusUrl = () => {
 /**
  * Collection runs recorded by the worker for this organization. Fields are null before the first run.
  */
-export const getPipelineStatus = async ( options?: Parameters<typeof apiFetch>[1]): Promise<getPipelineStatusResponse> => {
+export const getPipelineStatus = async ( options?: Parameters<typeof apiFetch>[1]): Promise<PipelineStatus> => {
 
-  return apiFetch<getPipelineStatusResponse>(getGetPipelineStatusUrl(),
+  return apiFetch<PipelineStatus>(getGetPipelineStatusUrl(),
   {
     ...options,
     method: 'GET'
@@ -450,45 +348,6 @@ export function useGetPipelineStatus<TData = Awaited<ReturnType<typeof getPipeli
 
 
 
-export type triggerScanResponse202 = {
-  data: TriggerScan202
-  status: 202
-}
-
-export type triggerScanResponse400 = {
-  data: ErrorResponse
-  status: 400
-}
-
-export type triggerScanResponse401 = {
-  data: ErrorResponse
-  status: 401
-}
-
-export type triggerScanResponse403 = {
-  data: ErrorResponse
-  status: 403
-}
-
-export type triggerScanResponse404 = {
-  data: ErrorResponse
-  status: 404
-}
-
-export type triggerScanResponse503 = {
-  data: ErrorResponse
-  status: 503
-}
-
-export type triggerScanResponseSuccess = (triggerScanResponse202) & {
-  headers: Headers;
-};
-export type triggerScanResponseError = (triggerScanResponse400 | triggerScanResponse401 | triggerScanResponse403 | triggerScanResponse404 | triggerScanResponse503) & {
-  headers: Headers;
-};
-
-export type triggerScanResponse = (triggerScanResponseSuccess | triggerScanResponseError)
-
 export const getTriggerScanUrl = () => {
 
 
@@ -502,9 +361,9 @@ export const getTriggerScanUrl = () => {
  *
  * Requires the `approver` role.
  */
-export const triggerScan = async ( options?: Parameters<typeof apiFetch>[1]): Promise<triggerScanResponse> => {
+export const triggerScan = async ( options?: Parameters<typeof apiFetch>[1]): Promise<TriggerScan202> => {
 
-  return apiFetch<triggerScanResponse>(getTriggerScanUrl(),
+  return apiFetch<TriggerScan202>(getTriggerScanUrl(),
   {
     ...options,
     method: 'POST'

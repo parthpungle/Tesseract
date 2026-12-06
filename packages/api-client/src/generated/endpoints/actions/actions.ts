@@ -77,40 +77,6 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   return result;
 };
 
-export type listActionsResponse200 = {
-  data: ListActions200
-  status: 200
-}
-
-export type listActionsResponse400 = {
-  data: ErrorResponse
-  status: 400
-}
-
-export type listActionsResponse401 = {
-  data: ErrorResponse
-  status: 401
-}
-
-export type listActionsResponse403 = {
-  data: ErrorResponse
-  status: 403
-}
-
-export type listActionsResponse404 = {
-  data: ErrorResponse
-  status: 404
-}
-
-export type listActionsResponseSuccess = (listActionsResponse200) & {
-  headers: Headers;
-};
-export type listActionsResponseError = (listActionsResponse400 | listActionsResponse401 | listActionsResponse403 | listActionsResponse404) & {
-  headers: Headers;
-};
-
-export type listActionsResponse = (listActionsResponseSuccess | listActionsResponseError)
-
 export const getListActionsUrl = (params?: ListActionsParams,) => {
   const normalizedParams = new URLSearchParams();
 
@@ -126,9 +92,9 @@ export const getListActionsUrl = (params?: ListActionsParams,) => {
   return stringifiedParams.length > 0 ? `/api/actions?${stringifiedParams}` : `/api/actions`
 }
 
-export const listActions = async (params?: ListActionsParams, options?: Parameters<typeof apiFetch>[1]): Promise<listActionsResponse> => {
+export const listActions = async (params?: ListActionsParams, options?: Parameters<typeof apiFetch>[1]): Promise<ListActions200> => {
 
-  return apiFetch<listActionsResponse>(getListActionsUrl(params),
+  return apiFetch<ListActions200>(getListActionsUrl(params),
   {
     ...options,
     method: 'GET'
@@ -211,40 +177,6 @@ export function useListActions<TData = Awaited<ReturnType<typeof listActions>>, 
 
 
 
-export type getSavingsResponse200 = {
-  data: GetSavings200
-  status: 200
-}
-
-export type getSavingsResponse400 = {
-  data: ErrorResponse
-  status: 400
-}
-
-export type getSavingsResponse401 = {
-  data: ErrorResponse
-  status: 401
-}
-
-export type getSavingsResponse403 = {
-  data: ErrorResponse
-  status: 403
-}
-
-export type getSavingsResponse404 = {
-  data: ErrorResponse
-  status: 404
-}
-
-export type getSavingsResponseSuccess = (getSavingsResponse200) & {
-  headers: Headers;
-};
-export type getSavingsResponseError = (getSavingsResponse400 | getSavingsResponse401 | getSavingsResponse403 | getSavingsResponse404) & {
-  headers: Headers;
-};
-
-export type getSavingsResponse = (getSavingsResponseSuccess | getSavingsResponseError)
-
 export const getGetSavingsUrl = () => {
 
 
@@ -253,9 +185,9 @@ export const getGetSavingsUrl = () => {
   return `/api/actions/savings`
 }
 
-export const getSavings = async ( options?: Parameters<typeof apiFetch>[1]): Promise<getSavingsResponse> => {
+export const getSavings = async ( options?: Parameters<typeof apiFetch>[1]): Promise<GetSavings200> => {
 
-  return apiFetch<getSavingsResponse>(getGetSavingsUrl(),
+  return apiFetch<GetSavings200>(getGetSavingsUrl(),
   {
     ...options,
     method: 'GET'
@@ -338,40 +270,6 @@ export function useGetSavings<TData = Awaited<ReturnType<typeof getSavings>>, TE
 
 
 
-export type getActionResponse200 = {
-  data: GetAction200
-  status: 200
-}
-
-export type getActionResponse400 = {
-  data: ErrorResponse
-  status: 400
-}
-
-export type getActionResponse401 = {
-  data: ErrorResponse
-  status: 401
-}
-
-export type getActionResponse403 = {
-  data: ErrorResponse
-  status: 403
-}
-
-export type getActionResponse404 = {
-  data: ErrorResponse
-  status: 404
-}
-
-export type getActionResponseSuccess = (getActionResponse200) & {
-  headers: Headers;
-};
-export type getActionResponseError = (getActionResponse400 | getActionResponse401 | getActionResponse403 | getActionResponse404) & {
-  headers: Headers;
-};
-
-export type getActionResponse = (getActionResponseSuccess | getActionResponseError)
-
 export const getGetActionUrl = (id: string,) => {
 
 
@@ -380,9 +278,9 @@ export const getGetActionUrl = (id: string,) => {
   return `/api/actions/${id}`
 }
 
-export const getAction = async (id: string, options?: Parameters<typeof apiFetch>[1]): Promise<getActionResponse> => {
+export const getAction = async (id: string, options?: Parameters<typeof apiFetch>[1]): Promise<GetAction200> => {
 
-  return apiFetch<getActionResponse>(getGetActionUrl(id),
+  return apiFetch<GetAction200>(getGetActionUrl(id),
   {
     ...options,
     method: 'GET'
@@ -465,45 +363,6 @@ export function useGetAction<TData = Awaited<ReturnType<typeof getAction>>, TErr
 
 
 
-export type approveActionResponse200 = {
-  data: Action
-  status: 200
-}
-
-export type approveActionResponse400 = {
-  data: ErrorResponse
-  status: 400
-}
-
-export type approveActionResponse401 = {
-  data: ErrorResponse
-  status: 401
-}
-
-export type approveActionResponse403 = {
-  data: ErrorResponse
-  status: 403
-}
-
-export type approveActionResponse404 = {
-  data: ErrorResponse
-  status: 404
-}
-
-export type approveActionResponse409 = {
-  data: ErrorResponse
-  status: 409
-}
-
-export type approveActionResponseSuccess = (approveActionResponse200) & {
-  headers: Headers;
-};
-export type approveActionResponseError = (approveActionResponse400 | approveActionResponse401 | approveActionResponse403 | approveActionResponse404 | approveActionResponse409) & {
-  headers: Headers;
-};
-
-export type approveActionResponse = (approveActionResponseSuccess | approveActionResponseError)
-
 export const getApproveActionUrl = (id: string,) => {
 
 
@@ -518,9 +377,9 @@ export const getApproveActionUrl = (id: string,) => {
  * Requires the `approver` role.
  */
 export const approveAction = async (id: string,
-    approveActionBody: ApproveActionBody, options?: Parameters<typeof apiFetch>[1]): Promise<approveActionResponse> => {
+    approveActionBody: ApproveActionBody, options?: Parameters<typeof apiFetch>[1]): Promise<Action> => {
 
-  return apiFetch<approveActionResponse>(getApproveActionUrl(id),
+  return apiFetch<Action>(getApproveActionUrl(id),
   {
     ...options,
     method: 'POST',
@@ -582,46 +441,7 @@ export const useApproveAction = <TError = ErrorResponse,
       > => {
       return useMutation(getApproveActionMutationOptions(options), queryClient);
     }
-    export type rejectActionResponse200 = {
-  data: Action
-  status: 200
-}
-
-export type rejectActionResponse400 = {
-  data: ErrorResponse
-  status: 400
-}
-
-export type rejectActionResponse401 = {
-  data: ErrorResponse
-  status: 401
-}
-
-export type rejectActionResponse403 = {
-  data: ErrorResponse
-  status: 403
-}
-
-export type rejectActionResponse404 = {
-  data: ErrorResponse
-  status: 404
-}
-
-export type rejectActionResponse409 = {
-  data: ErrorResponse
-  status: 409
-}
-
-export type rejectActionResponseSuccess = (rejectActionResponse200) & {
-  headers: Headers;
-};
-export type rejectActionResponseError = (rejectActionResponse400 | rejectActionResponse401 | rejectActionResponse403 | rejectActionResponse404 | rejectActionResponse409) & {
-  headers: Headers;
-};
-
-export type rejectActionResponse = (rejectActionResponseSuccess | rejectActionResponseError)
-
-export const getRejectActionUrl = (id: string,) => {
+    export const getRejectActionUrl = (id: string,) => {
 
 
 
@@ -635,9 +455,9 @@ export const getRejectActionUrl = (id: string,) => {
  * Requires the `approver` role.
  */
 export const rejectAction = async (id: string,
-    rejectActionBody: RejectActionBody, options?: Parameters<typeof apiFetch>[1]): Promise<rejectActionResponse> => {
+    rejectActionBody: RejectActionBody, options?: Parameters<typeof apiFetch>[1]): Promise<Action> => {
 
-  return apiFetch<rejectActionResponse>(getRejectActionUrl(id),
+  return apiFetch<Action>(getRejectActionUrl(id),
   {
     ...options,
     method: 'POST',
@@ -699,51 +519,7 @@ export const useRejectAction = <TError = ErrorResponse,
       > => {
       return useMutation(getRejectActionMutationOptions(options), queryClient);
     }
-    export type rollbackActionResponse202 = {
-  data: Action
-  status: 202
-}
-
-export type rollbackActionResponse400 = {
-  data: ErrorResponse
-  status: 400
-}
-
-export type rollbackActionResponse401 = {
-  data: ErrorResponse
-  status: 401
-}
-
-export type rollbackActionResponse403 = {
-  data: ErrorResponse
-  status: 403
-}
-
-export type rollbackActionResponse404 = {
-  data: ErrorResponse
-  status: 404
-}
-
-export type rollbackActionResponse409 = {
-  data: ErrorResponse
-  status: 409
-}
-
-export type rollbackActionResponse503 = {
-  data: ErrorResponse
-  status: 503
-}
-
-export type rollbackActionResponseSuccess = (rollbackActionResponse202) & {
-  headers: Headers;
-};
-export type rollbackActionResponseError = (rollbackActionResponse400 | rollbackActionResponse401 | rollbackActionResponse403 | rollbackActionResponse404 | rollbackActionResponse409 | rollbackActionResponse503) & {
-  headers: Headers;
-};
-
-export type rollbackActionResponse = (rollbackActionResponseSuccess | rollbackActionResponseError)
-
-export const getRollbackActionUrl = (id: string,) => {
+    export const getRollbackActionUrl = (id: string,) => {
 
 
 
@@ -756,9 +532,9 @@ export const getRollbackActionUrl = (id: string,) => {
  *
  * Requires the `approver` role.
  */
-export const rollbackAction = async (id: string, options?: Parameters<typeof apiFetch>[1]): Promise<rollbackActionResponse> => {
+export const rollbackAction = async (id: string, options?: Parameters<typeof apiFetch>[1]): Promise<Action> => {
 
-  return apiFetch<rollbackActionResponse>(getRollbackActionUrl(id),
+  return apiFetch<Action>(getRollbackActionUrl(id),
   {
     ...options,
     method: 'POST'

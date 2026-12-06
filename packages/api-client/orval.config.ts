@@ -13,6 +13,8 @@ export default defineConfig({
       override: {
         mutator: { path: "./src/fetcher.ts", name: "apiFetch" },
         query: { signal: true },
+        // apiFetch throws ApiError on non-2xx, so calls resolve to the success body only.
+        fetch: { includeHttpResponseReturnType: false },
       },
     },
   },

@@ -12,6 +12,8 @@
     "lint": "biome check packages apps",
     "format": "biome format --write packages apps",
     "dev:api": "pnpm --filter @cloudsnip/api dev",
+    "dev:demo": "pnpm --filter @cloudsnip/api dev:demo",
+    "dev:web": "pnpm --filter @cloudsnip/web dev",
     "dev:worker": "pnpm --filter @cloudsnip/worker dev",
     "api:generate-client": "pnpm --filter @cloudsnip/api-client generate",
     "db:generate": "pnpm --filter @cloudsnip/db db:generate",

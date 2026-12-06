@@ -47,40 +47,6 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   return result;
 };
 
-export type listBasicRecommendationsResponse200 = {
-  data: ListBasicRecommendations200
-  status: 200
-}
-
-export type listBasicRecommendationsResponse400 = {
-  data: ErrorResponse
-  status: 400
-}
-
-export type listBasicRecommendationsResponse401 = {
-  data: ErrorResponse
-  status: 401
-}
-
-export type listBasicRecommendationsResponse403 = {
-  data: ErrorResponse
-  status: 403
-}
-
-export type listBasicRecommendationsResponse404 = {
-  data: ErrorResponse
-  status: 404
-}
-
-export type listBasicRecommendationsResponseSuccess = (listBasicRecommendationsResponse200) & {
-  headers: Headers;
-};
-export type listBasicRecommendationsResponseError = (listBasicRecommendationsResponse400 | listBasicRecommendationsResponse401 | listBasicRecommendationsResponse403 | listBasicRecommendationsResponse404) & {
-  headers: Headers;
-};
-
-export type listBasicRecommendationsResponse = (listBasicRecommendationsResponseSuccess | listBasicRecommendationsResponseError)
-
 export const getListBasicRecommendationsUrl = () => {
 
 
@@ -92,9 +58,9 @@ export const getListBasicRecommendationsUrl = () => {
 /**
  * Rule-based right-sizing, idle-stop and disk clean-up suggestions (7-day CPU).
  */
-export const listBasicRecommendations = async ( options?: Parameters<typeof apiFetch>[1]): Promise<listBasicRecommendationsResponse> => {
+export const listBasicRecommendations = async ( options?: Parameters<typeof apiFetch>[1]): Promise<ListBasicRecommendations200> => {
 
-  return apiFetch<listBasicRecommendationsResponse>(getListBasicRecommendationsUrl(),
+  return apiFetch<ListBasicRecommendations200>(getListBasicRecommendationsUrl(),
   {
     ...options,
     method: 'GET'

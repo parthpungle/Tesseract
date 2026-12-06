@@ -48,25 +48,6 @@ const getHeaders = (...sources: (RequestInit['headers'] | Record<string, string 
 };
 
 
-export type createDevTokenResponse200 = {
-  data: CreateDevToken200
-  status: 200
-}
-
-export type createDevTokenResponse400 = {
-  data: ErrorResponse
-  status: 400
-}
-
-export type createDevTokenResponseSuccess = (createDevTokenResponse200) & {
-  headers: Headers;
-};
-export type createDevTokenResponseError = (createDevTokenResponse400) & {
-  headers: Headers;
-};
-
-export type createDevTokenResponse = (createDevTokenResponseSuccess | createDevTokenResponseError)
-
 export const getCreateDevTokenUrl = () => {
 
 
@@ -78,9 +59,9 @@ export const getCreateDevTokenUrl = () => {
 /**
  * Development only (AUTH_MODE=dev): returns a bearer token for this email. The user is created on first use; create an organization with POST /api/orgs or accept an invite.
  */
-export const createDevToken = async (createDevTokenBody: CreateDevTokenBody, options?: Parameters<typeof apiFetch>[1]): Promise<createDevTokenResponse> => {
+export const createDevToken = async (createDevTokenBody: CreateDevTokenBody, options?: Parameters<typeof apiFetch>[1]): Promise<CreateDevToken200> => {
 
-  return apiFetch<createDevTokenResponse>(getCreateDevTokenUrl(),
+  return apiFetch<CreateDevToken200>(getCreateDevTokenUrl(),
   {
     ...options,
     method: 'POST',

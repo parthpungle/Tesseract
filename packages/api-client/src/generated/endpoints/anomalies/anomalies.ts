@@ -76,40 +76,6 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   return result;
 };
 
-export type listAnomaliesResponse200 = {
-  data: ListAnomalies200
-  status: 200
-}
-
-export type listAnomaliesResponse400 = {
-  data: ErrorResponse
-  status: 400
-}
-
-export type listAnomaliesResponse401 = {
-  data: ErrorResponse
-  status: 401
-}
-
-export type listAnomaliesResponse403 = {
-  data: ErrorResponse
-  status: 403
-}
-
-export type listAnomaliesResponse404 = {
-  data: ErrorResponse
-  status: 404
-}
-
-export type listAnomaliesResponseSuccess = (listAnomaliesResponse200) & {
-  headers: Headers;
-};
-export type listAnomaliesResponseError = (listAnomaliesResponse400 | listAnomaliesResponse401 | listAnomaliesResponse403 | listAnomaliesResponse404) & {
-  headers: Headers;
-};
-
-export type listAnomaliesResponse = (listAnomaliesResponseSuccess | listAnomaliesResponseError)
-
 export const getListAnomaliesUrl = (params?: ListAnomaliesParams,) => {
   const normalizedParams = new URLSearchParams();
 
@@ -125,9 +91,9 @@ export const getListAnomaliesUrl = (params?: ListAnomaliesParams,) => {
   return stringifiedParams.length > 0 ? `/api/anomalies?${stringifiedParams}` : `/api/anomalies`
 }
 
-export const listAnomalies = async (params?: ListAnomaliesParams, options?: Parameters<typeof apiFetch>[1]): Promise<listAnomaliesResponse> => {
+export const listAnomalies = async (params?: ListAnomaliesParams, options?: Parameters<typeof apiFetch>[1]): Promise<ListAnomalies200> => {
 
-  return apiFetch<listAnomaliesResponse>(getListAnomaliesUrl(params),
+  return apiFetch<ListAnomalies200>(getListAnomaliesUrl(params),
   {
     ...options,
     method: 'GET'
@@ -210,40 +176,6 @@ export function useListAnomalies<TData = Awaited<ReturnType<typeof listAnomalies
 
 
 
-export type getAnomalyStatsResponse200 = {
-  data: GetAnomalyStats200
-  status: 200
-}
-
-export type getAnomalyStatsResponse400 = {
-  data: ErrorResponse
-  status: 400
-}
-
-export type getAnomalyStatsResponse401 = {
-  data: ErrorResponse
-  status: 401
-}
-
-export type getAnomalyStatsResponse403 = {
-  data: ErrorResponse
-  status: 403
-}
-
-export type getAnomalyStatsResponse404 = {
-  data: ErrorResponse
-  status: 404
-}
-
-export type getAnomalyStatsResponseSuccess = (getAnomalyStatsResponse200) & {
-  headers: Headers;
-};
-export type getAnomalyStatsResponseError = (getAnomalyStatsResponse400 | getAnomalyStatsResponse401 | getAnomalyStatsResponse403 | getAnomalyStatsResponse404) & {
-  headers: Headers;
-};
-
-export type getAnomalyStatsResponse = (getAnomalyStatsResponseSuccess | getAnomalyStatsResponseError)
-
 export const getGetAnomalyStatsUrl = () => {
 
 
@@ -255,9 +187,9 @@ export const getGetAnomalyStatsUrl = () => {
 /**
  * Counts by type and severity over the last 24 hours.
  */
-export const getAnomalyStats = async ( options?: Parameters<typeof apiFetch>[1]): Promise<getAnomalyStatsResponse> => {
+export const getAnomalyStats = async ( options?: Parameters<typeof apiFetch>[1]): Promise<GetAnomalyStats200> => {
 
-  return apiFetch<getAnomalyStatsResponse>(getGetAnomalyStatsUrl(),
+  return apiFetch<GetAnomalyStats200>(getGetAnomalyStatsUrl(),
   {
     ...options,
     method: 'GET'
@@ -344,40 +276,6 @@ export function useGetAnomalyStats<TData = Awaited<ReturnType<typeof getAnomalyS
 
 
 
-export type getAnomalyHeatmapResponse200 = {
-  data: GetAnomalyHeatmap200
-  status: 200
-}
-
-export type getAnomalyHeatmapResponse400 = {
-  data: ErrorResponse
-  status: 400
-}
-
-export type getAnomalyHeatmapResponse401 = {
-  data: ErrorResponse
-  status: 401
-}
-
-export type getAnomalyHeatmapResponse403 = {
-  data: ErrorResponse
-  status: 403
-}
-
-export type getAnomalyHeatmapResponse404 = {
-  data: ErrorResponse
-  status: 404
-}
-
-export type getAnomalyHeatmapResponseSuccess = (getAnomalyHeatmapResponse200) & {
-  headers: Headers;
-};
-export type getAnomalyHeatmapResponseError = (getAnomalyHeatmapResponse400 | getAnomalyHeatmapResponse401 | getAnomalyHeatmapResponse403 | getAnomalyHeatmapResponse404) & {
-  headers: Headers;
-};
-
-export type getAnomalyHeatmapResponse = (getAnomalyHeatmapResponseSuccess | getAnomalyHeatmapResponseError)
-
 export const getGetAnomalyHeatmapUrl = () => {
 
 
@@ -389,9 +287,9 @@ export const getGetAnomalyHeatmapUrl = () => {
 /**
  * Anomalies per weekday × hour (UTC) over the last 7 days.
  */
-export const getAnomalyHeatmap = async ( options?: Parameters<typeof apiFetch>[1]): Promise<getAnomalyHeatmapResponse> => {
+export const getAnomalyHeatmap = async ( options?: Parameters<typeof apiFetch>[1]): Promise<GetAnomalyHeatmap200> => {
 
-  return apiFetch<getAnomalyHeatmapResponse>(getGetAnomalyHeatmapUrl(),
+  return apiFetch<GetAnomalyHeatmap200>(getGetAnomalyHeatmapUrl(),
   {
     ...options,
     method: 'GET'
@@ -478,40 +376,6 @@ export function useGetAnomalyHeatmap<TData = Awaited<ReturnType<typeof getAnomal
 
 
 
-export type setAnomalyFeedbackResponse200 = {
-  data: SetAnomalyFeedback200
-  status: 200
-}
-
-export type setAnomalyFeedbackResponse400 = {
-  data: ErrorResponse
-  status: 400
-}
-
-export type setAnomalyFeedbackResponse401 = {
-  data: ErrorResponse
-  status: 401
-}
-
-export type setAnomalyFeedbackResponse403 = {
-  data: ErrorResponse
-  status: 403
-}
-
-export type setAnomalyFeedbackResponse404 = {
-  data: ErrorResponse
-  status: 404
-}
-
-export type setAnomalyFeedbackResponseSuccess = (setAnomalyFeedbackResponse200) & {
-  headers: Headers;
-};
-export type setAnomalyFeedbackResponseError = (setAnomalyFeedbackResponse400 | setAnomalyFeedbackResponse401 | setAnomalyFeedbackResponse403 | setAnomalyFeedbackResponse404) & {
-  headers: Headers;
-};
-
-export type setAnomalyFeedbackResponse = (setAnomalyFeedbackResponseSuccess | setAnomalyFeedbackResponseError)
-
 export const getSetAnomalyFeedbackUrl = (id: string,) => {
 
 
@@ -526,9 +390,9 @@ export const getSetAnomalyFeedbackUrl = (id: string,) => {
  * Requires the `approver` role.
  */
 export const setAnomalyFeedback = async (id: string,
-    setAnomalyFeedbackBody: SetAnomalyFeedbackBody, options?: Parameters<typeof apiFetch>[1]): Promise<setAnomalyFeedbackResponse> => {
+    setAnomalyFeedbackBody: SetAnomalyFeedbackBody, options?: Parameters<typeof apiFetch>[1]): Promise<SetAnomalyFeedback200> => {
 
-  return apiFetch<setAnomalyFeedbackResponse>(getSetAnomalyFeedbackUrl(id),
+  return apiFetch<SetAnomalyFeedback200>(getSetAnomalyFeedbackUrl(id),
   {
     ...options,
     method: 'PATCH',

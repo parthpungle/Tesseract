@@ -47,40 +47,6 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   return result;
 };
 
-export type getComplianceReportResponse200 = {
-  data: ComplianceReport
-  status: 200
-}
-
-export type getComplianceReportResponse400 = {
-  data: ErrorResponse
-  status: 400
-}
-
-export type getComplianceReportResponse401 = {
-  data: ErrorResponse
-  status: 401
-}
-
-export type getComplianceReportResponse403 = {
-  data: ErrorResponse
-  status: 403
-}
-
-export type getComplianceReportResponse404 = {
-  data: ErrorResponse
-  status: 404
-}
-
-export type getComplianceReportResponseSuccess = (getComplianceReportResponse200) & {
-  headers: Headers;
-};
-export type getComplianceReportResponseError = (getComplianceReportResponse400 | getComplianceReportResponse401 | getComplianceReportResponse403 | getComplianceReportResponse404) & {
-  headers: Headers;
-};
-
-export type getComplianceReportResponse = (getComplianceReportResponseSuccess | getComplianceReportResponseError)
-
 export const getGetComplianceReportUrl = () => {
 
 
@@ -89,9 +55,9 @@ export const getGetComplianceReportUrl = () => {
   return `/api/compliance`
 }
 
-export const getComplianceReport = async ( options?: Parameters<typeof apiFetch>[1]): Promise<getComplianceReportResponse> => {
+export const getComplianceReport = async ( options?: Parameters<typeof apiFetch>[1]): Promise<ComplianceReport> => {
 
-  return apiFetch<getComplianceReportResponse>(getGetComplianceReportUrl(),
+  return apiFetch<ComplianceReport>(getGetComplianceReportUrl(),
   {
     ...options,
     method: 'GET'

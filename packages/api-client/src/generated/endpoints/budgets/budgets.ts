@@ -73,40 +73,6 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   return result;
 };
 
-export type listBudgetsResponse200 = {
-  data: ListBudgets200
-  status: 200
-}
-
-export type listBudgetsResponse400 = {
-  data: ErrorResponse
-  status: 400
-}
-
-export type listBudgetsResponse401 = {
-  data: ErrorResponse
-  status: 401
-}
-
-export type listBudgetsResponse403 = {
-  data: ErrorResponse
-  status: 403
-}
-
-export type listBudgetsResponse404 = {
-  data: ErrorResponse
-  status: 404
-}
-
-export type listBudgetsResponseSuccess = (listBudgetsResponse200) & {
-  headers: Headers;
-};
-export type listBudgetsResponseError = (listBudgetsResponse400 | listBudgetsResponse401 | listBudgetsResponse403 | listBudgetsResponse404) & {
-  headers: Headers;
-};
-
-export type listBudgetsResponse = (listBudgetsResponseSuccess | listBudgetsResponseError)
-
 export const getListBudgetsUrl = () => {
 
 
@@ -115,9 +81,9 @@ export const getListBudgetsUrl = () => {
   return `/api/budgets`
 }
 
-export const listBudgets = async ( options?: Parameters<typeof apiFetch>[1]): Promise<listBudgetsResponse> => {
+export const listBudgets = async ( options?: Parameters<typeof apiFetch>[1]): Promise<ListBudgets200> => {
 
-  return apiFetch<listBudgetsResponse>(getListBudgetsUrl(),
+  return apiFetch<ListBudgets200>(getListBudgetsUrl(),
   {
     ...options,
     method: 'GET'
@@ -200,40 +166,6 @@ export function useListBudgets<TData = Awaited<ReturnType<typeof listBudgets>>, 
 
 
 
-export type createBudgetResponse201 = {
-  data: Budget
-  status: 201
-}
-
-export type createBudgetResponse400 = {
-  data: ErrorResponse
-  status: 400
-}
-
-export type createBudgetResponse401 = {
-  data: ErrorResponse
-  status: 401
-}
-
-export type createBudgetResponse403 = {
-  data: ErrorResponse
-  status: 403
-}
-
-export type createBudgetResponse404 = {
-  data: ErrorResponse
-  status: 404
-}
-
-export type createBudgetResponseSuccess = (createBudgetResponse201) & {
-  headers: Headers;
-};
-export type createBudgetResponseError = (createBudgetResponse400 | createBudgetResponse401 | createBudgetResponse403 | createBudgetResponse404) & {
-  headers: Headers;
-};
-
-export type createBudgetResponse = (createBudgetResponseSuccess | createBudgetResponseError)
-
 export const getCreateBudgetUrl = () => {
 
 
@@ -245,9 +177,9 @@ export const getCreateBudgetUrl = () => {
 /**
  * Requires the `admin` role.
  */
-export const createBudget = async (createBudgetBody: CreateBudgetBody, options?: Parameters<typeof apiFetch>[1]): Promise<createBudgetResponse> => {
+export const createBudget = async (createBudgetBody: CreateBudgetBody, options?: Parameters<typeof apiFetch>[1]): Promise<Budget> => {
 
-  return apiFetch<createBudgetResponse>(getCreateBudgetUrl(),
+  return apiFetch<Budget>(getCreateBudgetUrl(),
   {
     ...options,
     method: 'POST',
@@ -305,41 +237,7 @@ export const useCreateBudget = <TError = ErrorResponse,
       > => {
       return useMutation(getCreateBudgetMutationOptions(options), queryClient);
     }
-    export type deleteBudgetResponse204 = {
-  data: null
-  status: 204
-}
-
-export type deleteBudgetResponse400 = {
-  data: ErrorResponse
-  status: 400
-}
-
-export type deleteBudgetResponse401 = {
-  data: ErrorResponse
-  status: 401
-}
-
-export type deleteBudgetResponse403 = {
-  data: ErrorResponse
-  status: 403
-}
-
-export type deleteBudgetResponse404 = {
-  data: ErrorResponse
-  status: 404
-}
-
-export type deleteBudgetResponseSuccess = (deleteBudgetResponse204) & {
-  headers: Headers;
-};
-export type deleteBudgetResponseError = (deleteBudgetResponse400 | deleteBudgetResponse401 | deleteBudgetResponse403 | deleteBudgetResponse404) & {
-  headers: Headers;
-};
-
-export type deleteBudgetResponse = (deleteBudgetResponseSuccess | deleteBudgetResponseError)
-
-export const getDeleteBudgetUrl = (id: string,) => {
+    export const getDeleteBudgetUrl = (id: string,) => {
 
 
 
@@ -350,9 +248,9 @@ export const getDeleteBudgetUrl = (id: string,) => {
 /**
  * Requires the `admin` role.
  */
-export const deleteBudget = async (id: string, options?: Parameters<typeof apiFetch>[1]): Promise<deleteBudgetResponse> => {
+export const deleteBudget = async (id: string, options?: Parameters<typeof apiFetch>[1]): Promise<null> => {
 
-  return apiFetch<deleteBudgetResponse>(getDeleteBudgetUrl(id),
+  return apiFetch<null>(getDeleteBudgetUrl(id),
   {
     ...options,
     method: 'DELETE'

@@ -49,18 +49,6 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   return result;
 };
 
-export type listResourcesResponse200 = {
-  data: ListResources200
-  status: 200
-}
-
-export type listResourcesResponseSuccess = (listResourcesResponse200) & {
-  headers: Headers;
-};
-;
-
-export type listResourcesResponse = (listResourcesResponseSuccess)
-
 export const getListResourcesUrl = (params?: ListResourcesParams,) => {
   const normalizedParams = new URLSearchParams();
 
@@ -76,9 +64,9 @@ export const getListResourcesUrl = (params?: ListResourcesParams,) => {
   return stringifiedParams.length > 0 ? `/api/resources?${stringifiedParams}` : `/api/resources`
 }
 
-export const listResources = async (params?: ListResourcesParams, options?: Parameters<typeof apiFetch>[1]): Promise<listResourcesResponse> => {
+export const listResources = async (params?: ListResourcesParams, options?: Parameters<typeof apiFetch>[1]): Promise<ListResources200> => {
 
-  return apiFetch<listResourcesResponse>(getListResourcesUrl(params),
+  return apiFetch<ListResources200>(getListResourcesUrl(params),
   {
     ...options,
     method: 'GET'
@@ -161,40 +149,6 @@ export function useListResources<TData = Awaited<ReturnType<typeof listResources
 
 
 
-export type getResourceResponse200 = {
-  data: Resource
-  status: 200
-}
-
-export type getResourceResponse400 = {
-  data: ErrorResponse
-  status: 400
-}
-
-export type getResourceResponse401 = {
-  data: ErrorResponse
-  status: 401
-}
-
-export type getResourceResponse403 = {
-  data: ErrorResponse
-  status: 403
-}
-
-export type getResourceResponse404 = {
-  data: ErrorResponse
-  status: 404
-}
-
-export type getResourceResponseSuccess = (getResourceResponse200) & {
-  headers: Headers;
-};
-export type getResourceResponseError = (getResourceResponse400 | getResourceResponse401 | getResourceResponse403 | getResourceResponse404) & {
-  headers: Headers;
-};
-
-export type getResourceResponse = (getResourceResponseSuccess | getResourceResponseError)
-
 export const getGetResourceUrl = (id: string,) => {
 
 
@@ -203,9 +157,9 @@ export const getGetResourceUrl = (id: string,) => {
   return `/api/resources/${id}`
 }
 
-export const getResource = async (id: string, options?: Parameters<typeof apiFetch>[1]): Promise<getResourceResponse> => {
+export const getResource = async (id: string, options?: Parameters<typeof apiFetch>[1]): Promise<Resource> => {
 
-  return apiFetch<getResourceResponse>(getGetResourceUrl(id),
+  return apiFetch<Resource>(getGetResourceUrl(id),
   {
     ...options,
     method: 'GET'
