@@ -12,6 +12,7 @@ export type ActionEventInputActorType = typeof ActionEventInputActorType[keyof t
 export const ActionEventInputActorType = {
   system: 'system',
   user: 'user',
+  api_key: 'api_key',
   slack: 'slack',
   teams: 'teams',
 } as const;

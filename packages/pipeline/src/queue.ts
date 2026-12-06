@@ -5,6 +5,9 @@
  */
 import type { SimulationScenario } from "./simulation";
 
+/** Who asked for a job, recorded in the action audit trail. */
+export type RequestedBy = { type: "user"; userId: string } | { type: "api_key"; apiKeyId: string };
+
 export interface JobData {
   /** Fan-out: enqueue collection for every enabled cloud account. */
   tick: Record<string, never>;
@@ -14,7 +17,7 @@ export interface JobData {
   detect: { orgId: string };
   plan: { orgId: string };
   execute: { orgId: string; actionId: string };
-  rollback: { orgId: string; actionId: string; requestedBy: string | null };
+  rollback: { orgId: string; actionId: string; requestedBy: RequestedBy | null };
   "expire-action": { orgId: string; actionId: string };
   budgets: { orgId: string };
   intelligence: { orgId: string };

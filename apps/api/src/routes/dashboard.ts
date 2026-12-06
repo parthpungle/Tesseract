@@ -237,6 +237,7 @@ export const dashboardRoutes: FastifyPluginAsyncZod<{ config: Config }> = async 
   app.post(
     "/trigger-scan",
     {
+      config: { permission: ["trigger", "Scan"] },
       schema: {
         tags: ["dashboard"],
         operationId: "triggerScan",

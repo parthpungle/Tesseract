@@ -522,6 +522,8 @@ export const getSetAnomalyFeedbackUrl = (id: string,) => {
 
 /**
  * Mark an anomaly as a real problem or a false positive.
+ *
+ * Requires the `approver` role.
  */
 export const setAnomalyFeedback = async (id: string,
     setAnomalyFeedbackBody: SetAnomalyFeedbackBody, options?: Parameters<typeof apiFetch>[1]): Promise<setAnomalyFeedbackResponse> => {
@@ -573,7 +575,11 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type SetAnomalyFeedbackMutationError = ErrorResponse
     export type SetAnomalyFeedbackMutationVariables = {id: string;data: SetAnomalyFeedbackBody}
 
-    /** Mark an anomaly as a real problem or a false positive. */
+    /**
+ * Mark an anomaly as a real problem or a false positive.
+ *
+ * Requires the `approver` role.
+ */
 export const useSetAnomalyFeedback = <TError = ErrorResponse,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof setAnomalyFeedback>>, TError,SetAnomalyFeedbackMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient): UseMutationResult<

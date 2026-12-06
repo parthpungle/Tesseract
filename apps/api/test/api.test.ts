@@ -11,17 +11,21 @@ afterAll(async () => {
   await t?.close();
 });
 
-/** GET/POST as org A unless another org id is given. */
+/** Call as the owner (admin of A and B), in org A unless another org id is given. */
 async function call(
   method: "GET" | "POST" | "PATCH" | "DELETE",
   url: string,
   body?: unknown,
   org: string | null = t.orgA,
+  token: string | null = t.users.owner.token,
 ) {
   const res = await t.app.inject({
     method,
     url,
-    headers: org ? { "x-org-id": org } : {},
+    headers: {
+      ...(org ? { "x-org-id": org } : {}),
+      ...(token ? { authorization: `Bearer ${token}` } : {}),
+    },
     ...(body === undefined ? {} : { payload: body as object }),
   });
   return { status: res.statusCode, body: res.body ? res.json() : null };
@@ -32,13 +36,26 @@ describe("tenancy", () => {
     expect((await call("GET", "/health", undefined, null)).status).toBe(200);
   });
 
-  it("rejects /api requests without a valid, known org", async () => {
-    expect((await call("GET", "/api/resources", undefined, null)).status).toBe(401);
-    expect((await call("GET", "/api/resources", undefined, "not-a-uuid")).status).toBe(401);
+  it("rejects /api requests without a token or a valid org the caller belongs to", async () => {
+    expect((await call("GET", "/api/resources", undefined, t.orgA, null)).status).toBe(401);
+    expect((await call("GET", "/api/resources", undefined, t.orgA, "garbage")).status).toBe(401);
+    expect((await call("GET", "/api/resources", undefined, "not-a-uuid")).status).toBe(400);
+    // Unknown and foreign organizations look the same: no probing for ids.
     expect(
       (await call("GET", "/api/resources", undefined, "00000000-0000-4000-8000-000000000000"))
         .status,
     ).toBe(403);
+    expect(
+      (await call("GET", "/api/resources", undefined, t.orgB, t.users.viewer.token)).status,
+    ).toBe(403);
+  });
+
+  it("picks the only organization when no header is sent, and asks otherwise", async () => {
+    const viewer = await call("GET", "/api/resources", undefined, null, t.users.viewer.token);
+    expect(viewer).toMatchObject({ status: 200, body: { total: 4 } });
+    const owner = await call("GET", "/api/resources", undefined, null);
+    expect(owner.status).toBe(400);
+    expect(owner.body.message).toMatch(/x-org-id/);
   });
 
   it("never returns another org's rows", async () => {
@@ -178,6 +195,7 @@ describe("actions", () => {
     expect(first.status).toBe(200);
     expect(first.body).toMatchObject({ status: "approved", canApprove: false });
     expect(first.body.decidedAt).not.toBeNull();
+    expect(first.body.decidedBy).toBe(t.users.owner.id);
 
     const again = await call("POST", `${url}/reject`, {});
     expect(again.status).toBe(409);
@@ -187,6 +205,8 @@ describe("actions", () => {
       expect.objectContaining({
         fromStatus: "pending_approval",
         toStatus: "approved",
+        actorType: "user",
+        actorUserId: t.users.owner.id,
         note: "looks idle",
       }),
     ]);

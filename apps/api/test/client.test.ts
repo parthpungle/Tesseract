@@ -19,14 +19,18 @@ let org: string | null = null;
 beforeAll(async () => {
   t = await setup();
   const address = await t.app.listen({ host: "127.0.0.1", port: 0 });
-  configureApiClient({ baseUrl: address, getOrgId: () => org });
+  configureApiClient({
+    baseUrl: address,
+    getOrgId: () => org,
+    getToken: () => t.users.owner.token,
+  });
 }, 60_000);
 afterAll(async () => {
   await t?.close();
 });
 
 describe("generated client", () => {
-  it("sends the org header and parses typed responses", async () => {
+  it("sends the token and org header and parses typed responses", async () => {
     org = t.orgA;
     const res = await listResources({ resourceType: "compute" });
     expect(res.status).toBe(200);

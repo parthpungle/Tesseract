@@ -15,9 +15,12 @@ import {
   validatorCompiler,
   type ZodTypeProvider,
 } from "fastify-type-provider-zod";
+import { Authenticator } from "./auth/authenticator";
+import { createTokenVerifier, type TokenVerifier } from "./auth/tokens";
 import type { Config } from "./config";
 import { HttpError } from "./lib/http-errors";
-import { ORG_HEADER, tenantPlugin } from "./plugins/tenant";
+import { authPlugin, ORG_HEADER } from "./plugins/auth";
+import { accountRoutes } from "./routes/account";
 import { actionsRoutes } from "./routes/actions";
 import { analyticsRoutes } from "./routes/analytics";
 import { anomaliesRoutes } from "./routes/anomalies";
@@ -25,8 +28,10 @@ import { budgetsRoutes } from "./routes/budgets";
 import { complianceRoutes } from "./routes/compliance";
 import { costsRoutes } from "./routes/costs";
 import { dashboardRoutes } from "./routes/dashboard";
+import { devAuthRoutes } from "./routes/dev-auth";
 import { healthRoutes } from "./routes/health";
 import { kpiRoutes } from "./routes/kpis";
+import { orgRoutes } from "./routes/org";
 import { recommendationsRoutes } from "./routes/recommendations";
 import { resourcesRoutes } from "./routes/resources";
 import { simulationRoutes } from "./routes/simulation";
@@ -38,21 +43,27 @@ export interface AppDeps {
   logger?: FastifyServerOptions["logger"];
   /** Enqueues background jobs. Null: scan/rollback/simulation answer 503. */
   jobs?: PipelineClient | null;
+  /** Override bearer-token verification (tests). Defaults to AUTH_MODE's verifier. */
+  verifyToken?: TokenVerifier;
 }
 
 declare module "fastify" {
   interface FastifyInstance {
     jobs: PipelineClient | null;
+    /** Shared with the Socket.IO handshake. */
+    authenticator: Authenticator;
   }
 }
 
-export async function buildApp({ db, config, logger, jobs = null }: AppDeps) {
+export async function buildApp({ db, config, logger, jobs = null, verifyToken }: AppDeps) {
   const app = Fastify({
     logger: logger ?? { level: config.LOG_LEVEL },
     trustProxy: true,
   }).withTypeProvider<ZodTypeProvider>();
 
   app.decorate("jobs", jobs);
+  const authenticator = new Authenticator(db, verifyToken ?? createTokenVerifier(config));
+  app.decorate("authenticator", authenticator);
   app.setValidatorCompiler(validatorCompiler);
   app.setSerializerCompiler(serializerCompiler);
 
@@ -112,10 +123,22 @@ export async function buildApp({ db, config, logger, jobs = null }: AppDeps) {
       },
       components: {
         securitySchemes: {
-          orgHeader: { type: "apiKey", in: "header", name: ORG_HEADER },
+          bearerAuth: {
+            type: "http",
+            scheme: "bearer",
+            description:
+              "A JWT from your identity provider (or POST /auth/dev/token in development), or an organization API key (csk_…).",
+          },
+          orgHeader: {
+            type: "apiKey",
+            in: "header",
+            name: ORG_HEADER,
+            description:
+              "Organization to act in. Optional for API keys and for users who belong to one organization.",
+          },
         },
       },
-      security: [{ orgHeader: [] }],
+      security: [{ bearerAuth: [], orgHeader: [] }],
     },
     transform: jsonSchemaTransform,
     transformObject: jsonSchemaTransformObject,
@@ -124,11 +147,16 @@ export async function buildApp({ db, config, logger, jobs = null }: AppDeps) {
     await app.register(swaggerUi, { routePrefix: "/docs" });
   }
 
-  await app.register(tenantPlugin, { db, config });
+  await app.register(authPlugin, { db, authenticator });
 
   await app.register(healthRoutes, { config });
+  if (config.AUTH_MODE === "dev") {
+    await app.register(devAuthRoutes, { prefix: "/auth/dev", config });
+  }
   await app.register(
     async (api) => {
+      await api.register(accountRoutes, { db });
+      await api.register(orgRoutes, { prefix: "/org", config });
       await api.register(dashboardRoutes, { prefix: "/dashboard", config });
       await api.register(resourcesRoutes, { prefix: "/resources" });
       await api.register(anomaliesRoutes, { prefix: "/anomalies" });

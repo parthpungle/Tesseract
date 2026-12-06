@@ -3,6 +3,7 @@ import { ActionStatus, ActionType } from "@cloudsnip/shared";
 import { and, asc, count, desc, eq, sql } from "drizzle-orm";
 import type { FastifyPluginAsyncZod } from "fastify-type-provider-zod";
 import { z } from "zod";
+import type { Actor } from "../auth/authenticator";
 import { conflict, notFound, requireJobs } from "../lib/http-errors";
 import { ResourceRef, resourceRefColumns } from "../lib/resources";
 import { num } from "../lib/sql";
@@ -25,6 +26,8 @@ export const ActionDto = z
     dryRun: z.boolean(),
     requestedAt: IsoDate,
     decidedAt: IsoDate.nullable(),
+    /** User who approved or rejected it (null for policy, API key or system decisions). */
+    decidedBy: z.uuid().nullable(),
     executedAt: IsoDate.nullable(),
     canApprove: z.boolean(),
     canRollback: z.boolean(),
@@ -37,8 +40,9 @@ const ActionEventDto = z
     at: IsoDate,
     fromStatus: ActionStatus.nullable(),
     toStatus: ActionStatus,
-    actorType: z.enum(["system", "user", "slack", "teams"]),
+    actorType: z.enum(["system", "user", "api_key", "slack", "teams"]),
     actorUserId: z.uuid().nullable(),
+    actorApiKeyId: z.uuid().nullable(),
     note: z.string().nullable(),
   })
   .meta({ id: "ActionEvent" });
@@ -65,6 +69,7 @@ function toDto(a: ActionRow, resource: Ref): z.output<typeof ActionDto> {
     dryRun: a.dryRun,
     requestedAt: a.requestedAt,
     decidedAt: a.decidedAt,
+    decidedBy: a.decidedBy,
     executedAt: a.executedAt,
     canApprove: a.status === "pending_approval",
     canRollback: a.status === "success" && a.reversible && !a.dryRun,
@@ -90,10 +95,15 @@ async function decide(
   id: string,
   to: "approved" | "rejected",
   note: string | undefined,
+  actor: Actor,
 ) {
   const [updated] = await tx
     .update(actions)
-    .set({ status: to, decidedAt: new Date() })
+    .set({
+      status: to,
+      decidedAt: new Date(),
+      decidedBy: actor.type === "user" ? actor.userId : null,
+    })
     .where(
       and(eq(actions.orgId, orgId), eq(actions.id, id), eq(actions.status, "pending_approval")),
     )
@@ -110,7 +120,9 @@ async function decide(
     actionId: id,
     fromStatus: "pending_approval",
     toStatus: to,
-    actorType: "user",
+    actorType: actor.type,
+    actorUserId: actor.type === "user" ? actor.userId : null,
+    actorApiKeyId: actor.type === "api_key" ? actor.apiKeyId : null,
     note: note ?? null,
   });
   const row = await loadAction(tx, orgId, id);
@@ -224,6 +236,7 @@ export const actionsRoutes: FastifyPluginAsyncZod = async (app) => {
             toStatus: actionEvents.toStatus,
             actorType: actionEvents.actorType,
             actorUserId: actionEvents.actorUserId,
+            actorApiKeyId: actionEvents.actorApiKeyId,
             note: actionEvents.note,
           })
           .from(actionEvents)
@@ -245,6 +258,7 @@ export const actionsRoutes: FastifyPluginAsyncZod = async (app) => {
   app.post(
     "/:id/approve",
     {
+      config: { permission: ["decide", "Action"] },
       schema: decisionSchema(
         "approveAction",
         "Approve a pending action and queue it for execution. Without a worker it stays approved until one picks it up.",
@@ -252,7 +266,7 @@ export const actionsRoutes: FastifyPluginAsyncZod = async (app) => {
     },
     async (req) => {
       const dto = await req.inOrg((tx) =>
-        decide(tx, req.orgId, req.params.id, "approved", req.body.note),
+        decide(tx, req.orgId, req.params.id, "approved", req.body.note, req.actor),
       );
       // After commit, so the worker always sees the approved row.
       await app.jobs?.execute(req.orgId, dto.id);
@@ -262,14 +276,18 @@ export const actionsRoutes: FastifyPluginAsyncZod = async (app) => {
 
   app.post(
     "/:id/reject",
-    { schema: decisionSchema("rejectAction", "Reject a pending action.") },
+    {
+      config: { permission: ["decide", "Action"] },
+      schema: decisionSchema("rejectAction", "Reject a pending action."),
+    },
     async (req) =>
-      req.inOrg((tx) => decide(tx, req.orgId, req.params.id, "rejected", req.body.note)),
+      req.inOrg((tx) => decide(tx, req.orgId, req.params.id, "rejected", req.body.note, req.actor)),
   );
 
   app.post(
     "/:id/rollback",
     {
+      config: { permission: ["rollback", "Action"] },
       schema: {
         tags: ["actions"],
         operationId: "rollbackAction",
@@ -287,8 +305,7 @@ export const actionsRoutes: FastifyPluginAsyncZod = async (app) => {
         throw conflict(`Only successful actions can be rolled back (status: ${a.status})`);
       if (!a.reversible) throw conflict(`${a.actionType} cannot be undone`);
       if (a.dryRun) throw conflict("Dry-run actions changed nothing to roll back");
-      // Phase 4 passes the signed-in user here.
-      await requireJobs(app.jobs).rollback(req.orgId, a.id, null);
+      await requireJobs(app.jobs).rollback(req.orgId, a.id, req.actor);
       return reply.code(202).send(toDto(a, row.resource));
     },
   );

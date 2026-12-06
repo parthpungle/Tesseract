@@ -5,26 +5,41 @@
  * With Redis, @socket.io/redis-adapter fans events out across API instances
  * and receives events the standalone worker emits via @socket.io/redis-emitter.
  *
- * Auth: phase 2 dev mode reads `auth.orgId` (or the x-org-id header) from the
- * handshake. Phase 4 swaps this for the same JWT check as HTTP requests.
+ * Auth: the same credentials and membership rules as HTTP requests. Connect
+ * with `auth: { token, orgId }` (or Authorization / x-org-id headers).
+ * Every socket is re-checked every few minutes and dropped once its token
+ * expires, its API key is revoked or its member is removed.
  */
-import { type Database, organizations } from "@cloudsnip/db";
 import { orgRoom, type RealtimePublisher } from "@cloudsnip/pipeline";
 import { createAdapter } from "@socket.io/redis-adapter";
-import { eq } from "drizzle-orm";
 import type { FastifyInstance } from "fastify";
 import type { Redis } from "ioredis";
-import { Server } from "socket.io";
-import { z } from "zod";
+import { Server, type Socket } from "socket.io";
 import type { Config } from "./config";
-import { ORG_HEADER } from "./plugins/tenant";
+import { HttpError } from "./lib/http-errors";
+import { ORG_HEADER, parseOrgHeader } from "./plugins/auth";
 
-const OrgId = z.uuid();
+const RECHECK_MS = 5 * 60_000;
+
+function credentials(socket: Socket) {
+  const auth = (socket.handshake.auth ?? {}) as { token?: unknown; orgId?: unknown };
+  const header = socket.handshake.headers.authorization;
+  const token = typeof auth.token === "string" ? auth.token : header?.replace(/^Bearers+/i, "");
+  return { token, orgId: auth.orgId ?? socket.handshake.headers[ORG_HEADER] };
+}
 
 export function attachRealtime(
   app: FastifyInstance,
-  opts: { db: Database; config: Config; redis?: Redis | null },
+  opts: { config: Config; redis?: Redis | null; recheckMs?: number },
 ) {
+  const { authenticator } = app;
+  const authorize = async (socket: Socket) => {
+    const { token, orgId } = credentials(socket);
+    if (!token) throw new HttpError(401, "Missing token");
+    const principal = await authenticator.authenticate(token);
+    return authenticator.resolveOrg(principal, parseOrgHeader(orgId));
+  };
+
   const io = new Server(app.server, {
     cors: { origin: opts.config.CORS_ORIGINS.split(",").map((o) => o.trim()) },
     serveClient: false,
@@ -39,21 +54,34 @@ export function attachRealtime(
   }
 
   io.use(async (socket, next) => {
-    const raw =
-      (socket.handshake.auth as { orgId?: unknown } | undefined)?.orgId ??
-      socket.handshake.headers[ORG_HEADER];
-    const parsed = OrgId.safeParse(raw);
-    if (!parsed.success) return next(new Error(`Missing or invalid orgId`));
-    const [org] = await opts.db
-      .select({ id: organizations.id })
-      .from(organizations)
-      .where(eq(organizations.id, parsed.data));
-    if (!org) return next(new Error("Unknown organization"));
-    socket.data.orgId = parsed.data;
-    next();
+    try {
+      const { orgId, role } = await authorize(socket);
+      socket.data.orgId = orgId;
+      socket.data.role = role;
+      next();
+    } catch (err) {
+      const e = new Error(err instanceof HttpError ? err.message : "Unauthorized") as Error & {
+        data?: unknown;
+      };
+      e.data = { statusCode: err instanceof HttpError ? err.statusCode : 500 };
+      next(e);
+    }
   });
   io.on("connection", (socket) => {
     void socket.join(orgRoom(socket.data.orgId as string));
+    const timer = setInterval(() => {
+      authorize(socket).then(
+        ({ orgId }) => {
+          if (orgId !== socket.data.orgId) socket.disconnect(true);
+        },
+        (err) => {
+          // Only drop the socket for auth failures, not a transient DB/JWKS error.
+          if (err instanceof HttpError && err.statusCode < 500) socket.disconnect(true);
+        },
+      );
+    }, opts.recheckMs ?? RECHECK_MS);
+    timer.unref();
+    socket.on("disconnect", () => clearInterval(timer));
   });
 
   app.addHook("preClose", async () => {

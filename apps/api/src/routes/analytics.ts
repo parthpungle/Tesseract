@@ -342,6 +342,7 @@ export const analyticsRoutes: FastifyPluginAsyncZod = async (app) => {
   app.post(
     "/simulate-scenario",
     {
+      config: { permission: ["read", "Cost"] },
       schema: {
         tags: ["analytics"],
         operationId: "simulateScenario",

@@ -16,6 +16,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { buildApp } from "../src/app";
 import { loadConfig } from "../src/config";
 import { attachRealtime } from "../src/realtime";
+import { createUser } from "./helpers";
 
 let t: Awaited<ReturnType<typeof createTestDb>>;
 let db: Database;
@@ -24,6 +25,8 @@ let queue: InMemoryQueue;
 let orgId: string;
 let otherOrgId: string;
 let base: string;
+let token: string;
+let otherToken: string;
 const received: { event: string; data: unknown }[] = [];
 const otherReceived: string[] = [];
 const sockets: Socket[] = [];
@@ -32,16 +35,16 @@ const call = async (method: "GET" | "POST", url: string, body?: unknown, org = o
   const res = await app.inject({
     method,
     url,
-    headers: { "x-org-id": org },
+    headers: { "x-org-id": org, authorization: `Bearer ${token}` },
     ...(body === undefined ? {} : { payload: body as object }),
   });
   return { status: res.statusCode, body: res.json() };
 };
 
-const open = (org: string | undefined) =>
+const open = (auth: { token?: string; orgId?: string }) =>
   new Promise<Socket>((resolve, reject) => {
     const s = connect(base, {
-      auth: org ? { orgId: org } : {},
+      auth,
       transports: ["websocket"],
       reconnection: false,
     });
@@ -63,6 +66,8 @@ beforeAll(async () => {
   const [b] = await db.insert(organizations).values({ name: "B", slug: "b" }).returning();
   orgId = a!.id;
   otherOrgId = b!.id;
+  token = (await createUser(db, "admin@a.test", [{ orgId, role: "admin" }])).token;
+  otherToken = (await createUser(db, "admin@b.test", [{ orgId: otherOrgId, role: "admin" }])).token;
   await db.insert(policies).values({
     orgId,
     name: "Dev auto-fix",
@@ -79,7 +84,7 @@ beforeAll(async () => {
   });
   queue = new InMemoryQueue({ autoRun: false });
   app = await buildApp({ db, config, logger: false, jobs: pipelineClient(queue) });
-  const realtime = attachRealtime(app, { db, config });
+  const realtime = attachRealtime(app, { config });
   const pipeline = createPipeline({
     db,
     queue,
@@ -101,15 +106,17 @@ afterAll(async () => {
 });
 
 describe("realtime", () => {
-  it("rejects sockets without a known organization", async () => {
-    await expect(open(undefined)).rejects.toThrow(/orgId/);
-    await expect(open("00000000-0000-4000-8000-000000000000")).rejects.toThrow(/Unknown/);
+  it("rejects sockets without a valid token and membership", async () => {
+    await expect(open({ orgId })).rejects.toThrow(/Missing token/);
+    await expect(open({ token: "nope", orgId })).rejects.toThrow(/Invalid token/);
+    await expect(open({ token, orgId: otherOrgId })).rejects.toThrow(/not a member/);
   });
 
   it("joins the organization's room", async () => {
-    const s = await open(orgId);
+    const s = await open({ token, orgId });
     s.onAny((event, data) => received.push({ event, data }));
-    const other = await open(otherOrgId);
+    // No orgId: a user with one organization gets that one.
+    const other = await open({ token: otherToken });
     other.onAny((event) => otherReceived.push(event));
   });
 });

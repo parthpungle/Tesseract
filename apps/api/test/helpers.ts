@@ -3,32 +3,67 @@ import {
   anomalies,
   costSamples,
   type Database,
+  memberships,
   metrics,
   organizations,
   resources,
   simulationEvents,
+  users,
 } from "@cloudsnip/db";
 import { createTestDb } from "@cloudsnip/db/testing";
+import type { MemberRole } from "@cloudsnip/shared";
 import { buildApp } from "../src/app";
-import { loadConfig } from "../src/config";
+import { signDevToken } from "../src/auth/tokens";
+import { type Config, loadConfig } from "../src/config";
+
+export const testConfig = (env: Record<string, string> = {}) =>
+  loadConfig({
+    NODE_ENV: "test",
+    API_DOCS: "false",
+    ML_SERVICE_URL: "http://127.0.0.1:9",
+    WORKER_MODE: "off",
+    ...env,
+  });
+
+/** Dev-mode bearer token for an email (the user is created on first use if missing). */
+export const tokenFor = (email: string, config: Config = testConfig()) =>
+  signDevToken(config.DEV_AUTH_SECRET, { email });
+
+/** A user who signs in with a dev token, with the given memberships. */
+export async function createUser(
+  db: Database,
+  email: string,
+  roles: { orgId: string; role: MemberRole }[] = [],
+) {
+  const [user] = await db
+    .insert(users)
+    .values({ email, authSubject: `dev|${email}`, name: email.split("@")[0] })
+    .returning();
+  if (roles.length) {
+    await db.insert(memberships).values(roles.map((r) => ({ ...r, userId: user!.id })));
+  }
+  return { id: user!.id, email, token: await tokenFor(email) };
+}
 
 export async function setup() {
   const t = await createTestDb();
   const fixtures = await seed(t.db);
-  const app = await buildApp({
-    db: t.db,
-    config: loadConfig({
-      NODE_ENV: "test",
-      API_DOCS: "false",
-      ML_SERVICE_URL: "http://127.0.0.1:9",
-      WORKER_MODE: "off",
-    }),
-    logger: false,
-  });
+  const { orgA, orgB } = fixtures;
+  const people = {
+    /** Admin of both organizations. */
+    owner: await createUser(t.db, "owner@test.dev", [
+      { orgId: orgA, role: "admin" },
+      { orgId: orgB, role: "admin" },
+    ]),
+    approver: await createUser(t.db, "approver@test.dev", [{ orgId: orgA, role: "approver" }]),
+    viewer: await createUser(t.db, "viewer@test.dev", [{ orgId: orgA, role: "viewer" }]),
+  };
+  const app = await buildApp({ db: t.db, config: testConfig(), logger: false });
   await app.ready();
   return {
     app,
     db: t.db,
+    users: people,
     ...fixtures,
     close: async () => {
       await app.close();

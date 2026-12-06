@@ -242,6 +242,9 @@ export const getCreateBudgetUrl = () => {
   return `/api/budgets`
 }
 
+/**
+ * Requires the `admin` role.
+ */
 export const createBudget = async (createBudgetBody: CreateBudgetBody, options?: Parameters<typeof apiFetch>[1]): Promise<createBudgetResponse> => {
 
   return apiFetch<createBudgetResponse>(getCreateBudgetUrl(),
@@ -291,7 +294,8 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type CreateBudgetMutationError = ErrorResponse
     export type CreateBudgetMutationVariables = {data: CreateBudgetBody}
 
-    export const useCreateBudget = <TError = ErrorResponse,
+    /** Requires the `admin` role. */
+export const useCreateBudget = <TError = ErrorResponse,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createBudget>>, TError,CreateBudgetMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof createBudget>>,
@@ -343,6 +347,9 @@ export const getDeleteBudgetUrl = (id: string,) => {
   return `/api/budgets/${id}`
 }
 
+/**
+ * Requires the `admin` role.
+ */
 export const deleteBudget = async (id: string, options?: Parameters<typeof apiFetch>[1]): Promise<deleteBudgetResponse> => {
 
   return apiFetch<deleteBudgetResponse>(getDeleteBudgetUrl(id),
@@ -392,7 +399,8 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type DeleteBudgetMutationError = ErrorResponse
     export type DeleteBudgetMutationVariables = {id: string}
 
-    export const useDeleteBudget = <TError = ErrorResponse,
+    /** Requires the `admin` role. */
+export const useDeleteBudget = <TError = ErrorResponse,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteBudget>>, TError,DeleteBudgetMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof deleteBudget>>,

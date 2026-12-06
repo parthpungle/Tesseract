@@ -60,6 +60,7 @@ export const budgetsRoutes: FastifyPluginAsyncZod = async (app) => {
   app.post(
     "",
     {
+      config: { permission: ["create", "Budget"] },
       schema: {
         tags: ["budgets"],
         operationId: "createBudget",
@@ -85,6 +86,7 @@ export const budgetsRoutes: FastifyPluginAsyncZod = async (app) => {
   app.delete(
     "/:id",
     {
+      config: { permission: ["delete", "Budget"] },
       schema: {
         tags: ["budgets"],
         operationId: "deleteBudget",

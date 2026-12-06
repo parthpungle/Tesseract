@@ -1,6 +1,6 @@
 # @cloudsnip/api
 
-Fastify 5 API on Postgres (Drizzle), with zod schemas that produce the OpenAPI document and the generated client in `packages/api-client`. Phase 2 of [docs/STACK_PLAN.md](../../docs/STACK_PLAN.md). It replaces `server/` (Express + Mongo), which keeps running unchanged until the web app moves over in phase 5.
+Fastify 5 API on Postgres (Drizzle), with zod schemas that produce the OpenAPI document and the generated client in `packages/api-client`. Phases 2–4 of [docs/STACK_PLAN.md](../../docs/STACK_PLAN.md). It replaces `server/` (Express + Mongo), which keeps running unchanged until the web app moves over in phase 5.
 
 ## Run
 
@@ -20,7 +20,49 @@ pnpm dev:api                               # http://localhost:4100, docs at /doc
 
 `CLOUD_MODE=demo` (default) uses the credential-free demo adapter and gives each organization without a cloud account a "Demo project" with a small seeded fleet. See `packages/pipeline` for the job flow and `apps/worker/.env.example` for every pipeline setting.
 
-Every `/api/*` request needs an `x-org-id: <organization uuid>` header (dev only; JWT auth replaces it in phase 4). Queries run inside `withOrg()`, so Row-Level Security applies when the API connects as the non-owner role described in `packages/db/README.md`; every query also filters `org_id` explicitly.
+## Auth, organizations and roles
+
+Every `/api/*` request needs `Authorization: Bearer <token>`, where the token is either a JWT from your identity provider or an organization API key (`csk_…`). Org-scoped routes also take `x-org-id: <organization uuid>`; it can be left out by API keys and by users who belong to exactly one organization. Queries run inside `withOrg()`, so Row-Level Security applies when the API connects as the non-owner role described in `packages/db/README.md`; every query also filters `org_id` explicitly.
+
+**Sign-in (`AUTH_MODE`)**
+
+| Mode | Use | Setup |
+|---|---|---|
+| `dev` (default) | local work, tests | `POST /auth/dev/token {"email": "you@example.com"}` returns a 12 h token for that email. Refused when `NODE_ENV=production` |
+| `oidc` | production | Any provider issuing JWT access tokens: WorkOS AuthKit, Clerk, Auth0, Okta… Set `AUTH_ISSUER`, `AUTH_JWKS_URL` and usually `AUTH_AUDIENCE`. The token must carry `email` and `email_verified`: add them in the provider's access-token / JWT template (WorkOS "JWT templates", Clerk "Customize session token") |
+
+Users are created on their first request, keyed by the token's `sub`. An existing user row with the same email and no subject (e.g. migrated) is claimed only by a verified email.
+
+Local walkthrough:
+
+```powershell
+$t = (irm -Method Post http://localhost:4100/auth/dev/token -ContentType application/json -Body '{"email":"me@example.com"}').token
+irm -Method Post http://localhost:4100/api/orgs -Headers @{Authorization="Bearer $t"} -ContentType application/json -Body '{"name":"My team"}'
+irm http://localhost:4100/api/dashboard/summary -Headers @{Authorization="Bearer $t"}
+```
+
+**Roles** (CASL rules in `packages/shared/src/permissions.ts`, shared with the web app):
+
+| Role | Can |
+|---|---|
+| `viewer` | read everything except invites and API keys; what-if maths |
+| `approver` | + approve / reject / roll back actions, anomaly feedback, trigger scans |
+| `admin` | + budgets, simulations, organization settings, members, invites, API keys |
+
+Mutating routes declare `config: { permission: [action, subject] }`; the server refuses to start if one doesn't, and the OpenAPI description of each route states the role it needs. API keys act with their role but can never change members, invites, keys or organization settings. An organization always keeps at least one admin.
+
+**Audit:** approvals, rejections and rollbacks record the user (`decidedBy`, `events[].actorUserId`) or the API key (`events[].actorApiKeyId`).
+
+| Endpoint | Who | |
+|---|---|---|
+| `GET /api/me` | user | profile and organizations with roles |
+| `POST /api/orgs` | user | create an organization; you become admin |
+| `POST /api/invites/accept` | user | join with an invite token (email must match) |
+| `GET/PATCH /api/org` | any / admin | current organization, rename |
+| `GET /api/org/members`, `PATCH`/`DELETE /api/org/members/:userId` | any / admin | list, change role, remove |
+| `POST /api/org/leave` | user | leave (not the last admin) |
+| `GET/POST/DELETE /api/org/invites` | admin | token returned once with an `acceptUrl` (`WEB_APP_URL/invite#token=…`); email delivery comes with notifications in phase 6 |
+| `GET/POST/DELETE /api/org/api-keys` | admin | key returned once; optional `expiresInDays` |
 
 After changing a route schema, regenerate the spec and client (the drift test fails otherwise):
 
@@ -55,13 +97,15 @@ JSON is camelCase now. Lists accept `limit` (≤200) and `offset`.
 | — | `GET /api/analytics/kpis?days=30` | success measures: detection latency, time to fix, auto-fix rate, false-positive rate, approval wait, savings |
 | `GET /api/simulation/scenarios`, `/history` | same | |
 | `POST /api/simulation/trigger`, `/auto` | same | 202: synthetic metrics injected for a matching resource, then detection runs |
-| Socket.IO `broadcast({type, data})` | Socket.IO, one room per org | connect with `auth: { orgId }`; events `pipeline.status`, `anomaly.detected`, `action.pending`, `action.completed`, `action.updated`, `budget.alert`, `intelligence.updated`, `simulation.triggered` |
+| Socket.IO `broadcast({type, data})` | Socket.IO, one room per org | connect with `auth: { token, orgId }` (same rules as HTTP; sockets are re-checked every 5 min and dropped when the token expires, the key is revoked or the member is removed); events `pipeline.status`, `anomaly.detected`, `action.pending`, `action.completed`, `action.updated`, `budget.alert`, `intelligence.updated`, `simulation.triggered` |
 
 ## Tests
 
 `pnpm --filter @cloudsnip/api test` runs against in-memory Postgres (PGlite):
 
 - `test/api.test.ts`: every route, tenant isolation, approval races, OpenAPI uniqueness and drift.
+- `test/auth.test.ts`: sign-in and provisioning, roles per route, members and the last-admin guard, invites, API keys and audit.
+- `test/tokens.test.ts`: OIDC verification against a local JWKS, and auth config checks.
 - `test/client.test.ts`: the generated orval client against a listening server.
 - `test/jobs.test.ts`: the endpoints above driving the real pipeline (demo cloud), plus Socket.IO room isolation and KPIs.
 - `test/services.test.ts`: the embedded composition with real timers.

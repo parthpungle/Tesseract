@@ -78,6 +78,7 @@ export const simulationRoutes: FastifyPluginAsyncZod = async (app) => {
   app.post(
     "/trigger",
     {
+      config: { permission: ["trigger", "Simulation"] },
       schema: {
         tags: ["simulation"],
         operationId: "triggerScenario",
@@ -96,6 +97,7 @@ export const simulationRoutes: FastifyPluginAsyncZod = async (app) => {
   app.post(
     "/auto",
     {
+      config: { permission: ["trigger", "Simulation"] },
       schema: {
         tags: ["simulation"],
         operationId: "runAutoSimulation",

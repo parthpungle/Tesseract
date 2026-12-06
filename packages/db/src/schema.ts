@@ -54,7 +54,7 @@ export const costClassificationEnum = pgEnum("cost_classification", values(CostC
 export const memberRoleEnum = pgEnum("member_role", values(MemberRole));
 export const simulationTriggerEnum = pgEnum("simulation_trigger", values(SimulationTrigger));
 export const anomalyFeedbackEnum = pgEnum("anomaly_feedback", ["confirmed", "not_an_issue"]);
-export const actorTypeEnum = pgEnum("actor_type", ["system", "user", "slack", "teams"]);
+export const actorTypeEnum = pgEnum("actor_type", ["system", "user", "api_key", "slack", "teams"]);
 export const notificationKindEnum = pgEnum("notification_kind", ["slack", "teams", "email"]);
 export const detectionSourceEnum = pgEnum("detection_source", [
   "ml",
@@ -89,9 +89,11 @@ export const users = pgTable("users", {
   id: id(),
   /** Subject id from the auth provider (WorkOS / Clerk). */
   authSubject: text("auth_subject").unique(),
+  /** Stored lowercase; invites match on it. */
   email: text("email").notNull().unique(),
   name: text("name"),
   createdAt: createdAt(),
+  lastSeenAt: tsz("last_seen_at"),
 });
 
 export const memberships = pgTable(
@@ -104,7 +106,59 @@ export const memberships = pgTable(
     role: memberRoleEnum("role").notNull().default("viewer"),
     createdAt: createdAt(),
   },
-  (t) => [primaryKey({ columns: [t.orgId, t.userId] })],
+  (t) => [primaryKey({ columns: [t.orgId, t.userId] }), index("memberships_user_idx").on(t.userId)],
+);
+
+/**
+ * Pending invitations. Only a SHA-256 of the token is stored; the token is
+ * shown once to the admin who created it (phase 6 also emails it).
+ *
+ * Not under RLS: the invitee isn't a member yet, so acceptance finds the
+ * invite by token hash before any organization is in scope.
+ */
+export const invites = pgTable(
+  "invites",
+  {
+    id: id(),
+    orgId: orgId(),
+    /** Stored lowercase. */
+    email: text("email").notNull(),
+    role: memberRoleEnum("role").notNull().default("viewer"),
+    tokenHash: text("token_hash").notNull().unique(),
+    invitedBy: uuid("invited_by").references(() => users.id, { onDelete: "set null" }),
+    createdAt: createdAt(),
+    expiresAt: tsz("expires_at").notNull(),
+    acceptedAt: tsz("accepted_at"),
+    acceptedBy: uuid("accepted_by").references(() => users.id, { onDelete: "set null" }),
+    revokedAt: tsz("revoked_at"),
+  },
+  (t) => [index("invites_org_created_idx").on(t.orgId, t.createdAt.desc())],
+);
+
+/**
+ * Organization API keys for scripts and integrations. A key reads
+ * `csk_<prefix>_<secret>`: `prefix` finds the row, and only a SHA-256 of
+ * the secret is stored.
+ *
+ * Not under RLS: a key-authenticated request has no organization in scope
+ * until the key itself has been found.
+ */
+export const apiKeys = pgTable(
+  "api_keys",
+  {
+    id: id(),
+    orgId: orgId(),
+    name: text("name").notNull(),
+    prefix: text("prefix").notNull().unique(),
+    secretHash: text("secret_hash").notNull(),
+    role: memberRoleEnum("role").notNull().default("viewer"),
+    createdBy: uuid("created_by").references(() => users.id, { onDelete: "set null" }),
+    createdAt: createdAt(),
+    expiresAt: tsz("expires_at"),
+    lastUsedAt: tsz("last_used_at"),
+    revokedAt: tsz("revoked_at"),
+  },
+  (t) => [index("api_keys_org_idx").on(t.orgId)],
 );
 
 export const cloudAccounts = pgTable(
@@ -298,6 +352,9 @@ export const actionEvents = pgTable(
     toStatus: actionStatusEnum("to_status").notNull(),
     actorType: actorTypeEnum("actor_type").notNull(),
     actorUserId: uuid("actor_user_id").references(() => users.id, { onDelete: "set null" }),
+    actorApiKeyId: uuid("actor_api_key_id").references(() => apiKeys.id, {
+      onDelete: "set null",
+    }),
     note: text("note"),
   },
   (t) => [index("action_events_action_idx").on(t.actionId, t.at)],

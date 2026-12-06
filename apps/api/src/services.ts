@@ -39,7 +39,7 @@ export async function createServer(opts: {
   }
 
   const app = await buildApp({ ...opts, jobs: queue ? pipelineClient(queue) : null });
-  const realtime = attachRealtime(app, { db, config, redis });
+  const realtime = attachRealtime(app, { config, redis });
 
   if (config.WORKER_MODE === "embedded" && queue) {
     const logger = app.log as unknown as Logger;

@@ -28,11 +28,11 @@ import { evaluateGuardrails, REMEDIATION } from "@cloudsnip/intelligence";
 import type { ActionStatus } from "@cloudsnip/shared";
 import { and, desc, eq, inArray, isNull, lt, or, sql } from "drizzle-orm";
 import { type Ctx, mergedTags, toSnapshot, tracked } from "../context";
-import type { JobContext } from "../queue";
+import type { JobContext, RequestedBy } from "../queue";
 
 const HOURS_PER_MONTH = 730;
 
-type Actor = { type: "system" | "user"; userId?: string | null };
+type Actor = { type: "system" } | RequestedBy;
 
 async function logEvent(
   tx: Tx,
@@ -49,7 +49,8 @@ async function logEvent(
     fromStatus: from,
     toStatus: to,
     actorType: actor.type,
-    actorUserId: actor.userId ?? null,
+    actorUserId: actor.type === "user" ? actor.userId : null,
+    actorApiKeyId: actor.type === "api_key" ? actor.apiKeyId : null,
     note,
   });
 }
@@ -322,9 +323,13 @@ export async function rollback(
   ctx: Ctx,
   orgId: string,
   actionId: string,
-  requestedBy: string | null,
+  requestedBy: RequestedBy | string | null,
 ) {
-  const actor: Actor = requestedBy ? { type: "user", userId: requestedBy } : { type: "system" };
+  // Plain strings are user ids from jobs queued before API keys existed.
+  const actor: Actor =
+    typeof requestedBy === "string"
+      ? { type: "user", userId: requestedBy }
+      : (requestedBy ?? { type: "system" });
   const claimed = await ctx.inOrg(orgId, async (tx) => {
     const [a] = await tx
       .update(actions)

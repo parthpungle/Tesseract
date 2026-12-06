@@ -13,7 +13,7 @@ import { collect, scanOrg, tick } from "./jobs/collect";
 import { detect } from "./jobs/detect";
 import { checkBudgets, prune, runIntelligence } from "./jobs/governance";
 import { execute, expireAction, plan, rollback, sweep } from "./jobs/remediate";
-import type { JobHandlers, JobQueue } from "./queue";
+import type { JobHandlers, JobQueue, RequestedBy } from "./queue";
 import { type SimulationScenario, simulate } from "./simulation";
 
 const PRUNE_EVERY_MS = 6 * 3_600_000;
@@ -86,7 +86,7 @@ export function pipelineClient(queue: JobQueue) {
     scan: (orgId: string) => queue.add("scan", { orgId }, { jobId: `scan:${orgId}` }),
     execute: (orgId: string, actionId: string) =>
       queue.add("execute", { orgId, actionId }, { jobId: `execute:${actionId}` }),
-    rollback: (orgId: string, actionId: string, requestedBy: string | null) =>
+    rollback: (orgId: string, actionId: string, requestedBy: RequestedBy | null) =>
       queue.add(
         "rollback",
         { orgId, actionId, requestedBy },

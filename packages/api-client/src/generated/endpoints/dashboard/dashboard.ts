@@ -499,6 +499,8 @@ export const getTriggerScanUrl = () => {
 
 /**
  * Queues collection for every enabled cloud account, followed by detection and remediation planning.
+ *
+ * Requires the `approver` role.
  */
 export const triggerScan = async ( options?: Parameters<typeof apiFetch>[1]): Promise<triggerScanResponse> => {
 
@@ -549,7 +551,11 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type TriggerScanMutationError = ErrorResponse
 
 
-    /** Queues collection for every enabled cloud account, followed by detection and remediation planning. */
+    /**
+ * Queues collection for every enabled cloud account, followed by detection and remediation planning.
+ *
+ * Requires the `approver` role.
+ */
 export const useTriggerScan = <TError = ErrorResponse,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof triggerScan>>, TError,void, TContext>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient): UseMutationResult<

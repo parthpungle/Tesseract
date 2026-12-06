@@ -11,11 +11,29 @@ const Env = PipelineEnv.omit({ ML_SERVICE_URL: true })
     /** Comma-separated list of allowed browser origins. */
     CORS_ORIGINS: z.string().default("http://localhost:5173"),
     /**
-     * How the request's organization is resolved.
-     * dev-header: trust the `x-org-id` header (and Socket.IO `auth.orgId`).
-     * Development only; replaced by JWT auth (WorkOS/Clerk) in phase 4.
+     * How bearer tokens are verified (API keys work in both modes).
+     * oidc: JWTs from your identity provider (WorkOS, Clerk, Auth0, …),
+     *   checked against its JWKS, issuer and audience.
+     * dev: HS256 tokens from POST /auth/dev/token, signed with
+     *   DEV_AUTH_SECRET. Refused when NODE_ENV=production.
      */
-    AUTH_MODE: z.enum(["dev-header"]).default("dev-header"),
+    AUTH_MODE: z.enum(["dev", "oidc"]).default("dev"),
+    DEV_AUTH_SECRET: z
+      .string()
+      .min(32, "DEV_AUTH_SECRET needs at least 32 characters")
+      .default("cloudsnip-local-development-secret-do-not-deploy"),
+    /** Expected `iss` claim, e.g. https://api.workos.com/user_management/<client_id>. */
+    AUTH_ISSUER: z.string().optional(),
+    /** Expected `aud` claim. Leave unset if your provider doesn't set one. */
+    AUTH_AUDIENCE: z.string().optional(),
+    /** Public keys, e.g. https://api.workos.com/sso/jwks/<client_id> or https://<clerk-domain>/.well-known/jwks.json. */
+    AUTH_JWKS_URL: z.url().optional(),
+    /** Claim holding the user's email. Add it (and email_verified) to the provider's token template. */
+    AUTH_EMAIL_CLAIM: z.string().default("email"),
+    /** How long invites stay valid. */
+    INVITE_TTL_HOURS: z.coerce.number().int().positive().default(168),
+    /** Web app base URL, used to build invite links. */
+    WEB_APP_URL: z.url().default("http://localhost:5173"),
     RATE_LIMIT_MAX: z.coerce.number().int().positive().default(300),
     LOG_LEVEL: z
       .enum(["fatal", "error", "warn", "info", "debug", "trace", "silent"])
@@ -33,9 +51,13 @@ const Env = PipelineEnv.omit({ ML_SERVICE_URL: true })
      */
     WORKER_MODE: z.enum(["embedded", "external", "off"]).optional(),
   })
-  .refine((e) => !(e.NODE_ENV === "production" && e.AUTH_MODE === "dev-header"), {
-    message: "AUTH_MODE=dev-header must not be used in production",
+  .refine((e) => !(e.NODE_ENV === "production" && e.AUTH_MODE === "dev"), {
+    message: "AUTH_MODE=dev must not be used in production",
     path: ["AUTH_MODE"],
+  })
+  .refine((e) => e.AUTH_MODE !== "oidc" || Boolean(e.AUTH_ISSUER && e.AUTH_JWKS_URL), {
+    message: "AUTH_MODE=oidc needs AUTH_ISSUER and AUTH_JWKS_URL",
+    path: ["AUTH_JWKS_URL"],
   })
   .refine((e) => e.WORKER_MODE !== "external" || Boolean(e.REDIS_URL), {
     message: "WORKER_MODE=external needs REDIS_URL",

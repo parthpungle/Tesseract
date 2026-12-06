@@ -514,6 +514,8 @@ export const getApproveActionUrl = (id: string,) => {
 
 /**
  * Approve a pending action and queue it for execution. Without a worker it stays approved until one picks it up.
+ *
+ * Requires the `approver` role.
  */
 export const approveAction = async (id: string,
     approveActionBody: ApproveActionBody, options?: Parameters<typeof apiFetch>[1]): Promise<approveActionResponse> => {
@@ -565,7 +567,11 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type ApproveActionMutationError = ErrorResponse
     export type ApproveActionMutationVariables = {id: string;data: ApproveActionBody}
 
-    /** Approve a pending action and queue it for execution. Without a worker it stays approved until one picks it up. */
+    /**
+ * Approve a pending action and queue it for execution. Without a worker it stays approved until one picks it up.
+ *
+ * Requires the `approver` role.
+ */
 export const useApproveAction = <TError = ErrorResponse,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof approveAction>>, TError,ApproveActionMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient): UseMutationResult<
@@ -625,6 +631,8 @@ export const getRejectActionUrl = (id: string,) => {
 
 /**
  * Reject a pending action.
+ *
+ * Requires the `approver` role.
  */
 export const rejectAction = async (id: string,
     rejectActionBody: RejectActionBody, options?: Parameters<typeof apiFetch>[1]): Promise<rejectActionResponse> => {
@@ -676,7 +684,11 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type RejectActionMutationError = ErrorResponse
     export type RejectActionMutationVariables = {id: string;data: RejectActionBody}
 
-    /** Reject a pending action. */
+    /**
+ * Reject a pending action.
+ *
+ * Requires the `approver` role.
+ */
 export const useRejectAction = <TError = ErrorResponse,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof rejectAction>>, TError,RejectActionMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient): UseMutationResult<
@@ -741,6 +753,8 @@ export const getRollbackActionUrl = (id: string,) => {
 
 /**
  * Queue the undo of a successful, reversible action. The worker moves it to executing, then rolled_back (or back to success with details.rollbackError).
+ *
+ * Requires the `approver` role.
  */
 export const rollbackAction = async (id: string, options?: Parameters<typeof apiFetch>[1]): Promise<rollbackActionResponse> => {
 
@@ -791,7 +805,11 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type RollbackActionMutationError = ErrorResponse
     export type RollbackActionMutationVariables = {id: string}
 
-    /** Queue the undo of a successful, reversible action. The worker moves it to executing, then rolled_back (or back to success with details.rollbackError). */
+    /**
+ * Queue the undo of a successful, reversible action. The worker moves it to executing, then rolled_back (or back to success with details.rollbackError).
+ *
+ * Requires the `approver` role.
+ */
 export const useRollbackAction = <TError = ErrorResponse,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof rollbackAction>>, TError,RollbackActionMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient): UseMutationResult<

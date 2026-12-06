@@ -635,6 +635,9 @@ export const getSimulateScenarioUrl = () => {
   return `/api/analytics/simulate-scenario`
 }
 
+/**
+ * Requires the `viewer` role.
+ */
 export const simulateScenario = async (simulateScenarioBody: SimulateScenarioBody, options?: Parameters<typeof apiFetch>[1]): Promise<simulateScenarioResponse> => {
 
   return apiFetch<simulateScenarioResponse>(getSimulateScenarioUrl(),
@@ -684,7 +687,8 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type SimulateScenarioMutationError = ErrorResponse
     export type SimulateScenarioMutationVariables = {data: SimulateScenarioBody}
 
-    export const useSimulateScenario = <TError = ErrorResponse,
+    /** Requires the `viewer` role. */
+export const useSimulateScenario = <TError = ErrorResponse,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof simulateScenario>>, TError,SimulateScenarioMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof simulateScenario>>,

@@ -237,6 +237,7 @@ export const anomaliesRoutes: FastifyPluginAsyncZod = async (app) => {
   app.patch(
     "/:id/feedback",
     {
+      config: { permission: ["update", "Anomaly"] },
       schema: {
         tags: ["anomalies"],
         operationId: "setAnomalyFeedback",

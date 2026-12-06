@@ -386,6 +386,8 @@ export const getTriggerScenarioUrl = () => {
 
 /**
  * Queue a scenario: synthetic metrics are injected for a matching resource and detection runs. The outcome appears in /simulation/history.
+ *
+ * Requires the `admin` role.
  */
 export const triggerScenario = async (triggerScenarioBody: TriggerScenarioBody, options?: Parameters<typeof apiFetch>[1]): Promise<triggerScenarioResponse> => {
 
@@ -436,7 +438,11 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type TriggerScenarioMutationError = ErrorResponse
     export type TriggerScenarioMutationVariables = {data: TriggerScenarioBody}
 
-    /** Queue a scenario: synthetic metrics are injected for a matching resource and detection runs. The outcome appears in /simulation/history. */
+    /**
+ * Queue a scenario: synthetic metrics are injected for a matching resource and detection runs. The outcome appears in /simulation/history.
+ *
+ * Requires the `admin` role.
+ */
 export const useTriggerScenario = <TError = ErrorResponse,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof triggerScenario>>, TError,TriggerScenarioMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient): UseMutationResult<
@@ -496,6 +502,8 @@ export const getRunAutoSimulationUrl = () => {
 
 /**
  * Queue one scenario picked at random among those the fleet supports.
+ *
+ * Requires the `admin` role.
  */
 export const runAutoSimulation = async ( options?: Parameters<typeof apiFetch>[1]): Promise<runAutoSimulationResponse> => {
 
@@ -546,7 +554,11 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type RunAutoSimulationMutationError = ErrorResponse
 
 
-    /** Queue one scenario picked at random among those the fleet supports. */
+    /**
+ * Queue one scenario picked at random among those the fleet supports.
+ *
+ * Requires the `admin` role.
+ */
 export const useRunAutoSimulation = <TError = ErrorResponse,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof runAutoSimulation>>, TError,void, TContext>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient): UseMutationResult<

@@ -800,6 +800,8 @@ export const getEstimateWhatIfUrl = () => {
 
 /**
  * Projected cost of a configuration change. Touches no cloud resources.
+ *
+ * Requires the `viewer` role.
  */
 export const estimateWhatIf = async (whatIfRequestInput: WhatIfRequestInput, options?: Parameters<typeof apiFetch>[1]): Promise<estimateWhatIfResponse> => {
 
@@ -850,7 +852,11 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type EstimateWhatIfMutationError = ErrorResponse
     export type EstimateWhatIfMutationVariables = {data: WhatIfRequestInput}
 
-    /** Projected cost of a configuration change. Touches no cloud resources. */
+    /**
+ * Projected cost of a configuration change. Touches no cloud resources.
+ *
+ * Requires the `viewer` role.
+ */
 export const useEstimateWhatIf = <TError = ErrorResponse,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof estimateWhatIf>>, TError,EstimateWhatIfMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient): UseMutationResult<

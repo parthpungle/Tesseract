@@ -7,10 +7,13 @@ import { createTestDb } from "@cloudsnip/db/testing";
 import { afterAll, describe, expect, it } from "vitest";
 import { loadConfig } from "../src/config";
 import { createServer } from "../src/services";
+import { createUser } from "./helpers";
 
 describe("createServer (WORKER_MODE=embedded)", async () => {
   const t = await createTestDb();
   const [org] = await t.db.insert(organizations).values({ name: "A", slug: "a" }).returning();
+  const { token } = await createUser(t.db, "admin@a.test", [{ orgId: org!.id, role: "admin" }]);
+  const headers = { authorization: `Bearer ${token}` };
   const { app } = await createServer({
     db: t.db,
     config: loadConfig({
@@ -32,7 +35,7 @@ describe("createServer (WORKER_MODE=embedded)", async () => {
       (
         await app.inject({
           url: "/api/dashboard/pipeline-status",
-          headers: { "x-org-id": org!.id },
+          headers,
         })
       ).json();
     // start() queued an immediate tick; wait for collect → detect → plan.
@@ -51,7 +54,7 @@ describe("createServer (WORKER_MODE=embedded)", async () => {
       pending = (
         await app.inject({
           url: "/api/actions?status=pending_approval",
-          headers: { "x-org-id": org!.id },
+          headers,
         })
       ).json().data;
     }

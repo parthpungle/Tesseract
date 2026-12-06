@@ -22,10 +22,12 @@ describe("migrations", () => {
       [
         "action_events",
         "actions",
+        "api_keys",
         "anomalies",
         "budgets",
         "cloud_accounts",
         "cost_samples",
+        "invites",
         "memberships",
         "metrics",
         "notification_channels",

@@ -39,6 +39,7 @@ export const whatIfRoutes: FastifyPluginAsyncZod = async (app) => {
   app.post(
     "",
     {
+      config: { permission: ["read", "Cost"] },
       schema: {
         tags: ["costs"],
         operationId: "estimateWhatIf",

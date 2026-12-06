@@ -1,13 +1,14 @@
 /**
  * Fetch wrapper used by every generated hook (orval `mutator`).
- * Adds the base URL and tenant header, and throws ApiError on non-2xx so
- * TanStack Query puts failures in `error` instead of `data`.
+ * Adds the base URL, bearer token and organization header, and throws
+ * ApiError on non-2xx so TanStack Query puts failures in `error` instead of `data`.
  */
 
 export interface ApiClientConfig {
   baseUrl: string;
-  /** Organization for the dev `x-org-id` header (phase 2). Replaced by a bearer token in phase 4. */
+  /** Organization to act in (`x-org-id`). Optional for users with one organization and for API keys. */
   getOrgId?: () => string | null | undefined;
+  /** Identity-provider access token (or API key). Called per request, so it can refresh. */
   getToken?: () => string | null | undefined | Promise<string | null | undefined>;
 }
 
