@@ -3,7 +3,7 @@
 import base64
 from typing import Literal
 
-from pydantic import model_validator
+from pydantic import field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -20,6 +20,32 @@ class Settings(BaseSettings):
     model_cache_size: int = 2000
     model_save_interval_s: float = 900.0
     train_budget_s: float = 4.0
+
+    # Observability (all off unless set). OTLP/HTTP endpoints, e.g. http://collector:4318.
+    otel_sdk_disabled: bool = False
+    otel_exporter_otlp_endpoint: str | None = None
+    otel_exporter_otlp_traces_endpoint: str | None = None
+    otel_exporter_otlp_metrics_endpoint: str | None = None
+    otel_service_name: str = "tesseract-ml"
+    otel_metric_export_interval: int = 60_000  # milliseconds
+    sentry_dsn: str | None = None
+    sentry_environment: str | None = None
+    # Build version (git SHA): service.version and the Sentry release.
+    app_version: str | None = None
+    log_format: Literal["text", "json"] = "text"
+
+    @field_validator(
+        "otel_exporter_otlp_endpoint",
+        "otel_exporter_otlp_traces_endpoint",
+        "otel_exporter_otlp_metrics_endpoint",
+        "sentry_dsn",
+        "sentry_environment",
+        "app_version",
+        mode="before",
+    )
+    @classmethod
+    def _blank_is_unset(cls, value: object) -> object:
+        return None if value == "" else value
 
     @model_validator(mode="after")
     def _production_requirements(self) -> "Settings":

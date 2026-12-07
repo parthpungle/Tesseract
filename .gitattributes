@@ -1,0 +1,22 @@
+# LF everywhere (Biome and Ruff check for it), whatever core.autocrlf says.
+# The repository already stores LF; files a Windows checkout wrote with CRLF
+# change when git next writes them. With nothing uncommitted, convert them all
+# at once: git rm --cached -r -q . && git reset --hard
+* text=auto eol=lf
+
+# Windows scripts keep CRLF.
+*.ps1 text eol=crlf
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.webp binary
+*.woff binary
+*.woff2 binary
+*.pdf binary
+*.pkl binary
+*.joblib binary

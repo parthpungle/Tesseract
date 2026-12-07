@@ -8,6 +8,7 @@
  */
 import { Emitter } from "@socket.io/redis-emitter";
 import { type Job, Queue, Worker } from "bullmq";
+import { BullMQOtel } from "bullmq-otel";
 import { Redis } from "ioredis";
 import type { Logger } from "./context";
 import { orgRoom, type RealtimeEvent, type RealtimePublisher } from "./events";
@@ -23,6 +24,13 @@ import {
 } from "./queue";
 
 export const QUEUE_NAME = "tesseract";
+
+/**
+ * Carries the trace context from the producer (API) into the job (worker),
+ * so a scan request and the jobs it causes share one trace. A no-op unless
+ * OpenTelemetry was started (see @tesseract/telemetry/node).
+ */
+const telemetry = () => new BullMQOtel(QUEUE_NAME);
 
 /** BullMQ needs `maxRetriesPerRequest: null` on connections that block. */
 export function redisConnection(url: string): Redis {
@@ -47,6 +55,7 @@ export class BullQueue implements JobQueue {
   ) {
     this.queue = new Queue(QUEUE_NAME, {
       connection,
+      telemetry: telemetry(),
       defaultJobOptions: {
         attempts: DEFAULT_ATTEMPTS,
         backoff: { type: "exponential", delay: DEFAULT_BACKOFF_MS },
@@ -84,7 +93,11 @@ export class BullQueue implements JobQueue {
           maxAttempts: job.opts.attempts ?? 1,
         });
       },
-      { connection: this.connection.duplicate(), concurrency: this.opts.concurrency ?? 4 },
+      {
+        connection: this.connection.duplicate(),
+        concurrency: this.opts.concurrency ?? 4,
+        telemetry: telemetry(),
+      },
     );
     this.worker.on("failed", (job, err) =>
       this.opts.logger?.error(

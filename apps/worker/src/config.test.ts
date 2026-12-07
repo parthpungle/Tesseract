@@ -7,6 +7,13 @@ describe("worker config", () => {
     expect(() => loadConfig({})).toThrow(/REDIS_URL/);
   });
 
+  it("serves health on HEALTH_PORT, else on Cloud Run's PORT", () => {
+    const base = { DATABASE_URL: "postgres://x", REDIS_URL: "redis://localhost:6379" };
+    expect(loadConfig(base).HEALTH_PORT).toBeUndefined();
+    expect(loadConfig({ ...base, PORT: "8080" }).HEALTH_PORT).toBe(8080);
+    expect(loadConfig({ ...base, PORT: "8080", HEALTH_PORT: "9090" }).HEALTH_PORT).toBe(9090);
+  });
+
   it("maps env to pipeline settings", () => {
     const env = loadConfig({
       DATABASE_URL: "postgres://x",

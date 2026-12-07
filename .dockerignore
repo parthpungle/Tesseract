@@ -1,0 +1,19 @@
+# Build context for docker/node.Dockerfile and docker/web.Dockerfile (repo root).
+**/node_modules
+**/dist
+**/.turbo
+**/.env
+**/.env.*
+!**/.env.example
+.git
+.github
+.claude
+.vscode
+.legacy-env
+*.log
+# Legacy code, not part of the images
+server
+cloud-function-demo
+# Built separately from services/ml
+services
+infra

@@ -1,0 +1,45 @@
+# Copy to terraform.tfvars (git-ignored) and fill in.
+
+project_id = "my-gcp-project"
+region     = "us-central1"
+# name     = "tesseract"   # prefix for every resource
+
+# Your identity provider (the API runs with AUTH_MODE=oidc).
+auth_issuer   = "https://api.workos.com/user_management/client_..."
+auth_jwks_url = "https://api.workos.com/sso/jwks/client_..."
+# auth_audience = "..."
+
+# demo: credential-free demo adapter. live: real GCP/AWS/Azure accounts.
+cloud_mode = "demo"
+# For live GCP accounts in this project; grant other projects separately.
+# worker_project_roles = ["roles/compute.instanceAdmin.v1", "roles/monitoring.viewer", "roles/cloudfunctions.developer", "roles/storage.admin"]
+
+# GitHub Actions deploys via Workload Identity Federation.
+# github_repository = "your-org/tesseract"
+
+# Custom domains (default: the run.app URLs).
+# web_url = "https://app.example.com"
+# api_url = "https://api.example.com"
+
+# Timescale Cloud instead of Cloud SQL (hypertables, continuous aggregates).
+# use_external_database       = true
+# external_database_url       = "postgresql://tesseract_app:...@host:5432/tsdb?sslmode=require"
+# external_database_owner_url = "postgresql://tsdbadmin:...@host:5432/tsdb?sslmode=require"
+
+# Observability (all optional).
+# otel_exporter_otlp_endpoint = "https://otlp.example.com"
+# otel_exporter_otlp_headers  = "x-api-key=..."
+# sentry_dsn                  = "https://...@o0.ingest.sentry.io/0"
+
+# Notifications and other settings for the API and worker.
+# extra_env = {
+#   SLACK_CLIENT_ID = "..."
+#   TEAMS_APP_ID    = "..."
+#   EMAIL_FROM      = "Tesseract <alerts@example.com>"
+# }
+# extra_secrets = {
+#   SLACK_CLIENT_SECRET  = "..."
+#   SLACK_SIGNING_SECRET = "..."
+#   TEAMS_APP_PASSWORD   = "..."
+#   RESEND_API_KEY       = "..."
+# }

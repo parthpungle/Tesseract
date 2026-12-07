@@ -40,6 +40,8 @@ GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO tesseract
 ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO tesseract_app;
 ```
 
+Or, once the role exists, run `pnpm --filter @tesseract/db db:grant-app-role` with the owner's `DATABASE_URL` (and `APP_DB_ROLE` if the role isn't `tesseract_app`). It grants the same, plus sequences, and refuses a role that would bypass RLS (superuser or `BYPASSRLS`). It is idempotent; the Terraform migrate job runs it after every migration.
+
 ## Changing the schema
 
 Edit `src/schema.ts`, then `pnpm db:generate`. If you add a tenant table, add it to `TENANT_TABLES` and to the RLS loop in a new custom migration (`pnpm --filter @tesseract/db exec drizzle-kit generate --custom`); `schema.test.ts` fails if the two disagree.

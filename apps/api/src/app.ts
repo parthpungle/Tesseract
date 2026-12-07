@@ -1,11 +1,12 @@
-import type { Database } from "@tesseract/db";
-import { createNotifyServices, type NotifyServices } from "@tesseract/notify";
-import { MlClient, type PipelineClient } from "@tesseract/pipeline";
 import cors from "@fastify/cors";
 import helmet from "@fastify/helmet";
 import rateLimit from "@fastify/rate-limit";
 import swagger from "@fastify/swagger";
 import swaggerUi from "@fastify/swagger-ui";
+import type { Database } from "@tesseract/db";
+import { createNotifyServices, type NotifyServices } from "@tesseract/notify";
+import { MlClient, type PipelineClient } from "@tesseract/pipeline";
+import { captureException } from "@tesseract/telemetry";
 import Fastify, { type FastifyServerOptions } from "fastify";
 import {
   hasZodFastifySchemaValidationErrors,
@@ -115,6 +116,7 @@ export async function buildApp({
     }
     if (isResponseSerializationError(err)) {
       req.log.error({ issues: err.cause.issues }, "response failed schema");
+      captureException(err, { route: req.routeOptions.url, method: req.method });
       return reply.code(500).send({
         statusCode: 500,
         error: "Internal Server Error",
@@ -130,7 +132,11 @@ export async function buildApp({
       });
     }
     const status = (err as { statusCode?: number }).statusCode ?? 500;
-    if (status >= 500) req.log.error(err);
+    if (status >= 500) {
+      req.log.error(err);
+      // Sentry when SENTRY_DSN is set; a no-op otherwise.
+      captureException(err, { route: req.routeOptions.url, method: req.method });
+    }
     return reply.code(status).send({
       statusCode: status,
       error: httpReason(status),

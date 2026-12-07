@@ -5,7 +5,10 @@
  *
  *   pnpm dev:demo        (then `pnpm dev:web` and open http://localhost:5173)
  */
+// Telemetry is off unless OTEL_EXPORTER_OTLP_ENDPOINT / SENTRY_DSN are set.
+import "../src/instrument";
 import { createTestDb } from "@tesseract/db/testing";
+import { traceLogFields } from "@tesseract/telemetry";
 import { loadConfig } from "../src/config";
 import { createServer } from "../src/services";
 
@@ -18,7 +21,7 @@ const { db, close } = await createTestDb();
 const { app } = await createServer({
   db,
   config,
-  logger: { level: config.LOG_LEVEL, transport: { target: "pino-pretty" } },
+  logger: { level: config.LOG_LEVEL, transport: { target: "pino-pretty" }, mixin: traceLogFields },
 });
 app.addHook("onClose", close);
 

@@ -12,17 +12,18 @@
     "openapi": "tsx scripts/emit-openapi.ts"
   },
   "dependencies": {
-    "@tesseract/db": "workspace:*",
-    "@tesseract/intelligence": "workspace:*",
-    "@tesseract/notify": "workspace:*",
-    "@tesseract/pipeline": "workspace:*",
-    "@tesseract/shared": "workspace:*",
     "@fastify/cors": "^11.4.3",
     "@fastify/helmet": "^13.2.1",
     "@fastify/rate-limit": "^11.3.0",
     "@fastify/swagger": "^9.9.5",
     "@fastify/swagger-ui": "^6.1.5",
     "@socket.io/redis-adapter": "^8.3.0",
+    "@tesseract/db": "workspace:*",
+    "@tesseract/intelligence": "workspace:*",
+    "@tesseract/notify": "workspace:*",
+    "@tesseract/pipeline": "workspace:*",
+    "@tesseract/shared": "workspace:*",
+    "@tesseract/telemetry": "workspace:*",
     "drizzle-orm": "^0.44.0",
     "fastify": "^5.12.8",
     "fastify-plugin": "^5.0.1",
@@ -30,15 +31,15 @@
     "ioredis": "^5.11.1",
     "jose": "6.2.18",
     "socket.io": "^4.8.3",
+    "tsx": "^4.21.0",
     "zod": "^4.1.0"
   },
   "devDependencies": {
-    "@tesseract/api-client": "workspace:*",
     "@electric-sql/pglite": "^0.3.7",
+    "@tesseract/api-client": "workspace:*",
     "@types/node": "^22.19.15",
     "pino-pretty": "^13.0.0",
     "socket.io-client": "^4.8.3",
-    "tsx": "^4.21.0",
     "typescript": "^5.9.3",
     "vitest": "^3.2.0"
   }
