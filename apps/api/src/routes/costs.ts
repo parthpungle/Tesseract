@@ -1,6 +1,7 @@
 import { costSamples, resources } from "@tesseract/db";
-import { generateForecast } from "@tesseract/intelligence";
+import { generateForecast, type ForecastPoint as HourlyForecast, summarizeForecast } from "@tesseract/intelligence";
 import { and, desc, eq, gt, isNotNull, isNull, max, sql } from "drizzle-orm";
+import type { FastifyInstance } from "fastify";
 import type { FastifyPluginAsyncZod } from "fastify-type-provider-zod";
 import { z } from "zod";
 import { legacyLabels } from "../lib/resources";
@@ -220,7 +221,7 @@ export const costsRoutes: FastifyPluginAsyncZod = async (app) => {
         tags: ["costs"],
         operationId: "getCostForecast",
         description:
-          "7-day forecast of the fleet hourly cost rate (Holt double exponential smoothing on the last 7 days).",
+          "7-day forecast of the fleet hourly cost rate from the last 7 days: statsforecast AutoETS with a daily season from the ML service, or Holt double exponential smoothing when the ML service is unavailable. `method` says which.",
         response: { 200: Forecast, ...errors },
       },
     },
@@ -262,7 +263,7 @@ export const costsRoutes: FastifyPluginAsyncZod = async (app) => {
           message: "Not enough data for forecasting (need at least 6 hourly points)",
         };
       }
-      const f = generateForecast(series, 168);
+      const f = (await mlForecast(app, series)) ?? generateForecast(series, 168);
       return {
         ...f,
         forecast: f.forecast.map((p) => ({
@@ -275,3 +276,25 @@ export const costsRoutes: FastifyPluginAsyncZod = async (app) => {
     },
   );
 };
+
+/** The ML service's forecast, or null (not configured, down, or refused) to use Holt. */
+async function mlForecast(app: FastifyInstance, series: Array<{ ds: Date; y: number }>) {
+  if (!app.ml) return null;
+  try {
+    const res = await app.ml.forecast({
+      series: series.map((p) => ({ ds: p.ds.toISOString(), y: Math.max(0, p.y) })),
+      horizon: 168,
+      level: 80,
+    });
+    const points: HourlyForecast[] = res.forecast.map((p) => ({
+      ds: p.ds,
+      yhat: p.yhat,
+      yhat_lower: p.yhat_lower,
+      yhat_upper: p.yhat_upper,
+    }));
+    return summarizeForecast(series, points, res.method);
+  } catch (err) {
+    app.log.debug({ err: err instanceof Error ? err.message : String(err) }, "ML forecast unavailable");
+    return null;
+  }
+}

@@ -1,6 +1,7 @@
 export * from "./config";
 export * from "./context";
 export * from "./events";
+export * from "./ml";
 export { collect, scanOrg, tick } from "./jobs/collect";
 export { detect } from "./jobs/detect";
 export { checkBudgets, prune, runIntelligence } from "./jobs/governance";

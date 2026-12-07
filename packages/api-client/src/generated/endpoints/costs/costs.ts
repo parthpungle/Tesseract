@@ -495,7 +495,7 @@ export const getGetCostForecastUrl = () => {
 }
 
 /**
- * 7-day forecast of the fleet hourly cost rate (Holt double exponential smoothing on the last 7 days).
+ * 7-day forecast of the fleet hourly cost rate from the last 7 days: statsforecast AutoETS with a daily season from the ML service, or Holt double exponential smoothing when the ML service is unavailable. `method` says which.
  */
 export const getCostForecast = async ( options?: Parameters<typeof apiFetch>[1]): Promise<CostForecast> => {
 
@@ -541,7 +541,7 @@ export type GetCostForecastQueryResult = NonNullable<Awaited<ReturnType<typeof g
 export type GetCostForecastQueryError = ErrorResponse
 
 
-/** 7-day forecast of the fleet hourly cost rate (Holt double exponential smoothing on the last 7 days). */
+/** 7-day forecast of the fleet hourly cost rate from the last 7 days: statsforecast AutoETS with a daily season from the ML service, or Holt double exponential smoothing when the ML service is unavailable. `method` says which. */
 export function useGetCostForecast<TData = Awaited<ReturnType<typeof getCostForecast>>, TError = ErrorResponse>(
   options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCostForecast>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
@@ -552,7 +552,7 @@ export function useGetCostForecast<TData = Awaited<ReturnType<typeof getCostFore
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** 7-day forecast of the fleet hourly cost rate (Holt double exponential smoothing on the last 7 days). */
+/** 7-day forecast of the fleet hourly cost rate from the last 7 days: statsforecast AutoETS with a daily season from the ML service, or Holt double exponential smoothing when the ML service is unavailable. `method` says which. */
 export function useGetCostForecast<TData = Awaited<ReturnType<typeof getCostForecast>>, TError = ErrorResponse>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCostForecast>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
@@ -563,12 +563,12 @@ export function useGetCostForecast<TData = Awaited<ReturnType<typeof getCostFore
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** 7-day forecast of the fleet hourly cost rate (Holt double exponential smoothing on the last 7 days). */
+/** 7-day forecast of the fleet hourly cost rate from the last 7 days: statsforecast AutoETS with a daily season from the ML service, or Holt double exponential smoothing when the ML service is unavailable. `method` says which. */
 export function useGetCostForecast<TData = Awaited<ReturnType<typeof getCostForecast>>, TError = ErrorResponse>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCostForecast>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** 7-day forecast of the fleet hourly cost rate (Holt double exponential smoothing on the last 7 days). */
+/** 7-day forecast of the fleet hourly cost rate from the last 7 days: statsforecast AutoETS with a daily season from the ML service, or Holt double exponential smoothing when the ML service is unavailable. `method` says which. */
 export function useGetCostForecast<TData = Awaited<ReturnType<typeof getCostForecast>>, TError = ErrorResponse>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCostForecast>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient

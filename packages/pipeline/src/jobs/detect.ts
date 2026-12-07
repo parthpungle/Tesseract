@@ -18,8 +18,8 @@ import {
 } from "@tesseract/intelligence";
 import { AnomalyType } from "@tesseract/shared";
 import { and, eq, gt, isNotNull, ne, sql } from "drizzle-orm";
-import { z } from "zod";
 import { type Ctx, tracked } from "../context";
+import type { MlMetricPoint } from "../ml";
 
 // Inlined, not bound: SELECT and GROUP BY must contain the identical expression.
 const STEP = sql.raw("300");
@@ -29,18 +29,6 @@ const METRIC_FIELDS: Record<string, keyof MetricPoint> = {
   networkin: "networkIn",
   networkout: "networkOut",
 };
-
-const MlResponse = z.object({
-  anomalies: z.array(
-    z.object({
-      resource_id: z.string(),
-      anomaly_score: z.number(),
-      anomaly_type: z.string(),
-      contributing_factors: z.array(z.string()).default([]),
-      latest_metrics: z.record(z.string(), z.number()).default({}),
-    }),
-  ),
-});
 
 export async function detect(ctx: Ctx, orgId: string) {
   return tracked(ctx, orgId, "detect", null, async () => {
@@ -122,7 +110,7 @@ export async function detect(ctx: Ctx, orgId: string) {
     }));
 
     const rules = series.flatMap((s) => detectRuleAnomalies(s, now, ctx.config.thresholds));
-    const ml = await detectWithMl(ctx, series, new Set(fleet.map((r) => r.id)));
+    const ml = await detectWithMl(ctx, orgId, series, new Set(fleet.map((r) => r.id)));
     const detections = mergeDetections(ml.detections, rules);
 
     const byId = new Map(fleet.map((r) => [r.id, r]));
@@ -217,35 +205,37 @@ export async function detect(ctx: Ctx, orgId: string) {
   });
 }
 
-/** Ask the ML service. Any failure means "no ML opinion", never a failed run. */
+/**
+ * Ask the ML service. Any failure means "no ML opinion", never a failed run.
+ * The service keeps each resource's history itself, so it only needs the
+ * recent window; it stays silent until it has two days to compare with.
+ */
 async function detectWithMl(
   ctx: Ctx,
+  orgId: string,
   series: ResourceSeries[],
   known: Set<string>,
 ): Promise<{ online: boolean; detections: Detection[] }> {
-  if (!ctx.config.mlServiceUrl) return { online: false, detections: [] };
-  const rows = series.flatMap((s) =>
+  if (!ctx.ml) return { online: false, detections: [] };
+  const points: MlMetricPoint[] = series.flatMap((s) =>
     s.points.map((p) => ({
       resource_id: s.resourceId,
       resource_type: s.resourceType,
       timestamp: p.time.toISOString(),
-      cpu_utilization: p.cpu ?? 0,
-      invocation_count: p.invocations ?? 0,
-      network_in: p.networkIn ?? 0,
-      network_out: p.networkOut ?? 0,
-      estimated_hourly_cost: p.cost ?? s.hourlyCost,
+      cpu_utilization: Math.max(0, p.cpu ?? 0),
+      invocation_count: Math.max(0, p.invocations ?? 0),
+      network_in: Math.max(0, p.networkIn ?? 0),
+      network_out: Math.max(0, p.networkOut ?? 0),
+      estimated_hourly_cost: Math.max(0, p.cost ?? s.hourlyCost),
     })),
   );
-  if (rows.length < 8) return { online: false, detections: [] };
+  if (points.length === 0) return { online: false, detections: [] };
   try {
-    const res = await ctx.fetch(`${ctx.config.mlServiceUrl}/detect`, {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ metrics: rows }),
-      signal: AbortSignal.timeout(ctx.config.mlTimeoutMs),
+    const body = await ctx.ml.detect({
+      org_id: orgId,
+      points,
+      min_score: ctx.config.thresholds.anomalyScoreThreshold,
     });
-    if (!res.ok) throw new Error(`ML service returned ${res.status}`);
-    const body = MlResponse.parse(await res.json());
     const latest = new Map(series.map((s) => [s.resourceId, s.points.at(-1)?.time]));
     const detections: Detection[] = [];
     for (const a of body.anomalies) {

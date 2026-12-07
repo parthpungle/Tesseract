@@ -8024,7 +8024,7 @@
         "tags": [
           "costs"
         ],
-        "description": "7-day forecast of the fleet hourly cost rate (Holt double exponential smoothing on the last 7 days).",
+        "description": "7-day forecast of the fleet hourly cost rate from the last 7 days: statsforecast AutoETS with a daily season from the ML service, or Holt double exponential smoothing when the ML service is unavailable. `method` says which.",
         "responses": {
           "200": {
             "description": "Default Response",

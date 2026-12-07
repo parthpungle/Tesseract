@@ -139,7 +139,19 @@ export function generateForecast(
   historicalData: Array<{ ds: Date; y: number }>,
   periods: number = 168,
 ): ForecastResult {
-  const forecast = holtForecast(historicalData, periods);
+  return summarizeForecast(
+    historicalData,
+    holtForecast(historicalData, periods),
+    "holt_double_exponential_smoothing",
+  );
+}
+
+/** Totals, trend and month-end projection for a forecast made by any method. */
+export function summarizeForecast(
+  historicalData: Array<{ ds: Date; y: number }>,
+  forecast: ForecastPoint[],
+  method: string,
+): ForecastResult {
   const growthRate = detectGrowthRate(historicalData);
   const trend = trendDirection(growthRate);
 
@@ -174,6 +186,6 @@ export function generateForecast(
     trend,
     growthRate: Number(growthRate.toFixed(2)),
     confidenceInterval: [Number(lower7d.toFixed(2)), Number(upper7d.toFixed(2))],
-    method: "holt_double_exponential_smoothing",
+    method,
   };
 }

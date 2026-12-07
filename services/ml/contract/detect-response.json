@@ -1,0 +1,31 @@
+{
+  "anomalies": [
+    {
+      "resource_id": "5d4c3b2a-1f0e-4d9c-8b7a-6f5e4d3c2b1a",
+      "anomaly_type": "runaway_function",
+      "anomaly_score": 0.9987,
+      "contributing_factors": [
+        "invocations 6,120, usually 182 at this time of day"
+      ],
+      "latest_metrics": {
+        "cpu_utilization": 0.0,
+        "invocation_count": 6120.0,
+        "network_in": 0.0,
+        "network_out": 0.0,
+        "estimated_hourly_cost": 0.012
+      },
+      "detectors": {
+        "isolation_forest": 0.9987,
+        "streaming": 0.8421,
+        "baseline_z": 412.6
+      }
+    }
+  ],
+  "model_info": {
+    "resources_analyzed": 2,
+    "models_trained": 0,
+    "models_reused": 2,
+    "skipped": 0,
+    "duration_ms": 7
+  }
+}

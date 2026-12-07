@@ -14,7 +14,7 @@ Start the API with the same `REDIS_URL` (it then defaults to `WORKER_MODE=extern
 Every `COLLECT_INTERVAL_SECONDS` a `tick` job fans out per organization:
 
 1. **collect** (per cloud account): inventory → metrics → per-resource cost samples and a daily rollup per service.
-2. **detect**: rule layer (idle VM, runaway function, unattached disk, traffic and cost spikes against each resource's own baseline) plus the ML service when `ML_SERVICE_URL` is set. One open anomaly per resource and type.
+2. **detect**: rule layer (idle VM, runaway function, unattached disk, traffic and cost spikes against each resource's own baseline) plus the ML service (`services/ml`) when `ML_SERVICE_URL` is set; it stays silent on a resource until it has two days of its history, and any failure falls back to rules only. One open anomaly per resource and type.
 3. **plan**: each anomaly's remediation goes through the guardrails (`packages/intelligence/src/guardrails.ts`):
    - **blocked**: wrong resource type, already done, or `do-not-terminate=true`.
    - **needs approval**: production or a policy-protected tag, a growing service, an irreversible action (`delete_disk`), not on every enabled policy's auto-approve list, confidence under the threshold, or rolled back in the last 7 days.

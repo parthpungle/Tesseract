@@ -10,6 +10,7 @@ import type { NotifyServices } from "@tesseract/notify";
 import { and, eq } from "drizzle-orm";
 import type { PipelineConfig } from "./config";
 import type { RealtimePublisher } from "./events";
+import { type MlClient, mlClient } from "./ml";
 import type { JobQueue } from "./queue";
 
 /** pino-compatible subset. */
@@ -43,19 +44,23 @@ export interface PipelineDeps {
 
 export interface Ctx extends Required<Omit<PipelineDeps, "adapterFor" | "notify">> {
   notify: NotifyServices | null;
+  /** Null when no ML service is configured. */
+  ml: MlClient | null;
   adapterFor: (account: AccountRef | null) => CloudAdapter | null;
   inOrg: <T>(orgId: string, fn: (tx: Tx) => Promise<T>) => Promise<T>;
 }
 
 export function makeCtx(deps: PipelineDeps): Ctx {
   const config = deps.config;
+  const fetchImpl = deps.fetch ?? fetch;
   return {
     db: deps.db,
     queue: deps.queue,
     publisher: deps.publisher,
     config,
     logger: deps.logger ?? silentLogger,
-    fetch: deps.fetch ?? fetch,
+    fetch: fetchImpl,
+    ml: mlClient(config, fetchImpl),
     now: deps.now ?? (() => new Date()),
     notify: deps.notify ?? null,
     inOrg: (orgId, fn) => withOrg(deps.db, orgId, fn),
