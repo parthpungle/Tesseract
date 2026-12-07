@@ -16,6 +16,8 @@ import {
   CloudProvider,
   CostClassification,
   MemberRole,
+  NotificationEvent,
+  NotificationKind,
   ResourceType,
   Severity,
   SimulationTrigger,
@@ -55,7 +57,10 @@ export const memberRoleEnum = pgEnum("member_role", values(MemberRole));
 export const simulationTriggerEnum = pgEnum("simulation_trigger", values(SimulationTrigger));
 export const anomalyFeedbackEnum = pgEnum("anomaly_feedback", ["confirmed", "not_an_issue"]);
 export const actorTypeEnum = pgEnum("actor_type", ["system", "user", "api_key", "slack", "teams"]);
-export const notificationKindEnum = pgEnum("notification_kind", ["slack", "teams", "email"]);
+export const notificationKindEnum = pgEnum("notification_kind", values(NotificationKind));
+export const notificationEventEnum = pgEnum("notification_event", values(NotificationEvent));
+export const integrationKindEnum = pgEnum("integration_kind", ["slack", "teams"]);
+export const deliveryStatusEnum = pgEnum("delivery_status", ["sent", "failed"]);
 export const detectionSourceEnum = pgEnum("detection_source", [
   "ml",
   "rules",
@@ -400,21 +405,106 @@ export const policies = pgTable(
   (t) => [index("policies_org_idx").on(t.orgId)],
 );
 
+/**
+ * A workspace connected to an organization. Slack: one row per installed
+ * workspace (team id), holding the bot token encrypted with SECRETS_KEY.
+ * Teams: one row per Microsoft tenant; the bot's own credentials are
+ * server-wide, so there is no secret.
+ */
+export const integrations = pgTable(
+  "integrations",
+  {
+    id: id(),
+    orgId: orgId(),
+    kind: integrationKindEnum("kind").notNull(),
+    /** Slack team id or Microsoft tenant id. */
+    externalId: text("external_id").notNull(),
+    /** Workspace or tenant display name. */
+    name: text("name").notNull(),
+    /** Encrypted credential (see @cloudsnip/notify sealSecret). Never returned by the API. */
+    secret: text("secret"),
+    config: jsonb("config").$type<Record<string, unknown>>().notNull().default({}),
+    createdBy: uuid("created_by").references(() => users.id, { onDelete: "set null" }),
+    createdAt: createdAt(),
+  },
+  (t) => [uniqueIndex("integrations_org_kind_external_idx").on(t.orgId, t.kind, t.externalId)],
+);
+
+/**
+ * Routing rules: which events go where. Slack/Teams channels belong to an
+ * integration; email channels need none (the server's email provider sends).
+ */
 export const notificationChannels = pgTable(
   "notification_channels",
   {
     id: id(),
     orgId: orgId(),
     kind: notificationKindEnum("kind").notNull(),
-    /** Slack/Teams channel id or email address. Secrets live in credentialsRef. */
+    integrationId: uuid("integration_id").references(() => integrations.id, {
+      onDelete: "cascade",
+    }),
+    name: text("name").notNull(),
+    /** Slack channel id, Teams conversation id, or email address. */
     target: text("target").notNull(),
-    credentialsRef: text("credentials_ref"),
+    /** Teams: { serviceUrl, tenantId }. */
+    config: jsonb("config").$type<Record<string, unknown>>().notNull().default({}),
+    events: notificationEventEnum("events")
+      .array()
+      .notNull()
+      .default(sql`ARRAY['anomaly','approval','action_result','budget']::notification_event[]`),
+    /** Anomalies and approvals below this severity are not sent. */
     minSeverity: severityEnum("min_severity").notNull().default("medium"),
     enabled: boolean("enabled").notNull().default(true),
     createdAt: createdAt(),
   },
   (t) => [index("notification_channels_org_idx").on(t.orgId)],
 );
+
+/**
+ * Messages sent, so a Slack/Teams approval card can be updated in place
+ * when the action is decided elsewhere or finishes.
+ */
+export const notificationDeliveries = pgTable(
+  "notification_deliveries",
+  {
+    id: id(),
+    orgId: orgId(),
+    channelId: uuid("channel_id")
+      .notNull()
+      .references(() => notificationChannels.id, { onDelete: "cascade" }),
+    event: notificationEventEnum("event").notNull(),
+    /** The action, anomaly or budget the message is about. */
+    subjectId: uuid("subject_id").notNull(),
+    /** Slack message ts, Teams activity id or email provider id. */
+    externalRef: text("external_ref"),
+    status: deliveryStatusEnum("status").notNull(),
+    error: text("error"),
+    createdAt: createdAt(),
+    updatedAt: tsz("updated_at"),
+  },
+  (t) => [
+    index("notification_deliveries_subject_idx").on(t.orgId, t.subjectId),
+    index("notification_deliveries_channel_created_idx").on(t.channelId, t.createdAt.desc()),
+  ],
+);
+
+/**
+ * Short-lived codes that link a Teams channel to an organization: an admin
+ * creates one in CloudSnip and sends it to the bot in that channel.
+ *
+ * Not under RLS: the bot finds the code by hash before any organization is
+ * in scope (same reasoning as invites).
+ */
+export const integrationLinkCodes = pgTable("integration_link_codes", {
+  id: id(),
+  orgId: orgId(),
+  kind: integrationKindEnum("kind").notNull(),
+  codeHash: text("code_hash").notNull().unique(),
+  createdBy: uuid("created_by").references(() => users.id, { onDelete: "set null" }),
+  createdAt: createdAt(),
+  expiresAt: tsz("expires_at").notNull(),
+  usedAt: tsz("used_at"),
+});
 
 export const simulationEvents = pgTable(
   "simulation_events",
@@ -465,6 +555,8 @@ export const TENANT_TABLES = [
   "budgets",
   "policies",
   "notification_channels",
+  "integrations",
+  "notification_deliveries",
   "simulation_events",
   "pipeline_runs",
 ] as const;

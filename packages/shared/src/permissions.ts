@@ -4,11 +4,13 @@
  *
  * viewer    read everything except invites and API keys (incl. what-if cost maths)
  * approver  + approve/reject/roll back actions, give anomaly feedback, trigger scans
- * admin     + budgets, simulations, organization settings, members, invites, API keys
+ * admin     + budgets, simulations, organization settings, members, invites, API keys,
+ *           integrations and notification channels
  *
  * API keys get their role's permissions, except that they can never change
- * who has access (members, invites, keys, the organization itself): a leaked
- * key must not be able to keep itself alive or add people.
+ * who has access (members, invites, keys, the organization itself) or where
+ * data is sent (integrations): a leaked key must not be able to keep itself
+ * alive, add people or route notifications to an outside address.
  */
 import { AbilityBuilder, createMongoAbility, type MongoAbility } from "@casl/ability";
 import { MemberRole } from "./enums";
@@ -37,6 +39,7 @@ export const PermissionSubject = [
   "Member",
   "Invite",
   "ApiKey",
+  "Integration",
 ] as const;
 export type PermissionSubject = (typeof PermissionSubject)[number];
 
@@ -46,7 +49,13 @@ export type AppAbility = MongoAbility<[PermissionAction, PermissionSubject]>;
 export type PrincipalKind = "user" | "api_key";
 
 /** Subjects that control who can access an organization. */
-const ACCESS_SUBJECTS: PermissionSubject[] = ["Organization", "Member", "Invite", "ApiKey"];
+const ACCESS_SUBJECTS: PermissionSubject[] = [
+  "Organization",
+  "Member",
+  "Invite",
+  "ApiKey",
+  "Integration",
+];
 
 export function defineAbilityFor(role: MemberRole, kind: PrincipalKind = "user"): AppAbility {
   const { can, cannot, build } = new AbilityBuilder<AppAbility>(createMongoAbility);

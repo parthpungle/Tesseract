@@ -12,7 +12,7 @@ import {
 } from "@cloudsnip/db";
 import { createTestDb } from "@cloudsnip/db/testing";
 import type { MemberRole } from "@cloudsnip/shared";
-import { buildApp } from "../src/app";
+import { type AppDeps, buildApp } from "../src/app";
 import { signDevToken } from "../src/auth/tokens";
 import { type Config, loadConfig } from "../src/config";
 
@@ -45,7 +45,8 @@ export async function createUser(
   return { id: user!.id, email, token: await tokenFor(email) };
 }
 
-export async function setup() {
+/** Seeded database and app. `deps` adds jobs, notification services, etc. */
+export async function setup(deps: Partial<Omit<AppDeps, "db">> = {}) {
   const t = await createTestDb();
   const fixtures = await seed(t.db);
   const { orgA, orgB } = fixtures;
@@ -58,7 +59,7 @@ export async function setup() {
     approver: await createUser(t.db, "approver@test.dev", [{ orgId: orgA, role: "approver" }]),
     viewer: await createUser(t.db, "viewer@test.dev", [{ orgId: orgA, role: "viewer" }]),
   };
-  const app = await buildApp({ db: t.db, config: testConfig(), logger: false });
+  const app = await buildApp({ db: t.db, config: testConfig(), logger: false, ...deps });
   await app.ready();
   return {
     app,

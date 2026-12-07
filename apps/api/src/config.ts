@@ -1,3 +1,4 @@
+import { NotifyEnv } from "@cloudsnip/notify";
 import { PipelineEnv } from "@cloudsnip/pipeline";
 import { z } from "zod";
 
@@ -32,8 +33,6 @@ const Env = PipelineEnv.omit({ ML_SERVICE_URL: true })
     AUTH_EMAIL_CLAIM: z.string().default("email"),
     /** How long invites stay valid. */
     INVITE_TTL_HOURS: z.coerce.number().int().positive().default(168),
-    /** Web app base URL, used to build invite links. */
-    WEB_APP_URL: z.url().default("http://localhost:5173"),
     RATE_LIMIT_MAX: z.coerce.number().int().positive().default(300),
     LOG_LEVEL: z
       .enum(["fatal", "error", "warn", "info", "debug", "trace", "silent"])
@@ -51,6 +50,8 @@ const Env = PipelineEnv.omit({ ML_SERVICE_URL: true })
      */
     WORKER_MODE: z.enum(["embedded", "external", "off"]).optional(),
   })
+  // Slack, Teams, email; WEB_APP_URL (invite and notification links) and PUBLIC_API_URL.
+  .extend(NotifyEnv.shape)
   .refine((e) => !(e.NODE_ENV === "production" && e.AUTH_MODE === "dev"), {
     message: "AUTH_MODE=dev must not be used in production",
     path: ["AUTH_MODE"],

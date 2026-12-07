@@ -6,6 +6,7 @@ import {
   type ResourceSnapshot,
 } from "@cloudsnip/cloud";
 import { type Database, pipelineRuns, type resources, type Tx, withOrg } from "@cloudsnip/db";
+import type { NotifyServices } from "@cloudsnip/notify";
 import { and, eq } from "drizzle-orm";
 import type { PipelineConfig } from "./config";
 import type { RealtimePublisher } from "./events";
@@ -36,9 +37,12 @@ export interface PipelineDeps {
   adapterFor?: (account: AccountRef | null) => CloudAdapter | null;
   fetch?: typeof fetch;
   now?: () => Date;
+  /** Slack/Teams/email delivery. Null or absent: no notifications are sent. */
+  notify?: NotifyServices | null;
 }
 
-export interface Ctx extends Required<Omit<PipelineDeps, "adapterFor">> {
+export interface Ctx extends Required<Omit<PipelineDeps, "adapterFor" | "notify">> {
+  notify: NotifyServices | null;
   adapterFor: (account: AccountRef | null) => CloudAdapter | null;
   inOrg: <T>(orgId: string, fn: (tx: Tx) => Promise<T>) => Promise<T>;
 }
@@ -53,6 +57,7 @@ export function makeCtx(deps: PipelineDeps): Ctx {
     logger: deps.logger ?? silentLogger,
     fetch: deps.fetch ?? fetch,
     now: deps.now ?? (() => new Date()),
+    notify: deps.notify ?? null,
     inOrg: (orgId, fn) => withOrg(deps.db, orgId, fn),
     adapterFor:
       deps.adapterFor ??

@@ -8,6 +8,7 @@ export * from './compliance/compliance';
 export * from './costs/costs';
 export * from './dashboard/dashboard';
 export * from './health/health';
+export * from './integrations/integrations';
 export * from './organization/organization';
 export * from './recommendations/recommendations';
 export * from './resources/resources';

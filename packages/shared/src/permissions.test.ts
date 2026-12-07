@@ -51,6 +51,16 @@ describe("defineAbilityFor", () => {
     }
     expect(a.can("read", "ApiKey")).toBe(false);
   });
+
+  it("keeps integrations (where data is sent) to admins, and away from API keys", () => {
+    expect(defineAbilityFor("viewer").can("read", "Integration")).toBe(true);
+    expect(defineAbilityFor("approver").can("create", "Integration")).toBe(false);
+    expect(defineAbilityFor("admin").can("create", "Integration")).toBe(true);
+    const key = defineAbilityFor("admin", "api_key");
+    expect(key.can("read", "Integration")).toBe(true);
+    expect(key.can("create", "Integration")).toBe(false);
+    expect(key.can("delete", "Integration")).toBe(false);
+  });
 });
 
 describe("minimumRole", () => {

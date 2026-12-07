@@ -125,7 +125,7 @@ export const authPlugin = fp(
         throw new HttpError(
           403,
           principal.kind === "api_key" && defineAbilityFor(role).can(...permission)
-            ? "API keys can't change members, invites, API keys or organization settings"
+            ? "API keys can't change members, invites, API keys, integrations or organization settings"
             : `This needs the ${minimumRole(permission)} role (you are ${role})`,
         );
       }

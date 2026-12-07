@@ -15,6 +15,7 @@
     "@cloudsnip/cloud": "workspace:*",
     "@cloudsnip/db": "workspace:*",
     "@cloudsnip/intelligence": "workspace:*",
+    "@cloudsnip/notify": "workspace:*",
     "@cloudsnip/shared": "workspace:*",
     "@socket.io/redis-emitter": "^5.1.0",
     "bullmq": "^5.81.6",

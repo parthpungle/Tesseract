@@ -11,6 +11,7 @@
   },
   "dependencies": {
     "@cloudsnip/db": "workspace:*",
+    "@cloudsnip/notify": "workspace:*",
     "@cloudsnip/pipeline": "workspace:*",
     "pino": "^10.4.0",
     "zod": "^4.1.0"

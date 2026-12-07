@@ -1,4 +1,4 @@
-/** Organization settings: name, members and roles, invites, API keys. */
+/** Organization settings: name, members and roles, invites, API keys, integrations. */
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
   type ApiKey,
@@ -21,11 +21,12 @@ import {
 import { MemberRole } from "@cloudsnip/shared";
 import { useNavigate, useSearch } from "@tanstack/react-router";
 import { createColumnHelper } from "@tanstack/react-table";
-import { Check, Copy, KeyRound, LogOut, MailPlus, Plus, UserMinus, Users } from "lucide-react";
-import { type ReactNode, useState } from "react";
+import { KeyRound, LogOut, MailPlus, Plus, UserMinus, Users } from "lucide-react";
+import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { z } from "zod";
+import { ConfirmButton, CopyField } from "@/components/app/controls";
 import { Page, PageHeader } from "@/components/app/page";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -38,14 +39,25 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/menu";
 import { invalidatePaths, queryClient } from "@/lib/api";
 import { ago, dateTime, EMPTY, humanize } from "@/lib/format";
 import { switchOrg, useCan, useSession } from "@/lib/session";
-import type { SETTINGS_TABS } from "@/router";
+import type { SETTINGS_TABS, SLACK_RESULTS } from "@/router";
+import { IntegrationsTab } from "./integrations";
 
 type Tab = (typeof SETTINGS_TABS)[number];
 
 const ROLE_HELP: Record<MemberRole, string> = {
   viewer: "Sees everything except invites and API keys.",
   approver: "Also approves, rejects and rolls back actions, gives anomaly feedback and runs scans.",
-  admin: "Full control: budgets, simulations, members, invites and API keys.",
+  admin: "Full control: budgets, simulations, members, invites, API keys and integrations.",
+};
+
+const SLACK_RESULT: Record<(typeof SLACK_RESULTS)[number], () => void> = {
+  connected: () =>
+    toast.success("Slack connected", { description: "Add a channel below to start receiving messages." }),
+  cancelled: () => toast.info("Slack connection cancelled"),
+  expired: () =>
+    toast.error("Slack connection expired", { description: "That took too long or the link was reused. Try again." }),
+  error: () =>
+    toast.error("Couldn't connect Slack", { description: "Only admins can connect it. Try again, or check the API log." }),
 };
 
 export function SettingsPage() {
@@ -54,6 +66,13 @@ export function SettingsPage() {
   const canInvite = useCan("read", "Invite");
   const canKeys = useCan("read", "ApiKey");
   const tab: Tab = search.tab ?? "organization";
+
+  // Back from Slack's consent screen: say how it went, once.
+  useEffect(() => {
+    if (!search.slack) return;
+    SLACK_RESULT[search.slack]();
+    void navigate({ search: { tab: "integrations" }, replace: true });
+  }, [search.slack, navigate]);
 
   return (
     <Page className="max-w-5xl">
@@ -64,6 +83,7 @@ export function SettingsPage() {
           <TabsTrigger value="members">Members</TabsTrigger>
           {canInvite ? <TabsTrigger value="invites">Invites</TabsTrigger> : null}
           {canKeys ? <TabsTrigger value="api-keys">API keys</TabsTrigger> : null}
+          <TabsTrigger value="integrations">Integrations</TabsTrigger>
         </TabsList>
         <TabsContent value="organization" className="mt-3">
           <OrganizationTab />
@@ -81,79 +101,15 @@ export function SettingsPage() {
             <ApiKeysTab />
           </TabsContent>
         ) : null}
+        <TabsContent value="integrations" className="mt-3">
+          <IntegrationsTab />
+        </TabsContent>
       </Tabs>
     </Page>
   );
 }
 
 // ─── Shared bits ──────────────────────────────────────────────────────────────
-
-function CopyField({ value, label }: { value: string; label: string }) {
-  const [copied, setCopied] = useState(false);
-  return (
-    <div className="flex gap-2">
-      <Input readOnly value={value} aria-label={label} className="num text-xs" onFocus={(e) => e.target.select()} />
-      <Button
-        type="button"
-        variant="outline"
-        size="icon"
-        aria-label={`Copy ${label.toLowerCase()}`}
-        onClick={() =>
-          void navigator.clipboard.writeText(value).then(() => {
-            setCopied(true);
-            setTimeout(() => setCopied(false), 1500);
-          })
-        }
-      >
-        {copied ? <Check /> : <Copy />}
-      </Button>
-    </div>
-  );
-}
-
-function ConfirmButton({
-  label,
-  title,
-  description,
-  confirm,
-  onConfirm,
-  pending,
-  icon,
-  variant = "ghost",
-}: {
-  label: string;
-  title: string;
-  description: string;
-  confirm: string;
-  onConfirm: (close: () => void) => void;
-  pending: boolean;
-  icon: ReactNode;
-  variant?: "ghost" | "outline";
-}) {
-  const [open, setOpen] = useState(false);
-  return (
-    <Dialog open={open} onOpenChange={setOpen}>
-      <Button variant={variant} size="sm" onClick={() => setOpen(true)}>
-        {icon}
-        {label}
-      </Button>
-      <DialogContent
-        title={title}
-        description={description}
-        footer={
-          <>
-            <DialogClose asChild>
-              <Button variant="ghost">Cancel</Button>
-            </DialogClose>
-            <Button variant="danger" loading={pending} onClick={() => onConfirm(() => setOpen(false))}>
-              {confirm}
-            </Button>
-          </>
-        }
-      />
-    </Dialog>
-  );
-}
 
 function RoleSelect(props: { id: string; value?: MemberRole; onChange?: (r: MemberRole) => void; disabled?: boolean }) {
   return (
@@ -473,7 +429,9 @@ function CreateInviteDialog() {
         title={create.data ? "Invite created" : "Invite a teammate"}
         description={
           create.data
-            ? `Send this link to ${create.data.invite.email}. It's shown only once and expires ${ago(create.data.invite.expiresAt)}.`
+            ? create.data.emailSent
+              ? `We emailed an invite to ${create.data.invite.email}. You can also share this link; it's shown only once and expires ${ago(create.data.invite.expiresAt)}.`
+              : `Send this link to ${create.data.invite.email}. It's shown only once and expires ${ago(create.data.invite.expiresAt)}.`
             : "They join with the role you pick. You can change it later."
         }
       >

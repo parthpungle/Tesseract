@@ -667,7 +667,7 @@ export const getCreateInviteUrl = () => {
 }
 
 /**
- * Invite someone by email. The token is returned once: share the link (email delivery arrives with notifications). Inviting the same email again replaces the earlier pending invite.
+ * Invite someone by email. The invite link is emailed when the server has an email provider (`emailSent`), and the token is also returned once so it can be shared another way. Inviting the same email again replaces the earlier pending invite.
  *
  * Requires the `admin` role.
  */
@@ -721,7 +721,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type CreateInviteMutationVariables = {data: CreateInviteBody}
 
     /**
- * Invite someone by email. The token is returned once: share the link (email delivery arrives with notifications). Inviting the same email again replaces the earlier pending invite.
+ * Invite someone by email. The invite link is emailed when the server has an email provider (`emailSent`), and the token is also returned once so it can be shared another way. Inviting the same email again replaces the earlier pending invite.
  *
  * Requires the `admin` role.
  */

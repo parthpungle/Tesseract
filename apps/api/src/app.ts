@@ -1,4 +1,5 @@
 import type { Database } from "@cloudsnip/db";
+import { createNotifyServices, type NotifyServices } from "@cloudsnip/notify";
 import type { PipelineClient } from "@cloudsnip/pipeline";
 import cors from "@fastify/cors";
 import helmet from "@fastify/helmet";
@@ -30,6 +31,8 @@ import { costsRoutes } from "./routes/costs";
 import { dashboardRoutes } from "./routes/dashboard";
 import { devAuthRoutes } from "./routes/dev-auth";
 import { healthRoutes } from "./routes/health";
+import { integrationHooks } from "./routes/integration-hooks";
+import { integrationsRoutes } from "./routes/integrations";
 import { kpiRoutes } from "./routes/kpis";
 import { orgRoutes } from "./routes/org";
 import { recommendationsRoutes } from "./routes/recommendations";
@@ -45,6 +48,8 @@ export interface AppDeps {
   jobs?: PipelineClient | null;
   /** Override bearer-token verification (tests). Defaults to AUTH_MODE's verifier. */
   verifyToken?: TokenVerifier;
+  /** Slack/Teams/email. Defaults to what the config enables. */
+  notify?: NotifyServices;
 }
 
 declare module "fastify" {
@@ -52,16 +57,26 @@ declare module "fastify" {
     jobs: PipelineClient | null;
     /** Shared with the Socket.IO handshake. */
     authenticator: Authenticator;
+    /** Slack/Teams/email clients; the embedded pipeline uses the same ones. */
+    notify: NotifyServices;
   }
 }
 
-export async function buildApp({ db, config, logger, jobs = null, verifyToken }: AppDeps) {
+export async function buildApp({ db, config, logger, jobs = null, verifyToken, notify }: AppDeps) {
   const app = Fastify({
     logger: logger ?? { level: config.LOG_LEVEL },
     trustProxy: true,
   }).withTypeProvider<ZodTypeProvider>();
 
   app.decorate("jobs", jobs);
+  app.decorate(
+    "notify",
+    notify ??
+      createNotifyServices(config, {
+        production: config.NODE_ENV === "production",
+        log: (obj, msg) => app.log.info(obj, msg),
+      }),
+  );
   const authenticator = new Authenticator(db, verifyToken ?? createTokenVerifier(config));
   app.decorate("authenticator", authenticator);
   app.setValidatorCompiler(validatorCompiler);
@@ -150,6 +165,8 @@ export async function buildApp({ db, config, logger, jobs = null, verifyToken }:
   await app.register(authPlugin, { db, authenticator });
 
   await app.register(healthRoutes, { config });
+  // Slack/Teams callbacks: authenticated by platform signatures, not bearer tokens.
+  await app.register(integrationHooks, { prefix: "/integrations", db });
   if (config.AUTH_MODE === "dev") {
     await app.register(devAuthRoutes, { prefix: "/auth/dev", config });
   }
@@ -169,6 +186,7 @@ export async function buildApp({ db, config, logger, jobs = null, verifyToken }:
       await api.register(analyticsRoutes, { prefix: "/analytics" });
       await api.register(kpiRoutes, { prefix: "/analytics/kpis" });
       await api.register(simulationRoutes, { prefix: "/simulation" });
+      await api.register(integrationsRoutes, { prefix: "/integrations", db });
     },
     { prefix: "/api" },
   );

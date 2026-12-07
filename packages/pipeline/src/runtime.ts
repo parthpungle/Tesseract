@@ -12,6 +12,7 @@ import { type Ctx, makeCtx, type PipelineDeps } from "./context";
 import { collect, scanOrg, tick } from "./jobs/collect";
 import { detect } from "./jobs/detect";
 import { checkBudgets, prune, runIntelligence } from "./jobs/governance";
+import { type NotifyEvent, notify, notifyingPublisher } from "./jobs/notify";
 import { execute, expireAction, plan, rollback, sweep } from "./jobs/remediate";
 import type { JobHandlers, JobQueue, RequestedBy } from "./queue";
 import { type SimulationScenario, simulate } from "./simulation";
@@ -43,11 +44,23 @@ export function createHandlers(ctx: Ctx): JobHandlers {
       return { orgs: orgs.length };
     },
     prune: () => prune(ctx),
+    notify: ({ orgId, event }, job) => notify(ctx, orgId, event, job),
   };
 }
 
 export function createPipeline(deps: PipelineDeps) {
-  const ctx = makeCtx(deps);
+  const logger = deps.logger;
+  const ctx = makeCtx(
+    deps.notify
+      ? {
+          ...deps,
+          // Events that channels care about also queue a notify job.
+          publisher: notifyingPublisher(deps.publisher, deps.queue, (err) =>
+            logger?.warn({ err: String(err) }, "could not queue notification"),
+          ),
+        }
+      : deps,
+  );
   const handlers = createHandlers(ctx);
   return {
     ctx,
@@ -94,6 +107,9 @@ export function pipelineClient(queue: JobQueue) {
       ),
     simulate: (orgId: string, scenario: SimulationScenario | null) =>
       queue.add("simulate", { orgId, scenario, trigger: "manual" }, { attempts: 1 }),
+    /** Send or refresh notifications, e.g. after a decision made in the web app. */
+    notify: (orgId: string, event: NotifyEvent) =>
+      queue.add("notify", { orgId, event }, { attempts: 4, backoffMs: 10_000 }),
   };
 }
 

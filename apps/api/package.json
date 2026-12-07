@@ -14,6 +14,7 @@
   "dependencies": {
     "@cloudsnip/db": "workspace:*",
     "@cloudsnip/intelligence": "workspace:*",
+    "@cloudsnip/notify": "workspace:*",
     "@cloudsnip/pipeline": "workspace:*",
     "@cloudsnip/shared": "workspace:*",
     "@fastify/cors": "^11.4.3",

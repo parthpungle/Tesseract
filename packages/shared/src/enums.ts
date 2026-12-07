@@ -82,3 +82,17 @@ export type MemberRole = z.infer<typeof MemberRole>;
 
 export const SimulationTrigger = z.enum(["auto", "manual"]);
 export type SimulationTrigger = z.infer<typeof SimulationTrigger>;
+
+/** Where notifications go. Slack and Teams also carry approve/reject buttons. */
+export const NotificationKind = z.enum(["slack", "teams", "email"]);
+export type NotificationKind = z.infer<typeof NotificationKind>;
+
+/**
+ * What a notification channel subscribes to.
+ * anomaly        a new anomaly at or above the channel's minimum severity
+ * approval       an action waiting for approval (Slack/Teams get buttons)
+ * action_result  an action ran, failed or was rolled back
+ * budget         a budget crossed one of its alert thresholds
+ */
+export const NotificationEvent = z.enum(["anomaly", "approval", "action_result", "budget"]);
+export type NotificationEvent = z.infer<typeof NotificationEvent>;

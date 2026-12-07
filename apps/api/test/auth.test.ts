@@ -362,7 +362,7 @@ describe("API keys", () => {
     expect(invite).toMatchObject({
       status: 403,
       body: {
-        message: "API keys can't change members, invites, API keys or organization settings",
+        message: "API keys can't change members, invites, API keys, integrations or organization settings",
       },
     });
     expect((await call(key, "POST", "/api/org/api-keys", { name: "child" })).status).toBe(403);

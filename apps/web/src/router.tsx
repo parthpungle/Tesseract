@@ -189,11 +189,16 @@ const simulatorRoute = createRoute({
   component: lazyRouteComponent(() => import("./pages/simulator"), "SimulatorPage"),
 });
 
-export const SETTINGS_TABS = ["organization", "members", "invites", "api-keys"] as const;
+export const SETTINGS_TABS = ["organization", "members", "invites", "api-keys", "integrations"] as const;
+/** Set by the API when Slack's "Add to Slack" flow returns here. */
+export const SLACK_RESULTS = ["connected", "cancelled", "expired", "error"] as const;
 const settingsRoute = createRoute({
   getParentRoute: () => appRoute,
   path: "/settings",
-  validateSearch: z.object({ tab: z.enum(SETTINGS_TABS).optional().catch(undefined) }),
+  validateSearch: z.object({
+    tab: z.enum(SETTINGS_TABS).optional().catch(undefined),
+    slack: z.enum(SLACK_RESULTS).optional().catch(undefined),
+  }),
   component: lazyRouteComponent(() => import("./pages/settings"), "SettingsPage"),
 });
 

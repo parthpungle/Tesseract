@@ -4,8 +4,10 @@
  * by plugins/auth.ts.
  */
 import { apiKeys, invites, memberships, organizations, type Tx, users } from "@cloudsnip/db";
+import { renderInviteEmail } from "@cloudsnip/notify";
 import { MemberRole } from "@cloudsnip/shared";
 import { and, asc, desc, eq, gt, isNull } from "drizzle-orm";
+import type { FastifyInstance, FastifyRequest } from "fastify";
 import type { FastifyPluginAsyncZod } from "fastify-type-provider-zod";
 import { z } from "zod";
 import { generateApiKey, generateInviteToken } from "../auth/secrets";
@@ -67,6 +69,39 @@ const ApiKey = z
 const UserParams = z.object({ userId: z.uuid() });
 const date = (v: Date | string) => new Date(v);
 const maybeDate = (v: Date | string | null) => (v ? new Date(v) : null);
+
+/** Best effort: the invite exists either way, and the response carries the link. */
+async function sendInviteEmail(
+  app: FastifyInstance,
+  req: FastifyRequest,
+  invite: typeof invites.$inferSelect,
+  acceptUrl: string,
+): Promise<boolean> {
+  const sender = app.notify.email;
+  if (!sender || req.principal.kind !== "user") return false;
+  try {
+    const [org] = await req.inOrg((tx) =>
+      tx
+        .select({ name: organizations.name })
+        .from(organizations)
+        .where(eq(organizations.id, invite.orgId)),
+    );
+    await sender.send(
+      renderInviteEmail(invite.email, {
+        orgName: org?.name ?? "CloudSnip",
+        inviterName: req.principal.name ?? req.principal.email,
+        role: invite.role,
+        acceptUrl,
+        expiresAt: invite.expiresAt,
+      }),
+    );
+    // A log-only sender (development) didn't deliver anything.
+    return sender.mode === "resend";
+  } catch (err) {
+    req.log.warn({ err: String(err), inviteId: invite.id }, "invite email failed");
+    return false;
+  }
+}
 
 function inviteDto(row: typeof invites.$inferSelect, now = new Date()): z.infer<typeof Invite> {
   const status = row.acceptedAt
@@ -319,10 +354,16 @@ export const orgRoutes: FastifyPluginAsyncZod<{ config: Config }> = async (app, 
         tags: ["organization"],
         operationId: "createInvite",
         description:
-          "Invite someone by email. The token is returned once: share the link (email delivery arrives with notifications). Inviting the same email again replaces the earlier pending invite.",
+          "Invite someone by email. The invite link is emailed when the server has an email provider (`emailSent`), and the token is also returned once so it can be shared another way. Inviting the same email again replaces the earlier pending invite.",
         body: z.object({ email: z.email().max(320), role: MemberRole.default("viewer") }),
         response: {
-          201: z.object({ invite: Invite, token: z.string(), acceptUrl: z.string() }),
+          201: z.object({
+            invite: Invite,
+            token: z.string(),
+            acceptUrl: z.string(),
+            /** False when no email provider is configured or sending failed: share acceptUrl yourself. */
+            emailSent: z.boolean(),
+          }),
           ...withConflict,
         },
       },
@@ -367,7 +408,8 @@ export const orgRoutes: FastifyPluginAsyncZod<{ config: Config }> = async (app, 
       });
       // Fragment, not query string: the token never reaches server logs or Referer headers.
       const acceptUrl = `${opts.config.WEB_APP_URL.replace(/\/$/, "")}/invite#token=${token}`;
-      return reply.code(201).send({ invite: inviteDto(invite), token, acceptUrl });
+      const emailSent = await sendInviteEmail(app, req, invite, acceptUrl);
+      return reply.code(201).send({ invite: inviteDto(invite), token, acceptUrl, emailSent });
     },
   );
 

@@ -50,6 +50,7 @@ export async function createServer(opts: {
       publisher: realtime.publisher,
       config: pipelineConfigFromEnv(config),
       logger,
+      notify: app.notify,
     });
     await pipeline.start();
     app.log.warn(

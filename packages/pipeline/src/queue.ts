@@ -3,10 +3,15 @@
  * and Redis-less development use `InMemoryQueue`, which runs jobs in-process
  * with the same dedupe (jobId), delay and retry semantics.
  */
+import type { NotifyEvent } from "./jobs/notify";
 import type { SimulationScenario } from "./simulation";
 
 /** Who asked for a job, recorded in the action audit trail. */
-export type RequestedBy = { type: "user"; userId: string } | { type: "api_key"; apiKeyId: string };
+export type RequestedBy =
+  | { type: "user"; userId: string }
+  | { type: "api_key"; apiKeyId: string }
+  /** A member who clicked a button in Slack or Teams. */
+  | { type: "slack" | "teams"; userId: string };
 
 export interface JobData {
   /** Fan-out: enqueue collection for every enabled cloud account. */
@@ -24,6 +29,8 @@ export interface JobData {
   simulate: { orgId: string; scenario: SimulationScenario | null; trigger: "auto" | "manual" };
   "simulate-tick": Record<string, never>;
   prune: Record<string, never>;
+  /** Send or update notifications about one anomaly, action or budget alert. */
+  notify: { orgId: string; event: NotifyEvent };
 }
 export type JobName = keyof JobData;
 

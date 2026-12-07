@@ -4,6 +4,7 @@ import { and, asc, count, desc, eq, sql } from "drizzle-orm";
 import type { FastifyPluginAsyncZod } from "fastify-type-provider-zod";
 import { z } from "zod";
 import type { Actor } from "../auth/authenticator";
+import { afterDecision, decideAction } from "../lib/decide";
 import { conflict, notFound, requireJobs } from "../lib/http-errors";
 import { ResourceRef, resourceRefColumns } from "../lib/resources";
 import { num } from "../lib/sql";
@@ -85,10 +86,7 @@ async function loadAction(tx: Tx, orgId: string, id: string) {
   return row;
 }
 
-/**
- * Move a pending action to approved/rejected. The conditional UPDATE makes
- * concurrent decisions safe: only one of them can match `pending_approval`.
- */
+/** Decide, then return the action as the API shows it. */
 async function decide(
   tx: Tx,
   orgId: string,
@@ -97,34 +95,7 @@ async function decide(
   note: string | undefined,
   actor: Actor,
 ) {
-  const [updated] = await tx
-    .update(actions)
-    .set({
-      status: to,
-      decidedAt: new Date(),
-      decidedBy: actor.type === "user" ? actor.userId : null,
-    })
-    .where(
-      and(eq(actions.orgId, orgId), eq(actions.id, id), eq(actions.status, "pending_approval")),
-    )
-    .returning({ id: actions.id });
-
-  if (!updated) {
-    const existing = await loadAction(tx, orgId, id);
-    if (!existing) throw notFound("Action");
-    throw conflict(`Action is ${existing.action.status}, not pending_approval`);
-  }
-
-  await tx.insert(actionEvents).values({
-    orgId,
-    actionId: id,
-    fromStatus: "pending_approval",
-    toStatus: to,
-    actorType: actor.type,
-    actorUserId: actor.type === "user" ? actor.userId : null,
-    actorApiKeyId: actor.type === "api_key" ? actor.apiKeyId : null,
-    note: note ?? null,
-  });
+  await decideAction(tx, orgId, id, to, note, actor);
   const row = await loadAction(tx, orgId, id);
   return toDto(row!.action, row!.resource);
 }
@@ -269,7 +240,7 @@ export const actionsRoutes: FastifyPluginAsyncZod = async (app) => {
         decide(tx, req.orgId, req.params.id, "approved", req.body.note, req.actor),
       );
       // After commit, so the worker always sees the approved row.
-      await app.jobs?.execute(req.orgId, dto.id);
+      await afterDecision(app.jobs, req.orgId, dto.id, "approved");
       return dto;
     },
   );
@@ -280,8 +251,13 @@ export const actionsRoutes: FastifyPluginAsyncZod = async (app) => {
       config: { permission: ["decide", "Action"] },
       schema: decisionSchema("rejectAction", "Reject a pending action."),
     },
-    async (req) =>
-      req.inOrg((tx) => decide(tx, req.orgId, req.params.id, "rejected", req.body.note, req.actor)),
+    async (req) => {
+      const dto = await req.inOrg((tx) =>
+        decide(tx, req.orgId, req.params.id, "rejected", req.body.note, req.actor),
+      );
+      await afterDecision(app.jobs, req.orgId, dto.id, "rejected");
+      return dto;
+    },
   );
 
   app.post(

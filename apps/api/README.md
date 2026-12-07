@@ -63,8 +63,13 @@ Mutating routes declare `config: { permission: [action, subject] }`; the server 
 | `GET/PATCH /api/org` | any / admin | current organization, rename |
 | `GET /api/org/members`, `PATCH`/`DELETE /api/org/members/:userId` | any / admin | list, change role, remove |
 | `POST /api/org/leave` | user | leave (not the last admin) |
-| `GET/POST/DELETE /api/org/invites` | admin | token returned once with an `acceptUrl` (`WEB_APP_URL/invite#token=…`); email delivery comes with notifications in phase 6 |
+| `GET/POST/DELETE /api/org/invites` | admin | emailed when an email provider is configured (`emailSent`); token also returned once with an `acceptUrl` (`WEB_APP_URL/invite#token=…`) |
 | `GET/POST/DELETE /api/org/api-keys` | admin | key returned once; optional `expiresInDays` |
+| `GET /api/integrations` | any | what the server can send through, connected workspaces, channels and their last delivery |
+| `POST /api/integrations/slack/install`, `POST /api/integrations/teams/link-code`, `DELETE /api/integrations/:id` | admin (not API keys) | connect or disconnect Slack and Teams |
+| `POST/PATCH/DELETE /api/integrations/channels…`, `POST …/channels/:id/test` | admin (not API keys) | routing rules: events, minimum severity, on/off; send a test |
+
+Slack and Teams call back on `/integrations/slack/oauth/callback`, `/integrations/slack/interactions` and `/integrations/teams/messages` (outside `/api`, verified by Slack signatures and Bot Framework JWTs). Setup: [docs/NOTIFICATIONS.md](../../docs/NOTIFICATIONS.md).
 
 After changing a route schema, regenerate the spec and client (the drift test fails otherwise):
 

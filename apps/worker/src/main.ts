@@ -7,6 +7,7 @@
  * updates keep work from being done twice.
  */
 import { createDb } from "@cloudsnip/db";
+import { createNotifyServices } from "@cloudsnip/notify";
 import { createPipeline, pipelineConfigFromEnv } from "@cloudsnip/pipeline";
 import { BullQueue, RedisPublisher, redisConnection } from "@cloudsnip/pipeline/redis";
 import pino from "pino";
@@ -29,6 +30,10 @@ const pipeline = createPipeline({
   publisher,
   config: pipelineConfigFromEnv(config),
   logger,
+  notify: createNotifyServices(config, {
+    production: config.NODE_ENV === "production",
+    log: (obj, msg) => logger.info(obj, msg),
+  }),
 });
 await pipeline.start();
 

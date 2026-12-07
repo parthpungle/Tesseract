@@ -11,4 +11,5 @@ export type CreateInvite201 = {
   invite: Invite;
   token: string;
   acceptUrl: string;
+  emailSent: boolean;
 };
