@@ -2,7 +2,8 @@
 
 Anomaly detection and cost forecasting for the Tesseract pipeline. A FastAPI
 service in Python 3.12, managed with [uv](https://docs.astral.sh/uv/).
-It replaces the Flask `ml-service/`, which only the legacy `server/` still uses.
+It replaces the Flask `ml-service/`, which has been removed (it is in git
+history before the commit that removed it).
 
 ```bash
 cd services/ml

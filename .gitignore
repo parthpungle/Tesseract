@@ -8,9 +8,10 @@ service-account-key.json
 *-key.json
 __pycache__/
 *.pyc
-ml-service/.venv/
 services/ml/.venv/
 services/ml/models/
 .pytest_cache/
 .ruff_cache/
 .turbo/
+# Local .env files kept from the removed legacy client/
+.legacy-env/
