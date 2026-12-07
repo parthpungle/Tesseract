@@ -1,5 +1,5 @@
-import { costSamples, resources } from "@cloudsnip/db";
-import { generateForecast } from "@cloudsnip/intelligence";
+import { costSamples, resources } from "@tesseract/db";
+import { generateForecast } from "@tesseract/intelligence";
 import { and, desc, eq, gt, isNotNull, isNull, max, sql } from "drizzle-orm";
 import type { FastifyPluginAsyncZod } from "fastify-type-provider-zod";
 import { z } from "zod";

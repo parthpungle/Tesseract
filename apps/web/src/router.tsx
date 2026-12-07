@@ -3,7 +3,7 @@
  * (filters, tabs, the open detail panel live in the URL, so views can be
  * shared and survive reloads). Pages are code-split.
  */
-import { ResourceType, Severity } from "@cloudsnip/shared";
+import { ResourceType, Severity } from "@tesseract/shared";
 import type { QueryClient } from "@tanstack/react-query";
 import {
   createRootRouteWithContext,

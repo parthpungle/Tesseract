@@ -1,5 +1,5 @@
 /** Headline numbers: label, value, one line of context, optional sparkline. */
-import { useTriggerScan } from "@cloudsnip/api-client";
+import { useTriggerScan } from "@tesseract/api-client";
 import { Radar } from "lucide-react";
 import type { ReactNode } from "react";
 import { toast } from "sonner";

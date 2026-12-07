@@ -18,7 +18,7 @@ const { values } = parseArgs({
   },
 });
 
-const mongoUri = process.env.MONGODB_URI ?? "mongodb://localhost:27017/cloudsnip";
+const mongoUri = process.env.MONGODB_URI ?? "mongodb://localhost:27017/tesseract";
 const mongo = new MongoClient(mongoUri);
 const { db, close } = createDb();
 

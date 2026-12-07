@@ -1,5 +1,5 @@
-import { NotifyEnv } from "@cloudsnip/notify";
-import { PipelineEnv } from "@cloudsnip/pipeline";
+import { NotifyEnv } from "@tesseract/notify";
+import { PipelineEnv } from "@tesseract/pipeline";
 import { z } from "zod";
 
 const Env = PipelineEnv.omit({ ML_SERVICE_URL: true })
@@ -22,7 +22,7 @@ const Env = PipelineEnv.omit({ ML_SERVICE_URL: true })
     DEV_AUTH_SECRET: z
       .string()
       .min(32, "DEV_AUTH_SECRET needs at least 32 characters")
-      .default("cloudsnip-local-development-secret-do-not-deploy"),
+      .default("tesseract-local-development-secret-do-not-deploy"),
     /** Expected `iss` claim, e.g. https://api.workos.com/user_management/<client_id>. */
     AUTH_ISSUER: z.string().optional(),
     /** Expected `aud` claim. Leave unset if your provider doesn't set one. */

@@ -8,8 +8,8 @@ import {
   useGetAnomalyTimeline,
   useListAnomalies,
   useSetAnomalyFeedback,
-} from "@cloudsnip/api-client";
-import { Severity } from "@cloudsnip/shared";
+} from "@tesseract/api-client";
+import { Severity } from "@tesseract/shared";
 import { Link, useNavigate, useSearch } from "@tanstack/react-router";
 import { createColumnHelper } from "@tanstack/react-table";
 import { ArrowRight, CheckCircle2, Radar, ThumbsDown, ThumbsUp } from "lucide-react";

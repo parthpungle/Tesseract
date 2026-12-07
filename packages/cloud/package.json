@@ -1,5 +1,5 @@
 {
-  "name": "@cloudsnip/cloud",
+  "name": "@tesseract/cloud",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -11,7 +11,7 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@cloudsnip/shared": "workspace:*",
+    "@tesseract/shared": "workspace:*",
     "@google-cloud/compute": "^6.15.0",
     "@google-cloud/functions": "^4.2.2",
     "@google-cloud/monitoring": "^5.4.0",

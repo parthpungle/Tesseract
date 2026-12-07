@@ -8,7 +8,7 @@ import { loadConfig } from "../src/config";
 import { testConfig } from "./helpers";
 
 const ISSUER = "https://auth.example.com/";
-const AUDIENCE = "cloudsnip";
+const AUDIENCE = "tesseract";
 
 let sign: (
   claims: Record<string, unknown>,

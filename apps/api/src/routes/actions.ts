@@ -1,5 +1,5 @@
-import { actionEvents, actions, resources, type Tx } from "@cloudsnip/db";
-import { ActionStatus, ActionType } from "@cloudsnip/shared";
+import { actionEvents, actions, resources, type Tx } from "@tesseract/db";
+import { ActionStatus, ActionType } from "@tesseract/shared";
 import { and, asc, count, desc, eq, sql } from "drizzle-orm";
 import type { FastifyPluginAsyncZod } from "fastify-type-provider-zod";
 import { z } from "zod";

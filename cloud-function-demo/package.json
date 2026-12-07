@@ -1,5 +1,5 @@
 {
-  "name": "cloudsnip-demo-function",
+  "name": "tesseract-demo-function",
   "dependencies": {
     "@google-cloud/functions-framework": "^3.0.0"
   }

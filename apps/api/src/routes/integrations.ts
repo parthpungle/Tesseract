@@ -10,7 +10,7 @@ import {
   notificationChannels,
   notificationDeliveries,
   organizations,
-} from "@cloudsnip/db";
+} from "@tesseract/db";
 import {
   deliver,
   generateLinkCode,
@@ -18,9 +18,9 @@ import {
   NotConfiguredError,
   SlackApiError,
   testNotice,
-} from "@cloudsnip/notify";
-import { targetFor } from "@cloudsnip/pipeline";
-import { NotificationEvent, NotificationKind, Severity } from "@cloudsnip/shared";
+} from "@tesseract/notify";
+import { targetFor } from "@tesseract/pipeline";
+import { NotificationEvent, NotificationKind, Severity } from "@tesseract/shared";
 import { and, desc, eq } from "drizzle-orm";
 import type { FastifyPluginAsyncZod } from "fastify-type-provider-zod";
 import { z } from "zod";
@@ -284,7 +284,7 @@ export const integrationsRoutes: FastifyPluginAsyncZod<{ db: Database }> = async
         tags: ["integrations"],
         operationId: "createTeamsLinkCode",
         description:
-          "A one-time code that links a Teams channel to this organization: add the CloudSnip bot to the channel and send it `link <code>`.",
+          "A one-time code that links a Teams channel to this organization: add the Tesseract bot to the channel and send it `link <code>`.",
         response: {
           201: z.object({ code: z.string(), expiresAt: IsoDate }),
           503: ErrorResponse,
@@ -486,8 +486,8 @@ export const slackRedirectUri = (publicApiUrl: string) =>
   `${publicApiUrl}/integrations/slack/oauth/callback`;
 
 const SLACK_HINTS: Record<string, string> = {
-  channel_not_found: "Slack can't find that channel. For a private channel, invite the CloudSnip app to it first.",
-  not_in_channel: "Invite the CloudSnip app to that channel first.",
+  channel_not_found: "Slack can't find that channel. For a private channel, invite the Tesseract app to it first.",
+  not_in_channel: "Invite the Tesseract app to that channel first.",
   is_archived: "That channel is archived.",
   invalid_auth: "The workspace connection is no longer valid. Reconnect Slack.",
   token_revoked: "The app was removed from Slack. Reconnect Slack.",

@@ -197,19 +197,19 @@ importers:
 
   apps/api:
     dependencies:
-      '@cloudsnip/db':
+      '@tesseract/db':
         specifier: workspace:*
         version: link:../../packages/db
-      '@cloudsnip/intelligence':
+      '@tesseract/intelligence':
         specifier: workspace:*
         version: link:../../packages/intelligence
-      '@cloudsnip/notify':
+      '@tesseract/notify':
         specifier: workspace:*
         version: link:../../packages/notify
-      '@cloudsnip/pipeline':
+      '@tesseract/pipeline':
         specifier: workspace:*
         version: link:../../packages/pipeline
-      '@cloudsnip/shared':
+      '@tesseract/shared':
         specifier: workspace:*
         version: link:../../packages/shared
       '@fastify/cors':
@@ -255,7 +255,7 @@ importers:
         specifier: ^4.1.0
         version: 4.6.7
     devDependencies:
-      '@cloudsnip/api-client':
+      '@tesseract/api-client':
         specifier: workspace:*
         version: link:../../packages/api-client
       '@electric-sql/pglite':
@@ -282,10 +282,10 @@ importers:
 
   apps/web:
     dependencies:
-      '@cloudsnip/api-client':
+      '@tesseract/api-client':
         specifier: workspace:*
         version: link:../../packages/api-client
-      '@cloudsnip/shared':
+      '@tesseract/shared':
         specifier: workspace:*
         version: link:../../packages/shared
       '@fontsource/ibm-plex-mono':
@@ -397,13 +397,13 @@ importers:
 
   apps/worker:
     dependencies:
-      '@cloudsnip/db':
+      '@tesseract/db':
         specifier: workspace:*
         version: link:../../packages/db
-      '@cloudsnip/notify':
+      '@tesseract/notify':
         specifier: workspace:*
         version: link:../../packages/notify
-      '@cloudsnip/pipeline':
+      '@tesseract/pipeline':
         specifier: workspace:*
         version: link:../../packages/pipeline
       pino:
@@ -449,7 +449,7 @@ importers:
 
   packages/cloud:
     dependencies:
-      '@cloudsnip/shared':
+      '@tesseract/shared':
         specifier: workspace:*
         version: link:../shared
       '@google-cloud/compute':
@@ -477,7 +477,7 @@ importers:
 
   packages/db:
     dependencies:
-      '@cloudsnip/shared':
+      '@tesseract/shared':
         specifier: workspace:*
         version: link:../shared
       drizzle-orm:
@@ -514,7 +514,7 @@ importers:
 
   packages/intelligence:
     dependencies:
-      '@cloudsnip/shared':
+      '@tesseract/shared':
         specifier: workspace:*
         version: link:../shared
     devDependencies:
@@ -527,7 +527,7 @@ importers:
 
   packages/notify:
     dependencies:
-      '@cloudsnip/shared':
+      '@tesseract/shared':
         specifier: workspace:*
         version: link:../shared
       jose:
@@ -561,19 +561,19 @@ importers:
 
   packages/pipeline:
     dependencies:
-      '@cloudsnip/cloud':
+      '@tesseract/cloud':
         specifier: workspace:*
         version: link:../cloud
-      '@cloudsnip/db':
+      '@tesseract/db':
         specifier: workspace:*
         version: link:../db
-      '@cloudsnip/intelligence':
+      '@tesseract/intelligence':
         specifier: workspace:*
         version: link:../intelligence
-      '@cloudsnip/notify':
+      '@tesseract/notify':
         specifier: workspace:*
         version: link:../notify
-      '@cloudsnip/shared':
+      '@tesseract/shared':
         specifier: workspace:*
         version: link:../shared
       '@socket.io/redis-emitter':

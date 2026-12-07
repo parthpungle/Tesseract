@@ -6,7 +6,7 @@ import {
   useGetCostTrend,
   useGetDailyCost,
   useGetDashboardSummary,
-} from "@cloudsnip/api-client";
+} from "@tesseract/api-client";
 import { useNavigate, useSearch } from "@tanstack/react-router";
 import { useMemo } from "react";
 import { Page, PageHeader } from "@/components/app/page";

@@ -1,4 +1,4 @@
-import { resources } from "@cloudsnip/db";
+import { resources } from "@tesseract/db";
 import {
   type CostClassification,
   classifyFleet,
@@ -6,7 +6,7 @@ import {
   generateRecommendations,
   simulateWhatIf,
   type WorkloadProfile,
-} from "@cloudsnip/intelligence";
+} from "@tesseract/intelligence";
 import { and, eq, inArray } from "drizzle-orm";
 import type { FastifyPluginAsyncZod } from "fastify-type-provider-zod";
 import { z } from "zod";

@@ -219,7 +219,7 @@ export function ComplianceReport({ data, loading }: Props) {
       )}
 
       <p className="text-[10px] text-slate-500 text-center font-mono pt-4 opacity-50">
-        Generated {new Date(data.generated_at).toLocaleString()} · CloudSnip Enterprise Audit
+        Generated {new Date(data.generated_at).toLocaleString()} · Tesseract Enterprise Audit
       </p>
     </div>
   );

@@ -5,7 +5,7 @@
  */
 import { writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import type { Database } from "@cloudsnip/db";
+import type { Database } from "@tesseract/db";
 import { buildApp } from "../src/app";
 import { loadConfig } from "../src/config";
 

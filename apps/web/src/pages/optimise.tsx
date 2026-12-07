@@ -8,7 +8,7 @@ import {
   useListRecommendations,
   useListResources,
   type WhatIfResult,
-} from "@cloudsnip/api-client";
+} from "@tesseract/api-client";
 import { Link, useSearch } from "@tanstack/react-router";
 import { ArrowRight, Calculator, Lightbulb } from "lucide-react";
 import { useEffect } from "react";

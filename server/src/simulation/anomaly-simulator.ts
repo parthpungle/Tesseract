@@ -205,7 +205,7 @@ async function simulateIdleInstance(): Promise<TriggerResult | null> {
     } else {
       // No VM at all — create a synthetic resource record
       resourceId = `synthetic-vm-${Date.now()}`;
-      resourceName = "cloudsnip-demo-vm (synthetic)";
+      resourceName = "tesseract-demo-vm (synthetic)";
       await Resource.updateOne(
         { resource_id: resourceId },
         {
@@ -271,7 +271,7 @@ async function simulateRunawayFunction(): Promise<TriggerResult | null> {
   } else {
     // Synthetic resource
     resourceId = `synthetic-fn-${Date.now()}`;
-    resourceName = "cloudsnip-demo-function (synthetic)";
+    resourceName = "tesseract-demo-function (synthetic)";
     await Resource.updateOne(
       { resource_id: resourceId },
       {
@@ -453,7 +453,7 @@ async function simulateTrafficSpike(): Promise<TriggerResult | null> {
     resourceName = vm.name;
   } else {
     resourceId = `synthetic-vm-traffic-${Date.now()}`;
-    resourceName = "cloudsnip-demo-vm (traffic synthetic)";
+    resourceName = "tesseract-demo-vm (traffic synthetic)";
     await Resource.updateOne(
       { resource_id: resourceId },
       {

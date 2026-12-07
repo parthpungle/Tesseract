@@ -1,6 +1,6 @@
 /** Inventory: every resource with its cost, efficiency and classification. */
-import { type Resource, useGetResource, useListResources } from "@cloudsnip/api-client";
-import { ResourceType } from "@cloudsnip/shared";
+import { type Resource, useGetResource, useListResources } from "@tesseract/api-client";
+import { ResourceType } from "@tesseract/shared";
 import { Link, useNavigate, useSearch } from "@tanstack/react-router";
 import { createColumnHelper } from "@tanstack/react-table";
 import { Calculator, Server } from "lucide-react";
@@ -81,7 +81,7 @@ export function ResourcesPage() {
 
   return (
     <Page>
-      <PageHeader title="Resources" description="Everything CloudSnip watches, with what it costs and how well it's used." />
+      <PageHeader title="Resources" description="Everything Tesseract watches, with what it costs and how well it's used." />
       <Card>
         <div className="flex flex-wrap items-center gap-3 border-b border-border px-4 py-3">
           <div className="flex items-center gap-2">

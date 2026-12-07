@@ -7,7 +7,7 @@
  *    scans, executions, rollbacks and simulations.
  */
 
-import { organizations } from "@cloudsnip/db";
+import { organizations } from "@tesseract/db";
 import { type Ctx, makeCtx, type PipelineDeps } from "./context";
 import { collect, scanOrg, tick } from "./jobs/collect";
 import { detect } from "./jobs/detect";

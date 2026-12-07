@@ -1,15 +1,15 @@
 /**
- * CloudSnip worker: consumes the BullMQ queue (collect → detect → plan →
+ * Tesseract worker: consumes the BullMQ queue (collect → detect → plan →
  * execute, rollbacks, expiry, budgets, intelligence, simulations) and
  * publishes realtime events through Redis to every API instance.
  *
  * Run several replicas for throughput; job ids and conditional status
  * updates keep work from being done twice.
  */
-import { createDb } from "@cloudsnip/db";
-import { createNotifyServices } from "@cloudsnip/notify";
-import { createPipeline, pipelineConfigFromEnv } from "@cloudsnip/pipeline";
-import { BullQueue, RedisPublisher, redisConnection } from "@cloudsnip/pipeline/redis";
+import { createDb } from "@tesseract/db";
+import { createNotifyServices } from "@tesseract/notify";
+import { createPipeline, pipelineConfigFromEnv } from "@tesseract/pipeline";
+import { BullQueue, RedisPublisher, redisConnection } from "@tesseract/pipeline/redis";
 import pino from "pino";
 import { loadConfig } from "./config";
 

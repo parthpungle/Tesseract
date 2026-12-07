@@ -2,14 +2,14 @@
  * API + embedded pipeline on PGlite: the endpoints that phase 2 answered
  * with 501 now queue real work, and dashboards get realtime events.
  */
-import { actions, type Database, organizations, policies, resources } from "@cloudsnip/db";
-import { createTestDb } from "@cloudsnip/db/testing";
+import { actions, type Database, organizations, policies, resources } from "@tesseract/db";
+import { createTestDb } from "@tesseract/db/testing";
 import {
   createPipeline,
   InMemoryQueue,
   pipelineClient,
   pipelineConfigFromEnv,
-} from "@cloudsnip/pipeline";
+} from "@tesseract/pipeline";
 import { eq } from "drizzle-orm";
 import { io as connect, type Socket } from "socket.io-client";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";

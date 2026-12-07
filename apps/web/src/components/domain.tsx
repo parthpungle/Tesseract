@@ -2,7 +2,7 @@
  * Domain badges. Severity and status always pair colour with an icon and
  * text, so nothing relies on colour alone.
  */
-import type { ActionStatus, Severity } from "@cloudsnip/shared";
+import type { ActionStatus, Severity } from "@tesseract/shared";
 import {
   AlertOctagon,
   AlertTriangle,

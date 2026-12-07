@@ -1,4 +1,4 @@
-# @cloudsnip/api
+# @tesseract/api
 
 Fastify 5 API on Postgres (Drizzle), with zod schemas that produce the OpenAPI document and the generated client in `packages/api-client`. Phases 2–4 of [docs/STACK_PLAN.md](../../docs/STACK_PLAN.md). It replaces `server/` (Express + Mongo), which keeps running unchanged until the web app moves over in phase 5.
 
@@ -108,7 +108,7 @@ JSON is camelCase now. Lists accept `limit` (≤200) and `offset`.
 
 ## Tests
 
-`pnpm --filter @cloudsnip/api test` runs against in-memory Postgres (PGlite):
+`pnpm --filter @tesseract/api test` runs against in-memory Postgres (PGlite):
 
 - `test/api.test.ts`: every route, tenant isolation, approval races, OpenAPI uniqueness and drift.
 - `test/auth.test.ts`: sign-in and provisioning, roles per route, members and the last-admin guard, invites, API keys and audit.

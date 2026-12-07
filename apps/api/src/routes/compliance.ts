@@ -1,5 +1,5 @@
-import { actions, anomalies, resources } from "@cloudsnip/db";
-import { buildComplianceReport } from "@cloudsnip/intelligence";
+import { actions, anomalies, resources } from "@tesseract/db";
+import { buildComplianceReport } from "@tesseract/intelligence";
 import { and, desc, eq, gt } from "drizzle-orm";
 import type { FastifyPluginAsyncZod } from "fastify-type-provider-zod";
 import { z } from "zod";

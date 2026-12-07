@@ -171,9 +171,9 @@ const DISK_FLEET: SeedResource[] = [
 
 const STORAGE_FLEET: SeedResource[] = [
   {
-    resource_id: "s3-cloudsnip-assets",
+    resource_id: "s3-tesseract-assets",
     resource_type: "gcs",
-    name: "cloudsnip-assets",
+    name: "tesseract-assets",
     status: "active",
     instanceType: "standard",
     workloadProfile: "stable",
@@ -188,7 +188,7 @@ const STORAGE_FLEET: SeedResource[] = [
 async function seed() {
   await connectDB();
   console.log("[Seed] ═══════════════════════════════════════════");
-  console.log("[Seed] CloudSnip Realistic FinOps Seed System");
+  console.log("[Seed] Tesseract Realistic FinOps Seed System");
   console.log("[Seed] ═══════════════════════════════════════════\n");
 
   // Phase 1: Clear ALL data

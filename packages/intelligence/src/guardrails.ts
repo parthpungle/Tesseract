@@ -21,7 +21,7 @@
  *
  * Pure function: callers load the resource, anomaly and policies.
  */
-import { type ActionType, REVERSIBLE_ACTIONS, type ResourceType } from "@cloudsnip/shared";
+import { type ActionType, REVERSIBLE_ACTIONS, type ResourceType } from "@tesseract/shared";
 
 export type GuardrailVerdict = "auto" | "approval" | "block";
 

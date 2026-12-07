@@ -8,7 +8,7 @@ import {
   useListSimulationHistory,
   useRunAutoSimulation,
   useTriggerScenario,
-} from "@cloudsnip/api-client";
+} from "@tesseract/api-client";
 import { Link } from "@tanstack/react-router";
 import { createColumnHelper } from "@tanstack/react-table";
 import { FlaskConical, Play, Shuffle } from "lucide-react";

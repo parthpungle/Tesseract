@@ -1,6 +1,6 @@
-import type { Database } from "@cloudsnip/db";
-import { createNotifyServices, type NotifyServices } from "@cloudsnip/notify";
-import type { PipelineClient } from "@cloudsnip/pipeline";
+import type { Database } from "@tesseract/db";
+import { createNotifyServices, type NotifyServices } from "@tesseract/notify";
+import type { PipelineClient } from "@tesseract/pipeline";
 import cors from "@fastify/cors";
 import helmet from "@fastify/helmet";
 import rateLimit from "@fastify/rate-limit";
@@ -132,7 +132,7 @@ export async function buildApp({ db, config, logger, jobs = null, verifyToken, n
   await app.register(swagger, {
     openapi: {
       info: {
-        title: "CloudSnip API",
+        title: "Tesseract API",
         version: "0.2.0",
         description: "Cloud cost anomaly detection, remediation and FinOps analytics.",
       },

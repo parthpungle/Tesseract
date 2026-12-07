@@ -2,7 +2,7 @@
  * Live updates over Socket.IO. Events refresh the queries they affect, so
  * screens update without polling; a few also raise a toast.
  */
-import type { RealtimeEvent, RealtimeEventType } from "@cloudsnip/shared";
+import type { RealtimeEvent, RealtimeEventType } from "@tesseract/shared";
 import { useEffect } from "react";
 import { io } from "socket.io-client";
 import { toast } from "sonner";

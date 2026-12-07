@@ -5,7 +5,7 @@
  *
  *   pnpm dev:demo        (then `pnpm dev:web` and open http://localhost:5173)
  */
-import { createTestDb } from "@cloudsnip/db/testing";
+import { createTestDb } from "@tesseract/db/testing";
 import { loadConfig } from "../src/config";
 import { createServer } from "../src/services";
 

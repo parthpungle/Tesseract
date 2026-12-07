@@ -1,5 +1,5 @@
-import { costSamples, resources } from "@cloudsnip/db";
-import { estimateWhatIf, WHAT_IF_CHANGE_TYPES, whatIfOptions } from "@cloudsnip/intelligence";
+import { costSamples, resources } from "@tesseract/db";
+import { estimateWhatIf, WHAT_IF_CHANGE_TYPES, whatIfOptions } from "@tesseract/intelligence";
 import { and, avg, eq, gt } from "drizzle-orm";
 import type { FastifyPluginAsyncZod } from "fastify-type-provider-zod";
 import { z } from "zod";

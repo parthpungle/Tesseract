@@ -1,5 +1,5 @@
 /**
- * CloudSnip Postgres schema (Drizzle ORM).
+ * Tesseract Postgres schema (Drizzle ORM).
  *
  * - Every tenant-owned table carries `org_id`; Row-Level Security policies
  *   (see drizzle/*_timescale_rls.sql) restrict rows to `app.current_org_id`.
@@ -22,7 +22,7 @@ import {
   Severity,
   SimulationTrigger,
   WorkloadProfile,
-} from "@cloudsnip/shared";
+} from "@tesseract/shared";
 import { sql } from "drizzle-orm";
 import {
   boolean,
@@ -39,7 +39,7 @@ import {
   uuid,
 } from "drizzle-orm/pg-core";
 
-// ─── Enums (single source of truth: @cloudsnip/shared) ────────────────────────
+// ─── Enums (single source of truth: @tesseract/shared) ────────────────────────
 
 /** zod 4 exposes enum options as an array; Drizzle wants a non-empty tuple. */
 const values = <T extends string>(e: { options: readonly T[] }) =>
@@ -421,7 +421,7 @@ export const integrations = pgTable(
     externalId: text("external_id").notNull(),
     /** Workspace or tenant display name. */
     name: text("name").notNull(),
-    /** Encrypted credential (see @cloudsnip/notify sealSecret). Never returned by the API. */
+    /** Encrypted credential (see @tesseract/notify sealSecret). Never returned by the API. */
     secret: text("secret"),
     config: jsonb("config").$type<Record<string, unknown>>().notNull().default({}),
     createdBy: uuid("created_by").references(() => users.id, { onDelete: "set null" }),
@@ -490,7 +490,7 @@ export const notificationDeliveries = pgTable(
 
 /**
  * Short-lived codes that link a Teams channel to an organization: an admin
- * creates one in CloudSnip and sends it to the bot in that channel.
+ * creates one in Tesseract and sends it to the bot in that channel.
  *
  * Not under RLS: the bot finds the code by hash before any organization is
  * in scope (same reasoning as invites).

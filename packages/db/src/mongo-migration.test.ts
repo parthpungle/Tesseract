@@ -118,7 +118,7 @@ describe("migrateFromMongo (end to end)", () => {
     await mongo.connect();
     pg = await createTestDb();
 
-    const m = mongo.db("cloudsnip");
+    const m = mongo.db("tesseract");
     const t0 = new Date("2026-11-01T00:00:00Z");
     const anomalyId = new ObjectId();
     await m.collection("resources").insertMany([
@@ -213,7 +213,7 @@ describe("migrateFromMongo (end to end)", () => {
   });
 
   it("copies every collection and reports skips", async () => {
-    const report = await migrateFromMongo(pg.db, mongo.db("cloudsnip"), {
+    const report = await migrateFromMongo(pg.db, mongo.db("tesseract"), {
       orgSlug: "acme",
       batchSize: 10,
     });
@@ -249,7 +249,7 @@ describe("migrateFromMongo (end to end)", () => {
 
   it("is idempotent and copies only new time-series points on re-run", async () => {
     await mongo
-      .db("cloudsnip")
+      .db("tesseract")
       .collection("metrics")
       .insertOne({
         time: new Date("2026-12-01T00:00:00Z"),
@@ -258,7 +258,7 @@ describe("migrateFromMongo (end to end)", () => {
         metric_name: "cpuutilization",
         value: 99,
       });
-    const report = await migrateFromMongo(pg.db, mongo.db("cloudsnip"), { orgSlug: "acme" });
+    const report = await migrateFromMongo(pg.db, mongo.db("tesseract"), { orgSlug: "acme" });
     expect(report.inserted.metrics).toBe(1);
     expect(report.inserted.anomalies).toBeUndefined();
     expect(report.inserted.actions).toBeUndefined();

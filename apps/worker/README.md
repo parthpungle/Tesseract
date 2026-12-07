@@ -1,6 +1,6 @@
-# @cloudsnip/worker
+# @tesseract/worker
 
-Runs CloudSnip's background jobs from the BullMQ queue (phase 3 of [docs/STACK_PLAN.md](../../docs/STACK_PLAN.md)). It replaces the legacy `server/` scheduler (node-cron). All job logic lives in [`packages/pipeline`](../../packages/pipeline); this app only wires it to Redis, Postgres and logging.
+Runs Tesseract's background jobs from the BullMQ queue (phase 3 of [docs/STACK_PLAN.md](../../docs/STACK_PLAN.md)). It replaces the legacy `server/` scheduler (node-cron). All job logic lives in [`packages/pipeline`](../../packages/pipeline); this app only wires it to Redis, Postgres and logging.
 
 ```powershell
 copy apps\worker\.env.example apps\worker\.env   # set DATABASE_URL and REDIS_URL

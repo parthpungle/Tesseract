@@ -1,4 +1,4 @@
-import type { CloudAdapter } from "@cloudsnip/cloud";
+import type { CloudAdapter } from "@tesseract/cloud";
 import {
   actionEvents,
   actions,
@@ -11,8 +11,8 @@ import {
   policies,
   resources,
   simulationEvents,
-} from "@cloudsnip/db";
-import { createTestDb } from "@cloudsnip/db/testing";
+} from "@tesseract/db";
+import { createTestDb } from "@tesseract/db/testing";
 import { and, asc, eq, sql } from "drizzle-orm";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { DEFAULT_PIPELINE_CONFIG, type PipelineConfig } from "./config";

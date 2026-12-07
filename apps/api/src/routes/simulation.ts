@@ -1,5 +1,5 @@
-import { simulationEvents } from "@cloudsnip/db";
-import { SIMULATION_SCENARIO_IDS, SIMULATION_SCENARIOS } from "@cloudsnip/pipeline";
+import { simulationEvents } from "@tesseract/db";
+import { SIMULATION_SCENARIO_IDS, SIMULATION_SCENARIOS } from "@tesseract/pipeline";
 import { desc, eq } from "drizzle-orm";
 import type { FastifyPluginAsyncZod } from "fastify-type-provider-zod";
 import { z } from "zod";

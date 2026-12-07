@@ -20,7 +20,7 @@ import {
   notificationChannels,
   organizations,
   withOrg,
-} from "@cloudsnip/db";
+} from "@tesseract/db";
 import {
   conversationOf,
   hashLinkCode,
@@ -30,7 +30,7 @@ import {
   parseTeamsDecision,
   TeamsActivity,
   verifySlackSignature,
-} from "@cloudsnip/notify";
+} from "@tesseract/notify";
 import { and, eq, gt, isNull } from "drizzle-orm";
 import type { FastifyPluginAsyncZod } from "fastify-type-provider-zod";
 import { z } from "zod";
@@ -63,14 +63,14 @@ export const integrationHooks: FastifyPluginAsyncZod<{ db: Database }> = async (
     email: string | null,
   ): Promise<string | null> {
     if (!email) {
-      return `CloudSnip can't see your ${via === "slack" ? "Slack" : "Teams"} email address, so it can't check your role. Decide in CloudSnip instead.`;
+      return `Tesseract can't see your ${via === "slack" ? "Slack" : "Teams"} email address, so it can't check your role. Decide in Tesseract instead.`;
     }
     const member = await memberByEmail(db, orgId, email);
     if (!member) {
-      return `${email} isn't a member of this CloudSnip organization. Ask an admin to invite you.`;
+      return `${email} isn't a member of this Tesseract organization. Ask an admin to invite you.`;
     }
     if (!member.canDecide) {
-      return `Approving and rejecting needs the approver or admin role in CloudSnip (you are ${member.role}).`;
+      return `Approving and rejecting needs the approver or admin role in Tesseract (you are ${member.role}).`;
     }
     const to = decision === "approve" ? "approved" : "rejected";
     const actor: DecisionActor = { type: via, userId: member.userId };
@@ -196,7 +196,7 @@ export const integrationHooks: FastifyPluginAsyncZod<{ db: Database }> = async (
         ),
     );
     if (!integration?.secret) {
-      await say("This Slack workspace isn't connected to that CloudSnip organization.");
+      await say("This Slack workspace isn't connected to that Tesseract organization.");
       return reply.code(200).send();
     }
 
@@ -240,7 +240,7 @@ export const integrationHooks: FastifyPluginAsyncZod<{ db: Database }> = async (
       );
       if (!channel) {
         return reply.send(
-          messageInvokeResponse("This channel isn't linked to that CloudSnip organization."),
+          messageInvokeResponse("This channel isn't linked to that Tesseract organization."),
         );
       }
       const email = await teams.memberEmail(conv, a.from.id).catch(() => null);
@@ -255,7 +255,7 @@ export const integrationHooks: FastifyPluginAsyncZod<{ db: Database }> = async (
         messageInvokeResponse(
           problem ??
             (decision.decision === "approve"
-              ? "Approved. CloudSnip is running it and will update this card."
+              ? "Approved. Tesseract is running it and will update this card."
               : "Rejected. It won't run."),
         ),
       );
@@ -270,7 +270,7 @@ export const integrationHooks: FastifyPluginAsyncZod<{ db: Database }> = async (
       const code = linkCodeFrom(a.text);
       if (!code) {
         await replyText(
-          "To send CloudSnip alerts and approvals here, create a link code in CloudSnip (Settings → Integrations → Teams) and send me `link <code>`.",
+          "To send Tesseract alerts and approvals here, create a link code in Tesseract (Settings → Integrations → Teams) and send me `link <code>`.",
         );
         return reply.code(200).send();
       }
@@ -288,12 +288,12 @@ export const integrationHooks: FastifyPluginAsyncZod<{ db: Database }> = async (
         )
         .returning();
       if (!linked) {
-        await replyText("That code is invalid or has expired. Create a new one in CloudSnip.");
+        await replyText("That code is invalid or has expired. Create a new one in Tesseract.");
         return reply.code(200).send();
       }
       const orgName = await linkTeamsChannel(db, linked.orgId, linked.createdBy, a, conv);
       await replyText(
-        `Linked to **${orgName}**. Approval requests and alerts will be posted in this channel; choose which ones in CloudSnip → Settings → Integrations.`,
+        `Linked to **${orgName}**. Approval requests and alerts will be posted in this channel; choose which ones in Tesseract → Settings → Integrations.`,
       );
       return reply.code(200).send();
     }

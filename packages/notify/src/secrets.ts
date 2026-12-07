@@ -32,7 +32,7 @@ export class SecretBox {
     if (raw.length !== 32) throw new Error("SECRETS_KEY must be 32 bytes, base64-encoded");
     this.key = raw;
     // Separate key for signatures, so a ciphertext can never double as a MAC.
-    this.stateKey = createHmac("sha256", raw).update("cloudsnip:state").digest();
+    this.stateKey = createHmac("sha256", raw).update("tesseract:state").digest();
   }
 
   seal(plaintext: string): string {

@@ -9,7 +9,7 @@ import {
   getDashboardSummary,
   listAnomalies,
   listResources,
-} from "@cloudsnip/api-client";
+} from "@tesseract/api-client";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { setup } from "./helpers";
 

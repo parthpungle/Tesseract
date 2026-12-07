@@ -3,9 +3,9 @@
  * Slack/Teams button. All paths share the same conditional update, audit
  * record and follow-up jobs.
  */
-import { actionEvents, actions, type Database, memberships, type Tx, users } from "@cloudsnip/db";
-import type { PipelineClient } from "@cloudsnip/pipeline";
-import { defineAbilityFor, type MemberRole } from "@cloudsnip/shared";
+import { actionEvents, actions, type Database, memberships, type Tx, users } from "@tesseract/db";
+import type { PipelineClient } from "@tesseract/pipeline";
+import { defineAbilityFor, type MemberRole } from "@tesseract/shared";
 import { and, eq, sql } from "drizzle-orm";
 import type { Actor } from "../auth/authenticator";
 import { conflict, notFound } from "./http-errors";
@@ -71,7 +71,7 @@ export async function afterDecision(
 }
 
 /**
- * The CloudSnip member behind a Slack or Teams identity, matched by email,
+ * The Tesseract member behind a Slack or Teams identity, matched by email,
  * and whether their role lets them decide actions.
  */
 export async function memberByEmail(db: Database, orgId: string, email: string) {

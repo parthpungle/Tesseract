@@ -1,4 +1,4 @@
-import { actions, anomalies, cloudAccounts, pipelineRuns, resources } from "@cloudsnip/db";
+import { actions, anomalies, cloudAccounts, pipelineRuns, resources } from "@tesseract/db";
 import { and, count, desc, eq, gt, inArray, isNotNull, ne, sql } from "drizzle-orm";
 import type { FastifyPluginAsyncZod } from "fastify-type-provider-zod";
 import { z } from "zod";

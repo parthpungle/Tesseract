@@ -1,7 +1,7 @@
-# CloudSnip — Stack & Frontend Design Plan (production SaaS)
+# Tesseract — Stack & Frontend Design Plan (production SaaS)
 
 ## Context
-CloudSnip (see `PROBLEM_STATEMENT.md`) detects cloud cost anomalies every few minutes, explains them, auto-remediates with approval/rollback, and shows a FinOps dashboard. The current repo is a working single-tenant GCP demo:
+Tesseract (see `PROBLEM_STATEMENT.md`) detects cloud cost anomalies every few minutes, explains them, auto-remediates with approval/rollback, and shows a FinOps dashboard. The current repo is a working single-tenant GCP demo:
 
 - **client/**: React 19, Vite 8, Tailwind v4, Recharts 3, React Router 7, Radix bits, framer-motion, three.js background, Socket.IO client, hand-rolled `useCostData` polling + Context.
 - **server/**: Express 5, Mongoose 9 / MongoDB, node-cron, Socket.IO, GCP SDKs, Slack webhooks (link-only buttons).

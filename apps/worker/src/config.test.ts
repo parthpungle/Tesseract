@@ -1,4 +1,4 @@
-import { pipelineConfigFromEnv } from "@cloudsnip/pipeline";
+import { pipelineConfigFromEnv } from "@tesseract/pipeline";
 import { describe, expect, it } from "vitest";
 import { loadConfig } from "./config";
 

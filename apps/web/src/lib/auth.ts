@@ -7,7 +7,7 @@
  *       Clerk, Auth0, Okta, …) via oidc-client-ts. The access token is the
  *       API bearer token; it's renewed silently before it expires.
  */
-import { createDevToken } from "@cloudsnip/api-client";
+import { createDevToken } from "@tesseract/api-client";
 import { UserManager, WebStorageStateStore } from "oidc-client-ts";
 import { create } from "zustand";
 import { AUTH_MODE, OIDC } from "./env";
@@ -28,7 +28,7 @@ interface AuthState {
 
 export const useAuth = create<AuthState>(() => ({ status: "loading", user: null, notice: null }));
 
-const DEV_KEY = "cloudsnip.dev-token";
+const DEV_KEY = "tesseract.dev-token";
 
 /** Payload of a JWT, without verifying it (the API does that). */
 function claims(token: string): Record<string, unknown> | null {

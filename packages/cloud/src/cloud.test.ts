@@ -74,7 +74,7 @@ describe("plannedChange / rollbackPatch", () => {
     expect(r.patch.metadata).toEqual({ maxInstanceCount: 100 });
   });
 
-  it("removes only CloudSnip's labels on rollback", () => {
+  it("removes only Tesseract's labels on rollback", () => {
     const c = plannedChange("label_resource", fn, {});
     const after = { ...fn, tags: { ...c.resourcePatch.tags!, owner: "added-later" } };
     expect(rollbackPatch("label_resource", after, c.stateBefore).patch.tags).toEqual({

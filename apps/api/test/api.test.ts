@@ -367,7 +367,7 @@ describe("OpenAPI", () => {
     expect(ops.length).toBeGreaterThanOrEqual(30);
   });
 
-  it("matches the committed openapi.json (regenerate: pnpm --filter @cloudsnip/api-client generate)", () => {
+  it("matches the committed openapi.json (regenerate: pnpm --filter @tesseract/api-client generate)", () => {
     const committed = JSON.parse(
       readFileSync(new URL("../../../packages/api-client/openapi.json", import.meta.url), "utf8"),
     );

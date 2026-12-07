@@ -1,4 +1,4 @@
-import type { ActionType, CloudProvider, ResourceType } from "@cloudsnip/shared";
+import type { ActionType, CloudProvider, ResourceType } from "@tesseract/shared";
 
 /** A resource as a provider reports it. `externalId` is the provider's id. */
 export interface DiscoveredResource {
@@ -72,7 +72,7 @@ export interface SnapshotResult {
 
 export interface CloudAdapter {
   readonly provider: CloudProvider;
-  /** "demo" adapters change only CloudSnip's own records, never a real cloud. */
+  /** "demo" adapters change only Tesseract's own records, never a real cloud. */
   readonly mode: "live" | "demo";
   /**
    * Inventory. `known` holds the resources already stored for the account;
@@ -98,13 +98,13 @@ export interface CloudAdapter {
   ): Promise<RollbackOutcome>;
 }
 
-/** Labels CloudSnip adds when it marks a resource for review; removed on rollback. */
+/** Labels Tesseract adds when it marks a resource for review; removed on rollback. */
 export const REVIEW_LABEL_KEYS = ["cost-intel", "tagged-by", "tagged-at"] as const;
 
 export function reviewLabels(now: Date = new Date()): Record<string, string> {
   return {
     "cost-intel": "needs-review",
-    "tagged-by": "cloudsnip",
+    "tagged-by": "tesseract",
     "tagged-at": now.toISOString().slice(0, 10),
   };
 }

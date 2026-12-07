@@ -3,8 +3,8 @@
  * invite. Signed-in users only; not scoped to an organization.
  */
 import { randomBytes } from "node:crypto";
-import { type Database, invites, memberships, organizations } from "@cloudsnip/db";
-import { MemberRole } from "@cloudsnip/shared";
+import { type Database, invites, memberships, organizations } from "@tesseract/db";
+import { MemberRole } from "@tesseract/shared";
 import { asc, eq } from "drizzle-orm";
 import type { FastifyPluginAsyncZod } from "fastify-type-provider-zod";
 import { z } from "zod";

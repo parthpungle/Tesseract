@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-/** Cloud providers CloudSnip can collect from. Only GCP is implemented today. */
+/** Cloud providers Tesseract can collect from. Only GCP is implemented today. */
 export const CloudProvider = z.enum(["gcp", "aws", "azure"]);
 export type CloudProvider = z.infer<typeof CloudProvider>;
 

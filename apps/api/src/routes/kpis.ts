@@ -3,7 +3,7 @@
  * and fixed, how much is fixed without a human, how often detection is wrong,
  * and what it saved.
  */
-import { actionEvents, actions, anomalies } from "@cloudsnip/db";
+import { actionEvents, actions, anomalies } from "@tesseract/db";
 import { and, count, eq, exists, gt, inArray, isNotNull, type SQL, sql } from "drizzle-orm";
 import type { FastifyPluginAsyncZod } from "fastify-type-provider-zod";
 import { z } from "zod";

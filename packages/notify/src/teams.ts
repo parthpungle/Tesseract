@@ -1,10 +1,10 @@
 /**
  * Microsoft Teams through the Bot Framework: Adaptive Cards with
  * Action.Execute approve/reject buttons, the Bot Connector REST calls
- * CloudSnip needs, and verification of the JWTs the Bot Framework signs.
+ * Tesseract needs, and verification of the JWTs the Bot Framework signs.
  *
- * One CloudSnip bot (an Azure Bot registration) serves every organization.
- * An admin links a Teams channel by creating a link code in CloudSnip and
+ * One Tesseract bot (an Azure Bot registration) serves every organization.
+ * An admin links a Teams channel by creating a link code in Tesseract and
  * sending `link <code>` to the bot in that channel; the conversation is then
  * a notification channel for that organization. Button clicks arrive as
  * `adaptiveCard/action` invokes on POST /integrations/teams/messages.
@@ -12,7 +12,7 @@
  * Plain fetch + jose rather than botbuilder: the API needs four REST calls
  * and one JWT check, and botbuilder's adapter expects to own the HTTP server.
  */
-import type { Severity } from "@cloudsnip/shared";
+import type { Severity } from "@tesseract/shared";
 import { createRemoteJWKSet, type JWTVerifyGetKey, jwtVerify } from "jose";
 import { z } from "zod";
 import type { Notice } from "./notice";
@@ -24,7 +24,7 @@ const CARD_TYPE = "application/vnd.microsoft.card.adaptive";
 
 /**
  * Bot Connector hosts. Activities name their own serviceUrl; outgoing calls
- * go only to these so a forged URL can't make CloudSnip send its bot token
+ * go only to these so a forged URL can't make Tesseract send its bot token
  * elsewhere (the JWT's serviceurl claim is checked as well).
  */
 const SERVICE_HOSTS = [
@@ -108,7 +108,7 @@ export class TeamsClient {
     );
   }
 
-  /** The member's email (or UPN), used to find their CloudSnip account. */
+  /** The member's email (or UPN), used to find their Tesseract account. */
   async memberEmail(to: TeamsConversation, userId: string): Promise<string | null> {
     const res = await this.request<{ email?: string; userPrincipalName?: string }>(
       "member",
@@ -236,7 +236,7 @@ export function conversationOf(a: TeamsActivity): TeamsConversation & {
   };
 }
 
-/** `@CloudSnip link K7PM-Q2XD` → `K7PM-Q2XD`. Mentions arrive as `<at>…</at>`. */
+/** `@Tesseract link K7PM-Q2XD` → `K7PM-Q2XD`. Mentions arrive as `<at>…</at>`. */
 export function linkCodeFrom(text: string | undefined): string | null {
   if (!text) return null;
   const plainText = text.replace(/<at>.*?<\/at>/gi, " ").replace(/<[^>]+>/g, " ");

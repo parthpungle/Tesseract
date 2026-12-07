@@ -1,8 +1,8 @@
-# CloudSnip — Cloud Cost Intelligence
+# Tesseract — Cloud Cost Intelligence
 
 > Real-time cost monitoring · ML anomaly detection · Autonomous remediation · Hackathon 2026
 
-CloudSnip connects to a live GCP project, ingests telemetry every 5 minutes, runs an Isolation Forest ML model to detect genuine cost anomalies, and automatically executes safe remediations via GCP APIs — all visible in a fully interactive dashboard with real-time Socket.IO updates.
+Tesseract connects to a live GCP project, ingests telemetry every 5 minutes, runs an Isolation Forest ML model to detect genuine cost anomalies, and automatically executes safe remediations via GCP APIs — all visible in a fully interactive dashboard with real-time Socket.IO updates.
 
 ---
 
@@ -153,9 +153,9 @@ Copy `server/.env.example` to `server/.env` and fill in:
 
 ## Slack Setup (10 min)
 
-1. https://api.slack.com/apps → **Create New App** → From scratch → name it "CloudSnip"
+1. https://api.slack.com/apps → **Create New App** → From scratch → name it "Tesseract"
 2. **Incoming Webhooks** (left sidebar) → toggle ON → **Add New Webhook to Workspace**
-3. Choose channel (e.g. `#cloudsnip-alerts`) → **Allow**
+3. Choose channel (e.g. `#tesseract-alerts`) → **Allow**
 4. Copy the webhook URL → paste into `server/.env`:
    ```
    SLACK_WEBHOOK_URL=https://hooks.slack.com/services/T.../B.../...
@@ -203,7 +203,7 @@ Copy `server/.env.example` to `server/.env` and fill in:
 ## Project Structure
 
 ```
-cloudsnip/
+tesseract/
 ├── server/
 │   ├── .env.example                  ← Copy to .env and fill in
 │   └── src/

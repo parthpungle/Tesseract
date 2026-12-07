@@ -63,7 +63,7 @@ export function SidebarLayout() {
           <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center shadow-[0_0_15px_rgba(59,130,246,0.5)]">
             <Activity className="w-5 h-5 text-white" />
           </div>
-          <span className="text-xl font-bold tracking-tight text-white">CloudSnip</span>
+          <span className="text-xl font-bold tracking-tight text-white">Tesseract</span>
         </div>
 
         <nav className="flex-1 px-4 space-y-1">

@@ -124,7 +124,7 @@ describe("notices", () => {
       decision: { by: "Grace", via: "web", note: "Needed for the demo" },
     });
     expect(n.title).toBe("Rejected: Stop instance on web-1");
-    expect(n.context).toBe("Rejected by Grace in CloudSnip: “Needed for the demo”");
+    expect(n.context).toBe("Rejected by Grace in Tesseract: “Needed for the demo”");
   });
 
   it("maps budget thresholds to severities", () => {
@@ -230,7 +230,7 @@ describe("Teams", () => {
   });
 
   it("reads link codes and decisions from activities", () => {
-    expect(linkCodeFrom("<at>CloudSnip</at> link k7pm-q2xd")).toBe("k7pm-q2xd");
+    expect(linkCodeFrom("<at>Tesseract</at> link k7pm-q2xd")).toBe("k7pm-q2xd");
     expect(linkCodeFrom("hello")).toBeNull();
     const activity = TeamsActivity.parse({
       type: "invoke",
@@ -313,7 +313,7 @@ describe("email", () => {
       acceptUrl: "https://app.example.com/invite#token=abc",
       expiresAt: new Date("2026-12-14T10:00:00Z"),
     });
-    expect(msg.subject).toBe("Join Acme on CloudSnip");
+    expect(msg.subject).toBe("Join Acme on Tesseract");
     expect(msg.text).toContain("as an admin");
     expect(msg.html).toContain('href="https://app.example.com/invite#token=abc"');
   });

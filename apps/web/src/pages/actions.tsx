@@ -13,7 +13,7 @@ import {
   useListMembers,
   useRejectAction,
   useRollbackAction,
-} from "@cloudsnip/api-client";
+} from "@tesseract/api-client";
 import { Link, useNavigate, useSearch } from "@tanstack/react-router";
 import { createColumnHelper } from "@tanstack/react-table";
 import { AlertTriangle, Check, CheckCircle2, History, Undo2, X } from "lucide-react";
@@ -375,7 +375,7 @@ function ActionDetail({ action: a, events }: { action: Action; events: ActionEve
 function actorLabel(e: ActionEvent, nameOf: (id: string | null) => string | null) {
   if (e.actorType === "user") return nameOf(e.actorUserId) ?? "A user";
   if (e.actorType === "api_key") return "API key";
-  return "CloudSnip";
+  return "Tesseract";
 }
 
 // ─── Decisions ────────────────────────────────────────────────────────────────
@@ -415,7 +415,7 @@ function DecisionDialog({ action, mode }: { action: Action; mode: "approve" | "r
         title={mode === "approve" ? `Approve ${humanize(action.actionType).toLowerCase()}?` : "Reject this action?"}
         description={
           mode === "approve"
-            ? `CloudSnip will run this on ${target} right away${action.savingsMonthlyProjected ? `, saving about ${money(action.savingsMonthlyProjected)}/mo` : ""}.`
+            ? `Tesseract will run this on ${target} right away${action.savingsMonthlyProjected ? `, saving about ${money(action.savingsMonthlyProjected)}/mo` : ""}.`
             : `Nothing changes on ${target}. The anomaly stays open.`
         }
         footer={

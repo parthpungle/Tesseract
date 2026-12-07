@@ -17,8 +17,8 @@ import {
   useStartSlackInstall,
   useTestNotificationChannel,
   useUpdateNotificationChannel,
-} from "@cloudsnip/api-client";
-import { NotificationEvent, Severity } from "@cloudsnip/shared";
+} from "@tesseract/api-client";
+import { NotificationEvent, Severity } from "@tesseract/shared";
 import { createColumnHelper } from "@tanstack/react-table";
 import {
   BellRing,
@@ -100,7 +100,7 @@ function ConnectionsCard({ data }: { data: IntegrationsOverview }) {
     <Card>
       <CardHeader
         title="Connections"
-        description="Where CloudSnip can send alerts and ask for approvals. Approvals from Slack and Teams check the clicker's CloudSnip role."
+        description="Where Tesseract can send alerts and ask for approvals. Approvals from Slack and Teams check the clicker's Tesseract role."
       />
       <ul className="divide-y divide-border">
         <ConnectionRow
@@ -140,7 +140,7 @@ function ConnectionsCard({ data }: { data: IntegrationsOverview }) {
             </div>
             <p className="text-xs text-muted-foreground">
               {data.email.available
-                ? "Alerts and approval requests by email. Approving happens in CloudSnip, never from a link in the mail."
+                ? "Alerts and approval requests by email. Approving happens in Tesseract, never from a link in the mail."
                 : data.email.reason}
             </p>
           </div>
@@ -203,7 +203,7 @@ function ConnectionRow(props: {
                       icon={<Unplug />}
                       label="Disconnect"
                       title={`Disconnect ${i.name}?`}
-                      description={`Its channels stop receiving messages and are removed from CloudSnip. ${props.name === "Slack" ? "To remove the app from Slack itself, uninstall it in Slack." : ""}`}
+                      description={`Its channels stop receiving messages and are removed from Tesseract. ${props.name === "Slack" ? "To remove the app from Slack itself, uninstall it in Slack." : ""}`}
                       confirm="Disconnect"
                       pending={remove.isPending}
                       onConfirm={(close) => remove.mutate({ id: i.id }, { onSuccess: close })}
@@ -267,14 +267,14 @@ function LinkTeamsDialog() {
         ) : (
           <div className="grid gap-4 text-sm">
             <ol className="grid list-decimal gap-2 pl-5">
-              <li>Add the CloudSnip app to the team, if it isn't there yet.</li>
+              <li>Add the Tesseract app to the team, if it isn't there yet.</li>
               <li>
                 In the channel, mention the bot with this code:
                 <div className="mt-2">
-                  <CopyField value={`@CloudSnip link ${create.data.code}`} label="Link message" />
+                  <CopyField value={`@Tesseract link ${create.data.code}`} label="Link message" />
                 </div>
               </li>
-              <li>CloudSnip replies in the thread, and the channel appears below.</li>
+              <li>Tesseract replies in the thread, and the channel appears below.</li>
             </ol>
             <p className="text-xs text-muted-foreground">
               The code works once and expires {ago(create.data.expiresAt)}.
@@ -404,7 +404,7 @@ function ChannelsCard({ data }: { data: IntegrationsOverview }) {
             title="No channels yet"
             description={
               canManage
-                ? "Connect Slack or Teams above, or add an email address, to get alerts and approval requests outside CloudSnip."
+                ? "Connect Slack or Teams above, or add an email address, to get alerts and approval requests outside Tesseract."
                 : "An admin can route alerts and approval requests to Slack, Teams or email."
             }
           />
@@ -571,7 +571,7 @@ function ChannelDialog({ data, channel }: { data: IntegrationsOverview; channel?
                   <Field
                     label="Channel"
                     htmlFor="ch-slack"
-                    hint="Public channels. For a private one, invite the CloudSnip app to it first."
+                    hint="Public channels. For a private one, invite the Tesseract app to it first."
                     error={e.slackChannel?.message}
                   >
                     {channels.error ? (

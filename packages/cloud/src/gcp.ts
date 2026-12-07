@@ -9,7 +9,7 @@
  * Long-running operations are awaited before returning, so a disk snapshot
  * is complete before the delete starts.
  */
-import type { ActionType } from "@cloudsnip/shared";
+import type { ActionType } from "@tesseract/shared";
 import { plannedChange, rollbackPatch, withoutReviewLabels } from "./changes";
 import { gcpDiskHourlyCost, gcpInstanceHourlyCost } from "./pricing";
 import {
@@ -292,14 +292,14 @@ export class GcpAdapter implements CloudAdapter {
   async snapshotDisk(r: ResourceSnapshot): Promise<SnapshotResult> {
     const { disks } = await this.clients();
     const zone = String(r.metadata.zone ?? r.region);
-    const snapshotName = `${r.name}-cloudsnip-${Date.now()}`.slice(0, 63).toLowerCase();
+    const snapshotName = `${r.name}-tesseract-${Date.now()}`.slice(0, 63).toLowerCase();
     const [op] = await disks.createSnapshot({
       project: this.opts.projectId,
       zone,
       disk: r.name,
       snapshotResource: {
         name: snapshotName,
-        labels: { "created-by": "cloudsnip", "source-disk": r.name.slice(0, 63) },
+        labels: { "created-by": "tesseract", "source-disk": r.name.slice(0, 63) },
       },
     });
     await done(op);

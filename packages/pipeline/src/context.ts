@@ -4,9 +4,9 @@ import {
   createAdapter,
   DemoAdapter,
   type ResourceSnapshot,
-} from "@cloudsnip/cloud";
-import { type Database, pipelineRuns, type resources, type Tx, withOrg } from "@cloudsnip/db";
-import type { NotifyServices } from "@cloudsnip/notify";
+} from "@tesseract/cloud";
+import { type Database, pipelineRuns, type resources, type Tx, withOrg } from "@tesseract/db";
+import type { NotifyServices } from "@tesseract/notify";
 import { and, eq } from "drizzle-orm";
 import type { PipelineConfig } from "./config";
 import type { RealtimePublisher } from "./events";

@@ -97,7 +97,7 @@ function explainIdleInstance(input: ExplainInput): AnomalyExplanation {
       `24/7 provides zero productive workload yet costs as much as an active server. ` +
       `Left unchecked, this would cost ${monthly(cost)}.`,
     what_we_did:
-      `CloudSnip ${actionVerb(input.actionType)}. ` +
+      `Tesseract ${actionVerb(input.actionType)}. ` +
       `The VM can be restarted instantly when it is needed again — no data is lost.`,
     impact: input.savingsMonthly
       ? `💰 ${monthly(input.savingsMonthly)} saved`
@@ -125,7 +125,7 @@ function explainRunawayFunction(input: ExplainInput): AnomalyExplanation {
       `An uncontrolled spike can exhaust monthly budgets in hours. ` +
       `A runaway retry loop on a free-tier account can also incur unexpected charges.`,
     what_we_did:
-      `CloudSnip ${actionVerb(input.actionType)} to prevent further run-away charges. ` +
+      `Tesseract ${actionVerb(input.actionType)} to prevent further run-away charges. ` +
       `Review the function's trigger and error logs in Cloud Logging to identify the root cause.`,
     impact: input.savingsMonthly
       ? `💰 ${monthly(input.savingsMonthly)} saved`
@@ -152,8 +152,8 @@ function explainOrphanDisk(input: ExplainInput): AnomalyExplanation {
       `Orphan disks silently accumulate charges ($0.04/GB/month for pd-standard). ` +
       `They also clutter your resource inventory.`,
     what_we_did:
-      `CloudSnip ${actionVerb(input.actionType)}. ` +
-      `If you need the data, create a snapshot before deletion. CloudSnip checks for snapshots before acting.`,
+      `Tesseract ${actionVerb(input.actionType)}. ` +
+      `If you need the data, create a snapshot before deletion. Tesseract checks for snapshots before acting.`,
     impact: input.savingsMonthly
       ? `💰 ${monthly(input.savingsMonthly)} saved`
       : `⚠️ Disk awaiting cleanup — ${monthly(cost)} at risk`,
@@ -181,7 +181,7 @@ function explainTrafficSpike(input: ExplainInput): AnomalyExplanation {
       `or a public-facing endpoint receiving unintended traffic. ` +
       `GCP charges for egress bandwidth beyond free-tier limits.`,
     what_we_did:
-      `CloudSnip ${actionVerb(input.actionType)} for human review. ` +
+      `Tesseract ${actionVerb(input.actionType)} for human review. ` +
       `Check VPC flow logs and firewall rules to determine the traffic source.`,
     impact: `⚠️ Review required — check Cloud Console → VPC → Flow Logs for ${name}`,
     confidence_statement:
@@ -206,9 +206,9 @@ function explainCostSpike(input: ExplainInput): AnomalyExplanation {
     why_it_matters:
       `A 3× cost spike that goes undetected for a week can blow a monthly budget. ` +
       `GCP billing alerts typically only fire at end-of-month thresholds — ` +
-      `CloudSnip catches this within the 5-minute telemetry window.`,
+      `Tesseract catches this within the 5-minute telemetry window.`,
     what_we_did:
-      `CloudSnip ${actionVerb(input.actionType)}. ` +
+      `Tesseract ${actionVerb(input.actionType)}. ` +
       `Compare the current resource configuration against your baseline in Cloud Console → Billing → Reports.`,
     impact: input.savingsMonthly
       ? `💰 ${monthly(input.savingsMonthly)} saved`
@@ -232,7 +232,7 @@ function explainGeneric(input: ExplainInput): AnomalyExplanation {
     why_it_matters:
       `Unexplained deviations in resource behaviour can signal a security incident, ` +
       `misconfiguration, or emerging cost inefficiency before it becomes critical.`,
-    what_we_did: `CloudSnip ${actionVerb(input.actionType)} for further investigation.`,
+    what_we_did: `Tesseract ${actionVerb(input.actionType)} for further investigation.`,
     impact: `⚠️ Under investigation — monitor for 24 hours before escalating`,
     confidence_statement: `Confidence: ${confidenceLabel(input.anomalyScore)} (score ${(input.anomalyScore * 100).toFixed(0)}%)`,
   };

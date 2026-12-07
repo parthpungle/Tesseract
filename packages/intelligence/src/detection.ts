@@ -11,7 +11,7 @@
  *
  * Pure: callers load the metric series.
  */
-import type { ActionType, AnomalyType, ResourceType, Severity } from "@cloudsnip/shared";
+import type { ActionType, AnomalyType, ResourceType, Severity } from "@tesseract/shared";
 
 export interface DetectionThresholds {
   idleCpuPercent: number;

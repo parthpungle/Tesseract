@@ -2,8 +2,8 @@
  * The production composition (src/services.ts) in embedded mode: real timers,
  * no manual draining. Proves the API alone runs the whole loop without Redis.
  */
-import { organizations } from "@cloudsnip/db";
-import { createTestDb } from "@cloudsnip/db/testing";
+import { organizations } from "@tesseract/db";
+import { createTestDb } from "@tesseract/db/testing";
 import { afterAll, describe, expect, it } from "vitest";
 import { loadConfig } from "../src/config";
 import { createServer } from "../src/services";

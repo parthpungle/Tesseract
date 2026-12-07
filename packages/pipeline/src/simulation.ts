@@ -9,8 +9,8 @@
  * The anomaly window replaces whatever samples that resource already had for
  * the same metrics, so averaging with collected data can't hide it.
  */
-import { costSamples, metrics, resources, simulationEvents } from "@cloudsnip/db";
-import type { ResourceType } from "@cloudsnip/shared";
+import { costSamples, metrics, resources, simulationEvents } from "@tesseract/db";
+import type { ResourceType } from "@tesseract/shared";
 import { and, eq, gt, inArray, isNotNull, ne } from "drizzle-orm";
 import type { Ctx } from "./context";
 
@@ -20,7 +20,7 @@ export const SIMULATION_SCENARIOS = {
   runaway_function:
     "Inject a 30× invocation-count spike for a Cloud Function. Triggers runaway-function detection → max instances get capped.",
   orphan_disk:
-    "Detach a disk (in CloudSnip's records). Triggers unused-volume detection → deletion is proposed and always needs approval.",
+    "Detach a disk (in Tesseract's records). Triggers unused-volume detection → deletion is proposed and always needs approval.",
   traffic_spike:
     "Inject a 25× network-traffic surge on a VM. Triggers traffic-spike detection → resource gets labelled for review.",
   cost_spike:

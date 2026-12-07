@@ -1,4 +1,4 @@
-import type { CloudProvider } from "@cloudsnip/shared";
+import type { CloudProvider } from "@tesseract/shared";
 import { DemoAdapter } from "./demo";
 import { GcpAdapter } from "./gcp";
 import type { CloudAdapter } from "./types";

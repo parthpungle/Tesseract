@@ -1,5 +1,5 @@
-import { resources } from "@cloudsnip/db";
-import { basicRecommendations } from "@cloudsnip/intelligence";
+import { resources } from "@tesseract/db";
+import { basicRecommendations } from "@tesseract/intelligence";
 import { and, eq } from "drizzle-orm";
 import type { FastifyPluginAsyncZod } from "fastify-type-provider-zod";
 import { z } from "zod";

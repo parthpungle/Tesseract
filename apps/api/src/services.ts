@@ -1,7 +1,7 @@
 /**
  * Composes the API with its background-job wiring (see WORKER_MODE in config.ts).
  */
-import type { Database } from "@cloudsnip/db";
+import type { Database } from "@tesseract/db";
 import {
   createPipeline,
   InMemoryQueue,
@@ -9,7 +9,7 @@ import {
   type Logger,
   pipelineClient,
   pipelineConfigFromEnv,
-} from "@cloudsnip/pipeline";
+} from "@tesseract/pipeline";
 import type { FastifyServerOptions } from "fastify";
 import type { Redis } from "ioredis";
 import { buildApp } from "./app";
@@ -28,7 +28,7 @@ export async function createServer(opts: {
   let log: Logger | null = null;
 
   if (config.WORKER_MODE === "external") {
-    const { BullQueue, redisConnection } = await import("@cloudsnip/pipeline/redis");
+    const { BullQueue, redisConnection } = await import("@tesseract/pipeline/redis");
     redis = redisConnection(config.REDIS_URL!);
     queue = new BullQueue(redis);
   } else if (config.WORKER_MODE === "embedded") {

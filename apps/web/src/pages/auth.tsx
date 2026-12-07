@@ -5,9 +5,9 @@ import {
   getGetMeQueryKey,
   useAcceptInvite,
   useCreateOrganization,
-} from "@cloudsnip/api-client";
+} from "@tesseract/api-client";
 import { Link, useNavigate, useSearch } from "@tanstack/react-router";
-import { Building2, Loader2, LogIn, MailCheck, Scissors } from "lucide-react";
+import { Box, Building2, Loader2, LogIn, MailCheck } from "lucide-react";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
@@ -21,7 +21,7 @@ import { AUTH_MODE } from "@/lib/env";
 import { useOrg } from "@/lib/org";
 import { safeRedirect } from "@/router";
 
-const INVITE_KEY = "cloudsnip.pending-invite";
+const INVITE_KEY = "tesseract.pending-invite";
 
 function AuthLayout({ title, description, children }: { title: string; description?: ReactNode; children: ReactNode }) {
   return (
@@ -29,9 +29,9 @@ function AuthLayout({ title, description, children }: { title: string; descripti
       <div className="w-full max-w-sm">
         <div className="mb-6 flex items-center gap-2">
           <div className="grid size-8 place-items-center rounded-md bg-accent text-accent-foreground">
-            <Scissors className="size-4" aria-hidden />
+            <Box className="size-4" aria-hidden />
           </div>
-          <span className="text-base font-semibold tracking-tight">CloudSnip</span>
+          <span className="text-base font-semibold tracking-tight">Tesseract</span>
         </div>
         <Card className="p-6">
           <h1 className="text-lg">{title}</h1>
@@ -174,7 +174,7 @@ export function InvitePage() {
     return (
       <AuthLayout title="Invite link incomplete" description="Ask your admin to send the link again.">
         <Button asChild variant="outline" className="w-full">
-          <Link to="/">Go to CloudSnip</Link>
+          <Link to="/">Go to Tesseract</Link>
         </Button>
       </AuthLayout>
     );

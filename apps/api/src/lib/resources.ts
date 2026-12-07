@@ -1,5 +1,5 @@
-import { metrics, resources, type Tx } from "@cloudsnip/db";
-import { ResourceType } from "@cloudsnip/shared";
+import { metrics, resources, type Tx } from "@tesseract/db";
+import { ResourceType } from "@tesseract/shared";
 import { and, eq, gt, inArray, sql } from "drizzle-orm";
 import { z } from "zod";
 import { IsoDate } from "../schemas";

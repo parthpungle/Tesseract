@@ -2,7 +2,7 @@
  * Collect one cloud account: inventory → metrics → cost samples.
  * Ported from server/src/collectors/* and the first half of scheduler.ts.
  */
-import { DEMO_CREDENTIALS_REF, isBillable, SERVICE_NAMES } from "@cloudsnip/cloud";
+import { DEMO_CREDENTIALS_REF, isBillable, SERVICE_NAMES } from "@tesseract/cloud";
 import {
   cloudAccounts,
   costSamples,
@@ -10,8 +10,8 @@ import {
   organizations,
   pipelineRuns,
   resources,
-} from "@cloudsnip/db";
-import type { ResourceType } from "@cloudsnip/shared";
+} from "@tesseract/db";
+import type { ResourceType } from "@tesseract/shared";
 import { and, desc, eq, inArray, isNull, ne, sql } from "drizzle-orm";
 import { bucket, type Ctx, toSnapshot, tracked } from "../context";
 

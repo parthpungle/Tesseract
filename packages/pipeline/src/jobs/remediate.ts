@@ -13,7 +13,7 @@
  *
  * Every status change is appended to action_events.
  */
-import type { ResourcePatch } from "@cloudsnip/cloud";
+import type { ResourcePatch } from "@tesseract/cloud";
 import {
   actionEvents,
   actions,
@@ -23,9 +23,9 @@ import {
   policies,
   resources,
   type Tx,
-} from "@cloudsnip/db";
-import { evaluateGuardrails, REMEDIATION } from "@cloudsnip/intelligence";
-import type { ActionStatus } from "@cloudsnip/shared";
+} from "@tesseract/db";
+import { evaluateGuardrails, REMEDIATION } from "@tesseract/intelligence";
+import type { ActionStatus } from "@tesseract/shared";
 import { and, desc, eq, inArray, isNull, lt, or, sql } from "drizzle-orm";
 import { type Ctx, mergedTags, toSnapshot, tracked } from "../context";
 import type { JobContext, RequestedBy } from "../queue";
@@ -233,7 +233,7 @@ export async function execute(ctx: Ctx, orgId: string, actionId: string, job: Jo
     const { resource, adapter } = await ctx.inOrg(orgId, (tx) =>
       loadTarget(ctx, tx, orgId, claimed.resourceId),
     );
-    if (!adapter) throw new Error("Resource isn't linked to a cloud account CloudSnip can act on");
+    if (!adapter) throw new Error("Resource isn't linked to a cloud account Tesseract can act on");
     const snap = toSnapshot(resource);
 
     let snapshot: Record<string, unknown> | undefined;
@@ -353,7 +353,7 @@ export async function rollback(
     const { resource, adapter } = await ctx.inOrg(orgId, (tx) =>
       loadTarget(ctx, tx, orgId, claimed.resourceId),
     );
-    if (!adapter) throw new Error("Resource isn't linked to a cloud account CloudSnip can act on");
+    if (!adapter) throw new Error("Resource isn't linked to a cloud account Tesseract can act on");
     const snap = toSnapshot(resource);
     const out = await adapter.rollback(claimed.actionType, snap, claimed.stateBefore ?? {});
     await ctx.inOrg(orgId, async (tx) => {

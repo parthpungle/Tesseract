@@ -2,8 +2,8 @@
  * Budgets, cost intelligence and retention. Ported from
  * server/src/budget-checker.ts and server/src/intelligence/runner.ts.
  */
-import { isBillable } from "@cloudsnip/cloud";
-import { budgets, costSamples, metrics, organizations, resources } from "@cloudsnip/db";
+import { isBillable } from "@tesseract/cloud";
+import { budgets, costSamples, metrics, organizations, resources } from "@tesseract/db";
 import {
   classifyFleet,
   classifyWorkload,
@@ -12,7 +12,7 @@ import {
   evaluateFleet,
   type ResourceInput,
   trendDirection,
-} from "@cloudsnip/intelligence";
+} from "@tesseract/intelligence";
 import { and, asc, eq, gt, inArray, isNotNull, lt, ne, sql } from "drizzle-orm";
 import { type Ctx, mergedTags, tracked } from "../context";
 

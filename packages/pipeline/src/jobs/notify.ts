@@ -26,7 +26,7 @@ import {
   resources,
   type Tx,
   users,
-} from "@cloudsnip/db";
+} from "@tesseract/db";
 import {
   actionNotice,
   anomalyNotice,
@@ -37,13 +37,13 @@ import {
   type Notice,
   type NotifyServices,
   redeliver,
-} from "@cloudsnip/notify";
+} from "@tesseract/notify";
 import {
   type ActionStatus,
   type NotificationEvent,
   SEVERITY_RANK,
   type Severity,
-} from "@cloudsnip/shared";
+} from "@tesseract/shared";
 import { and, desc, eq, inArray, isNull, or } from "drizzle-orm";
 import type { Ctx } from "../context";
 import type { RealtimeEvent, RealtimePublisher } from "../events";

@@ -20,7 +20,7 @@ import {
   Severity,
   SimulationTrigger,
   WorkloadProfile,
-} from "@cloudsnip/shared";
+} from "@tesseract/shared";
 import { and, eq, isNotNull, isNull, max } from "drizzle-orm";
 import type { Db as MongoDb, ObjectId } from "mongodb";
 import type { Database } from "./client";
@@ -39,6 +39,8 @@ import {
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
+// Kept from the project's former name, CloudSnip: ids derive from it, so
+// changing it would duplicate rows when re-run on already-migrated data.
 const NAMESPACE = "cloudsnip-mongo-migration";
 
 /** Legacy metric name holding a resource's hourly cost estimate. */
@@ -182,7 +184,7 @@ export function mapAction(
     resourceId,
     actionType,
     status,
-    policyReason: "Migrated from legacy CloudSnip (severity-based approval)",
+    policyReason: "Migrated from legacy Tesseract (severity-based approval)",
     reversible: REVERSIBLE_ACTIONS.has(actionType),
     costBeforeHourly: num(doc.cost_before_hourly),
     costAfterHourly: num(doc.cost_after_hourly),

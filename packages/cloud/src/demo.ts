@@ -4,11 +4,11 @@
  *
  * - The first inventory seeds a small fleet (idle and busy VMs, a production
  *   VM, a do-not-terminate VM, a function, attached and orphan disks, a bucket).
- *   After that, CloudSnip's stored rows *are* the cloud: actions only patch them.
+ *   After that, Tesseract's stored rows *are* the cloud: actions only patch them.
  * - Metrics are generated from each resource's `metadata.demoProfile` with
  *   seeded noise, so the same time range always yields the same values.
  */
-import type { ActionType } from "@cloudsnip/shared";
+import type { ActionType } from "@tesseract/shared";
 import { plannedChange, rollbackPatch } from "./changes";
 import { gcpDiskHourlyCost, gcpInstanceHourlyCost } from "./pricing";
 import {

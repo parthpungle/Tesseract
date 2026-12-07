@@ -12,7 +12,7 @@ interface OrgState {
 
 export const useOrg = create<OrgState>()(
   persist((set) => ({ orgId: null, setOrgId: (orgId) => set({ orgId }) }), {
-    name: "cloudsnip.org",
+    name: "tesseract.org",
   }),
 );
 
@@ -32,6 +32,6 @@ export const usePrefs = create<PrefsState>()(
       toggleSidebar: () => set((s) => ({ sidebarCollapsed: !s.sidebarCollapsed })),
       setDensity: (density) => set({ density }),
     }),
-    { name: "cloudsnip.prefs" },
+    { name: "tesseract.prefs" },
   ),
 );

@@ -118,7 +118,7 @@ export async function notifyActionTaken(input: ActionNotifInput): Promise<void> 
   if (!WEBHOOK_URL) return;
 
   const payload = {
-    text: `✅ CloudSnip auto-resolved: ${input.explanation.headline}`,
+    text: `✅ Tesseract auto-resolved: ${input.explanation.headline}`,
     attachments: [
       {
         color: "#10b981", // emerald — always green for resolved
@@ -159,7 +159,7 @@ export async function notifyActionTaken(input: ActionNotifInput): Promise<void> 
             elements: [
               {
                 type: "mrkdwn",
-                text: `CloudSnip Cloud Cost Intelligence · ${new Date(input.executedAt).toLocaleString()}`,
+                text: `Tesseract Cloud Cost Intelligence · ${new Date(input.executedAt).toLocaleString()}`,
               },
             ],
           },

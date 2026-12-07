@@ -1,8 +1,8 @@
 /**
  * Slack: Block Kit messages with approve/reject buttons, the Web API calls
- * CloudSnip needs, OAuth install, and request-signature verification.
+ * Tesseract needs, OAuth install, and request-signature verification.
  *
- * One CloudSnip Slack app serves every organization. Each organization
+ * One Tesseract Slack app serves every organization. Each organization
  * installs it into its workspace ("Add to Slack"); the bot token from that
  * install is stored encrypted per organization. Button clicks come back to
  * POST /integrations/slack/interactions, signed with the app's signing secret.
@@ -12,7 +12,7 @@
  * receiver model would sit beside Fastify rather than inside it.
  */
 import { createHmac, timingSafeEqual } from "node:crypto";
-import type { Severity } from "@cloudsnip/shared";
+import type { Severity } from "@tesseract/shared";
 import { z } from "zod";
 import type { Notice } from "./notice";
 
@@ -25,9 +25,9 @@ export const SLACK_SCOPES = [
 ] as const;
 
 export const SLACK_ACTION = {
-  approve: "cloudsnip_approve",
-  reject: "cloudsnip_reject",
-  open: "cloudsnip_open",
+  approve: "tesseract_approve",
+  reject: "tesseract_reject",
+  open: "tesseract_open",
 } as const;
 
 /** Slack retries requests that aren't answered; reject anything older than this. */

@@ -26,8 +26,8 @@ export const NotifyEnv = z.object({
   /** Set for single-tenant bots (the default for new Azure Bot registrations). */
   TEAMS_APP_TENANT_ID: z.string().optional(),
   RESEND_API_KEY: z.string().optional(),
-  /** e.g. `CloudSnip <alerts@yourdomain.com>`, on a domain verified in Resend. */
-  EMAIL_FROM: z.string().default("CloudSnip <onboarding@resend.dev>"),
+  /** e.g. `Tesseract <alerts@yourdomain.com>`, on a domain verified in Resend. */
+  EMAIL_FROM: z.string().default("Tesseract <onboarding@resend.dev>"),
 });
 export type NotifyEnv = z.infer<typeof NotifyEnv>;
 

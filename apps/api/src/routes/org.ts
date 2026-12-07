@@ -3,9 +3,9 @@
  * Who may do what is declared per route (config.permission) and enforced
  * by plugins/auth.ts.
  */
-import { apiKeys, invites, memberships, organizations, type Tx, users } from "@cloudsnip/db";
-import { renderInviteEmail } from "@cloudsnip/notify";
-import { MemberRole } from "@cloudsnip/shared";
+import { apiKeys, invites, memberships, organizations, type Tx, users } from "@tesseract/db";
+import { renderInviteEmail } from "@tesseract/notify";
+import { MemberRole } from "@tesseract/shared";
 import { and, asc, desc, eq, gt, isNull } from "drizzle-orm";
 import type { FastifyInstance, FastifyRequest } from "fastify";
 import type { FastifyPluginAsyncZod } from "fastify-type-provider-zod";
@@ -88,7 +88,7 @@ async function sendInviteEmail(
     );
     await sender.send(
       renderInviteEmail(invite.email, {
-        orgName: org?.name ?? "CloudSnip",
+        orgName: org?.name ?? "Tesseract",
         inviterName: req.principal.name ?? req.principal.email,
         role: invite.role,
         acceptUrl,

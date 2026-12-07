@@ -1,4 +1,4 @@
-import { createDb } from "@cloudsnip/db";
+import { createDb } from "@tesseract/db";
 import { loadConfig } from "./config";
 import { createServer } from "./services";
 

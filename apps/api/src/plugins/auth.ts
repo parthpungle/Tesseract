@@ -12,14 +12,14 @@
  *   org: false                     account-level route (/api/me, /api/orgs, invite
  *                                  acceptance): signed-in user, no organization.
  */
-import { type Database, type Tx, withOrg } from "@cloudsnip/db";
+import { type Database, type Tx, withOrg } from "@tesseract/db";
 import {
   type AppAbility,
   defineAbilityFor,
   type MemberRole,
   minimumRole,
   type Permission,
-} from "@cloudsnip/shared";
+} from "@tesseract/shared";
 import type { FastifyInstance, FastifyRequest } from "fastify";
 import fp from "fastify-plugin";
 import { z } from "zod";

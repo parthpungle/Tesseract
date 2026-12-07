@@ -3,8 +3,8 @@
  * optional organization id into an org-scoped role. Shared by HTTP requests
  * and the Socket.IO handshake so both enforce the same rules.
  */
-import { apiKeys, type Database, memberships, users } from "@cloudsnip/db";
-import type { MemberRole } from "@cloudsnip/shared";
+import { apiKeys, type Database, memberships, users } from "@tesseract/db";
+import type { MemberRole } from "@tesseract/shared";
 import { and, eq, isNull, lt, or, sql } from "drizzle-orm";
 import { HttpError } from "../lib/http-errors";
 import { API_KEY_PREFIX, parseApiKey, sameHash, sha256 } from "./secrets";

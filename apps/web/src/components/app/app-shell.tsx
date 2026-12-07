@@ -3,9 +3,10 @@
  * user's memberships, sends people without an organization to onboarding,
  * and keeps the realtime connection open for the current one.
  */
-import { useGetDashboardSummary, useGetPipelineStatus } from "@cloudsnip/api-client";
+import { useGetDashboardSummary, useGetPipelineStatus } from "@tesseract/api-client";
 import { Link, Navigate, Outlet, useRouterState } from "@tanstack/react-router";
 import {
+  Box,
   Building2,
   Check,
   ChevronsUpDown,
@@ -17,7 +18,6 @@ import {
   PanelLeftOpen,
   Plus,
   Rows3,
-  Scissors,
   Search,
   Sun,
 } from "lucide-react";
@@ -121,9 +121,9 @@ function Sidebar({ className, onNavigate }: { className?: string; onNavigate?: (
     >
       <div className="flex h-12 items-center gap-2 border-b border-border px-3">
         <div className="grid size-7 shrink-0 place-items-center rounded-md bg-accent text-accent-foreground">
-          <Scissors className="size-4" aria-hidden />
+          <Box className="size-4" aria-hidden />
         </div>
-        {collapsed ? null : <span className="font-semibold tracking-tight">CloudSnip</span>}
+        {collapsed ? null : <span className="font-semibold tracking-tight">Tesseract</span>}
       </div>
       <div className="flex-1 overflow-y-auto px-2 py-3">
         {NAV.map(({ group, items }) => {

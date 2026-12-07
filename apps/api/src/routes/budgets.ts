@@ -1,5 +1,5 @@
-import { budgets } from "@cloudsnip/db";
-import { BudgetInput, ResourceType } from "@cloudsnip/shared";
+import { budgets } from "@tesseract/db";
+import { BudgetInput, ResourceType } from "@tesseract/shared";
 import { and, desc, eq } from "drizzle-orm";
 import type { FastifyPluginAsyncZod } from "fastify-type-provider-zod";
 import { z } from "zod";

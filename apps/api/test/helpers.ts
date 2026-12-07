@@ -9,9 +9,9 @@ import {
   resources,
   simulationEvents,
   users,
-} from "@cloudsnip/db";
-import { createTestDb } from "@cloudsnip/db/testing";
-import type { MemberRole } from "@cloudsnip/shared";
+} from "@tesseract/db";
+import { createTestDb } from "@tesseract/db/testing";
+import type { MemberRole } from "@tesseract/shared";
 import { type AppDeps, buildApp } from "../src/app";
 import { signDevToken } from "../src/auth/tokens";
 import { type Config, loadConfig } from "../src/config";

@@ -1,7 +1,7 @@
 import { defineConfig } from "orval";
 
 export default defineConfig({
-  cloudsnip: {
+  tesseract: {
     input: { target: "./openapi.json" },
     output: {
       mode: "tags-split",

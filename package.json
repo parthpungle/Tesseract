@@ -1,5 +1,5 @@
 {
-  "name": "cloudsnip",
+  "name": "tesseract",
   "private": true,
   "packageManager": "pnpm@12.26.0",
   "engines": {
@@ -11,14 +11,14 @@
     "test": "turbo run test",
     "lint": "biome check packages apps",
     "format": "biome format --write packages apps",
-    "dev:api": "pnpm --filter @cloudsnip/api dev",
-    "dev:demo": "pnpm --filter @cloudsnip/api dev:demo",
-    "dev:web": "pnpm --filter @cloudsnip/web dev",
-    "dev:worker": "pnpm --filter @cloudsnip/worker dev",
-    "api:generate-client": "pnpm --filter @cloudsnip/api-client generate",
-    "db:generate": "pnpm --filter @cloudsnip/db db:generate",
-    "db:migrate": "pnpm --filter @cloudsnip/db db:migrate",
-    "db:migrate-from-mongo": "pnpm --filter @cloudsnip/db migrate:mongo"
+    "dev:api": "pnpm --filter @tesseract/api dev",
+    "dev:demo": "pnpm --filter @tesseract/api dev:demo",
+    "dev:web": "pnpm --filter @tesseract/web dev",
+    "dev:worker": "pnpm --filter @tesseract/worker dev",
+    "api:generate-client": "pnpm --filter @tesseract/api-client generate",
+    "db:generate": "pnpm --filter @tesseract/db db:generate",
+    "db:migrate": "pnpm --filter @tesseract/db db:migrate",
+    "db:migrate-from-mongo": "pnpm --filter @tesseract/db migrate:mongo"
   },
   "devDependencies": {
     "@biomejs/biome": "^2.2.0",

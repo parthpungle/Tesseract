@@ -10,7 +10,7 @@ export function initSocketIO(httpServer: HttpServer) {
 
   io.on("connection", (socket) => {
     console.log("[Socket.IO] Client connected", socket.id);
-    socket.emit("feed", { type: "connected", message: "CloudSnip — live feed" });
+    socket.emit("feed", { type: "connected", message: "Tesseract — live feed" });
 
     socket.on("disconnect", (reason) => {
       console.log("[Socket.IO] Client disconnected", socket.id, reason);

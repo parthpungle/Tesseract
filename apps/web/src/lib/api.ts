@@ -2,7 +2,7 @@
  * TanStack Query client and API wiring: every generated hook sends the
  * current token and organization; a 401 ends the session.
  */
-import { ApiError, configureApiClient } from "@cloudsnip/api-client";
+import { ApiError, configureApiClient } from "@tesseract/api-client";
 import { MutationCache, QueryCache, QueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { endSession, getAccessToken } from "./auth";

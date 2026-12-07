@@ -1,5 +1,5 @@
 {
-  "name": "@cloudsnip/db",
+  "name": "@tesseract/db",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -16,7 +16,7 @@
     "migrate:mongo": "tsx scripts/migrate-from-mongo.ts"
   },
   "dependencies": {
-    "@cloudsnip/shared": "workspace:*",
+    "@tesseract/shared": "workspace:*",
     "drizzle-orm": "^0.44.0",
     "mongodb": "^7.1.1",
     "postgres": "^3.4.7"

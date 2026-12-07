@@ -1,6 +1,6 @@
 # Problem Statement — Real-Time Cloud Cost Waste
 
-*Extracted from the CloudSnip project (README + DEMO_PITCH) and generalised so it can be reused. Nothing here is tied to CloudSnip's code; the cloud provider is left open.*
+*Extracted from the Tesseract project (README + DEMO_PITCH) and generalised so it can be reused. Nothing here is tied to Tesseract's code; the cloud provider is left open.*
 
 ---
 
@@ -18,7 +18,7 @@ Organisations lose a significant share of their cloud spend to idle compute, for
 
 ### Background
 
-Cloud spending is elastic by design. That makes it easy to start resources and easy to forget them. CloudSnip's pitch cites a figure of 30%+ of cloud spend being wasted *(an unsourced claim; verify it and cite a current industry survey before reuse)*. The waste comes from a small set of recurring patterns:
+Cloud spending is elastic by design. That makes it easy to start resources and easy to forget them. Tesseract's pitch cites a figure of 30%+ of cloud spend being wasted *(an unsourced claim; verify it and cite a current industry survey before reuse)*. The waste comes from a small set of recurring patterns:
 
 | Waste pattern | What it looks like |
 |---|---|
@@ -80,10 +80,10 @@ Teams lack a single view of where money goes, when problems tend to happen, how 
 
 ## Out of scope / constraints to decide per project
 
-- Which cloud provider(s): CloudSnip targeted GCP, but the problem applies equally to AWS and Azure
+- Which cloud provider(s): Tesseract targeted GCP, but the problem applies equally to AWS and Azure
 - Whether real billing exports are used or cost is estimated from usage and list prices
 - How much autonomy is acceptable (fully automatic vs. approval for everything)
-- Data retention period (CloudSnip used 30 days)
+- Data retention period (Tesseract used 30 days)
 
 ---
 

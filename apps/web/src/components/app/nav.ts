@@ -1,4 +1,4 @@
-import type { PermissionAction, PermissionSubject } from "@cloudsnip/shared";
+import type { PermissionAction, PermissionSubject } from "@tesseract/shared";
 import {
   BadgeCheck,
   Boxes,

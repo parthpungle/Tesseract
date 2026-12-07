@@ -23,7 +23,7 @@ export const config = {
     billingAccountId: process.env.GCP_BILLING_ACCOUNT_ID || "",
   },
   db: {
-    url: process.env.MONGODB_URI || "mongodb://localhost:27017/cloudsnip",
+    url: process.env.MONGODB_URI || "mongodb://localhost:27017/tesseract",
   },
   ml: {
     url: process.env.ML_SERVICE_URL || "http://localhost:5001",

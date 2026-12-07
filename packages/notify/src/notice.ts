@@ -11,7 +11,7 @@ import type {
   NotificationEvent,
   ResourceType,
   Severity,
-} from "@cloudsnip/shared";
+} from "@tesseract/shared";
 
 export interface Notice {
   event: NotificationEvent | "test";
@@ -68,7 +68,7 @@ const resourceLabel = (r: ResourceView) => r.name ?? r.externalId;
 const base = (appUrl: string) => appUrl.replace(/\/$/, "");
 
 const VIA: Record<Decision["via"], string> = {
-  web: "in CloudSnip",
+  web: "in Tesseract",
   slack: "from Slack",
   teams: "from Teams",
   api_key: "with an API key",
@@ -112,7 +112,7 @@ export function anomalyNotice(opts: {
       { label: "Confidence", value: `${Math.round(a.score * 100)}%` },
       ...(a.explanation?.impact ? [{ label: "Impact", value: a.explanation.impact }] : []),
     ],
-    link: { url: `${base(opts.appUrl)}/anomalies?id=${a.id}`, label: "Open in CloudSnip" },
+    link: { url: `${base(opts.appUrl)}/anomalies?id=${a.id}`, label: "Open in Tesseract" },
   };
 }
 
@@ -160,7 +160,7 @@ export function actionNotice(opts: {
       { label: "Reversible", value: a.reversible ? "Yes, can be rolled back" : "No" },
       ...(a.dryRun ? [{ label: "Mode", value: "Dry run: nothing changes in the cloud" }] : []),
     ],
-    link: { url: `${base(opts.appUrl)}/actions?id=${a.id}`, label: "Open in CloudSnip" },
+    link: { url: `${base(opts.appUrl)}/actions?id=${a.id}`, label: "Open in Tesseract" },
     ...(pending ? { approval: { orgId: opts.orgId, actionId: a.id } } : {}),
     ...(context ? { context } : {}),
   };
@@ -227,7 +227,7 @@ export function testNotice(opts: { appUrl: string; orgName: string; channelName:
   return {
     event: "test",
     severity: null,
-    title: "CloudSnip test message",
+    title: "Tesseract test message",
     summary: `Notifications for ${opts.orgName} will arrive here (${opts.channelName}).`,
     fields: [],
     link: { url: `${base(opts.appUrl)}/settings?tab=integrations`, label: "Notification settings" },

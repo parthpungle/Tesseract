@@ -1,6 +1,6 @@
 /**
  * Redis-backed implementations: BullMQ for jobs, @socket.io/redis-emitter for
- * realtime events. Separate entry point (`@cloudsnip/pipeline/redis`) so
+ * realtime events. Separate entry point (`@tesseract/pipeline/redis`) so
  * code that never touches Redis doesn't load it.
  *
  * NOTE: not exercised by the automated tests (they use InMemoryQueue); run
@@ -22,7 +22,7 @@ import {
   type JobQueue,
 } from "./queue";
 
-export const QUEUE_NAME = "cloudsnip";
+export const QUEUE_NAME = "tesseract";
 
 /** BullMQ needs `maxRetriesPerRequest: null` on connections that block. */
 export function redisConnection(url: string): Redis {

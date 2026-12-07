@@ -2,13 +2,13 @@
  * The signed-in user, their organizations, the current one and what they
  * may do there (the same CASL rules the API enforces).
  */
-import { getGetMeQueryKey, type OrgSummary, useGetMe } from "@cloudsnip/api-client";
+import { getGetMeQueryKey, type OrgSummary, useGetMe } from "@tesseract/api-client";
 import {
   type AppAbility,
   defineAbilityFor,
   type PermissionAction,
   type PermissionSubject,
-} from "@cloudsnip/shared";
+} from "@tesseract/shared";
 import { useEffect, useMemo } from "react";
 import { queryClient } from "./api";
 import { useAuth } from "./auth";

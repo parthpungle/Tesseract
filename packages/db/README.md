@@ -1,12 +1,12 @@
-# @cloudsnip/db
+# @tesseract/db
 
-Postgres schema (Drizzle ORM), migrations and the one-off MongoDB → Postgres migration for CloudSnip. Phase 1 of [docs/STACK_PLAN.md](../../docs/STACK_PLAN.md).
+Postgres schema (Drizzle ORM), migrations and the one-off MongoDB → Postgres migration for Tesseract. Phase 1 of [docs/STACK_PLAN.md](../../docs/STACK_PLAN.md).
 
 ## Layout
 
 | Path | What |
 |---|---|
-| `src/schema.ts` | Tables, enums (enum values come from `@cloudsnip/shared`) |
+| `src/schema.ts` | Tables, enums (enum values come from `@tesseract/shared`) |
 | `src/client.ts` | `createDb()` (postgres.js) and `withOrg()` for tenant-scoped transactions |
 | `drizzle/0000_init.sql` | Generated from the schema |
 | `drizzle/0001_timescale_rls.sql` | Hand-written: TimescaleDB hypertables, 30-day metric retention, `cost_hourly` / `cost_daily` continuous aggregates, Row-Level Security |
@@ -34,15 +34,15 @@ Every tenant table has `org_id` and a `tenant_isolation` policy that matches it 
 Table owners bypass RLS. Run migrations as the owner, but have the API connect as a separate role:
 
 ```sql
-CREATE ROLE cloudsnip_app LOGIN PASSWORD '...';
-GRANT USAGE ON SCHEMA public TO cloudsnip_app;
-GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO cloudsnip_app;
-ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO cloudsnip_app;
+CREATE ROLE tesseract_app LOGIN PASSWORD '...';
+GRANT USAGE ON SCHEMA public TO tesseract_app;
+GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO tesseract_app;
+ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO tesseract_app;
 ```
 
 ## Changing the schema
 
-Edit `src/schema.ts`, then `pnpm db:generate`. If you add a tenant table, add it to `TENANT_TABLES` and to the RLS loop in a new custom migration (`pnpm --filter @cloudsnip/db exec drizzle-kit generate --custom`); `schema.test.ts` fails if the two disagree.
+Edit `src/schema.ts`, then `pnpm db:generate`. If you add a tenant table, add it to `TENANT_TABLES` and to the RLS loop in a new custom migration (`pnpm --filter @tesseract/db exec drizzle-kit generate --custom`); `schema.test.ts` fails if the two disagree.
 
 ## Mongo migration behaviour
 
@@ -54,4 +54,4 @@ Edit `src/schema.ts`, then `pnpm db:generate`. If you add a tenant table, add it
 
 ## Tests
 
-`pnpm --filter @cloudsnip/db test` runs against in-memory Postgres (PGlite, no TimescaleDB) and an in-memory MongoDB (`mongodb-memory-server`).
+`pnpm --filter @tesseract/db test` runs against in-memory Postgres (PGlite, no TimescaleDB) and an in-memory MongoDB (`mongodb-memory-server`).

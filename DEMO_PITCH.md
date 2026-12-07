@@ -1,4 +1,4 @@
-# CloudSnip: Autonomous Cloud Cost Intelligence
+# Tesseract: Autonomous Cloud Cost Intelligence
 **Tagline:** Stop bleeding cloud budget. Detect anomalies instantly, explain them clearly, and remediate them autonomously.
 
 ---
@@ -8,8 +8,8 @@
 * **The Tools:** Existing tools (like GCP Billing or AWS Cost Explorer) look backwards. By the time you see the spike on a chart 24 hours later, the money is already gone.
 * **The Pain:** DevOps teams are flooded with static alerts with no context. They have to manually SSH into machines or dig through Cloud Monitoring to understand *why* costs spiked, then manually resolve it.
 
-## Slide 2: The Solution — CloudSnip
-CloudSnip is a **real-time, ML-powered FinOps console**. It doesn't just show you past bills; it actively monitors your infrastructure, catches anomalies the moment they happen, and stops them autonomously.
+## Slide 2: The Solution — Tesseract
+Tesseract is a **real-time, ML-powered FinOps console**. It doesn't just show you past bills; it actively monitors your infrastructure, catches anomalies the moment they happen, and stops them autonomously.
 
 **Key Pillars:**
 1. **Real-Time Telemetry:** Ingests metric data from GCP every 5 minutes.
@@ -29,13 +29,13 @@ CloudSnip is a **real-time, ML-powered FinOps console**. It doesn't just show yo
 ### Scenario 1: The Forgotten "Zombie" VM
 * **Trigger:** Click "Idle VM" simulator.
 * **What happens behind the scenes:** ML model detects a sustained drop in CPU below 5% for 30 minutes.
-* **The Action:** CloudSnip's auto-optimizer calls the GCP Compute Engine API and issues a `STOP` command to the specific instance.
+* **The Action:** Tesseract's auto-optimizer calls the GCP Compute Engine API and issues a `STOP` command to the specific instance.
 * **The Result:** The dashboard Action Log updates instantly, and the Savings Tracker adds exactly $5.55/mo to the projected savings.
 
 ### Scenario 2: The Runaway Cloud Function
 * **Trigger:** Click "Runaway Function" simulator.
 * **What happens behind the scenes:** A recursive loop causes function invocations to spike 100x above baseline. ML model flags an immediate cost threat.
-* **The Action:** CloudSnip intercepts the threat and issues a GCP API call to cap the `maxInstances` to 5.
+* **The Action:** Tesseract intercepts the threat and issues a GCP API call to cap the `maxInstances` to 5.
 * **The Result:** Slack notification fires instantly: *"🔴 Runaway function detected -> 🟢 Capped instances. Bleeding stopped."*
 
 ## Slide 5: Visibility & Governance
@@ -44,7 +44,7 @@ It's not just about stopping resources; it's about building a sustainable cloud 
 * **Compliance Report:** A daily graded snapshot of overall cloud health (Orphaned IP addresses, unattached disks, lacking labels).
 * **Heatmaps:** A 7-day anomaly heatmap shows *when* the infrastructure struggles most, isolating peak risk hours.
 
-## Slide 6: Why CloudSnip Wins
+## Slide 6: Why Tesseract Wins
 * **It's Active, Not Passive:** Moving from "look at this chart" to "we saved you $400 while you slept."
 * **Enterprise Ready:** Full approval/rollback workflows built into the dashboard. Every decision is reversible. Error boundaries prevent full-app crashes.
 * **Beautiful UX:** Consumer-grade design in a B2B space. Fluid animations, crisp typography, and data-dense but readable layouts.
@@ -55,4 +55,4 @@ It's not just about stopping resources; it's about building a sustainable cloud 
 * **"How do you handle false positives?"**
   * *Answer:* Our ML model uses a strict 0.7 confidence threshold. Anything below that (or heavily disruptive actions) gets pushed to a "Pending Review" state in Slack via Block Kit buttons where an engineer must explicitly click "Approve".
 * **"How is this different from GCP Active Assist?"**
-  * *Answer:* Active Assist is primarily weekly batch recommendations. CloudSnip is a 5-minute real-time pipeline. You use Active Assist for long-term architecture planning; you use CloudSnip to stop a recursive cloud function loop from costing you $5,000 this weekend.
+  * *Answer:* Active Assist is primarily weekly batch recommendations. Tesseract is a 5-minute real-time pipeline. You use Active Assist for long-term architecture planning; you use Tesseract to stop a recursive cloud function loop from costing you $5,000 this weekend.

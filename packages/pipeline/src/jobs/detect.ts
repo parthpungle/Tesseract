@@ -5,7 +5,7 @@
  * configured (and keeps going without it), merges both, and upserts one open
  * anomaly per (resource, type).
  */
-import { anomalies, costSamples, metrics, resources } from "@cloudsnip/db";
+import { anomalies, costSamples, metrics, resources } from "@tesseract/db";
 import {
   type Detection,
   describeDetection,
@@ -15,8 +15,8 @@ import {
   mergeDetections,
   type ResourceSeries,
   severityFor,
-} from "@cloudsnip/intelligence";
-import { AnomalyType } from "@cloudsnip/shared";
+} from "@tesseract/intelligence";
+import { AnomalyType } from "@tesseract/shared";
 import { and, eq, gt, isNotNull, ne, sql } from "drizzle-orm";
 import { z } from "zod";
 import { type Ctx, tracked } from "../context";

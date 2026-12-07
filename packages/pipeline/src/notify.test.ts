@@ -8,15 +8,15 @@ import {
   organizations,
   resources,
   users,
-} from "@cloudsnip/db";
-import { createTestDb } from "@cloudsnip/db/testing";
+} from "@tesseract/db";
+import { createTestDb } from "@tesseract/db/testing";
 import {
   type EmailMessage,
   type EmailSender,
   type NotifyServices,
   SecretBox,
   SlackClient,
-} from "@cloudsnip/notify";
+} from "@tesseract/notify";
 import { and, eq } from "drizzle-orm";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { DEFAULT_PIPELINE_CONFIG } from "./config";
@@ -161,7 +161,7 @@ describe("notifications", () => {
     const approval = posts.find((c) => blocksOf(c).includes(action.id));
     expect(approval?.token).toBe("xoxb-acme");
     expect(approval?.body.get("channel")).toBe("C1");
-    expect(blocksOf(approval!)).toContain("cloudsnip_approve");
+    expect(blocksOf(approval!)).toContain("tesseract_approve");
     // Anomalies go to Slack too (subscribed to everything), but not to email.
     expect(posts.some((c) => (c.body.get("text") ?? "").includes("anomaly"))).toBe(true);
     expect(emails.every((e) => e.subject.startsWith("[Action needed]"))).toBe(true);
@@ -204,8 +204,8 @@ describe("notifications", () => {
     for (const u of updates) expect(`${u.body.get("channel")}:${u.body.get("ts")}`).toBe(slackRef);
     const last = updates.at(-1)!;
     expect(last.body.get("text")).toBe("Done: Stop instance on batch-1");
-    expect(blocksOf(last)).not.toContain("cloudsnip_approve");
-    expect(blocksOf(last)).toContain("Approved by Ada Lovelace in CloudSnip");
+    expect(blocksOf(last)).not.toContain("tesseract_approve");
+    expect(blocksOf(last)).toContain("Approved by Ada Lovelace in Tesseract");
     // Email can't be edited, so the result arrives as a new message, once.
     expect(emails.map((e) => e.subject)).toEqual(["Done: Stop instance on batch-1"]);
   });

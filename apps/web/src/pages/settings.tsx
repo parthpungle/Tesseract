@@ -17,8 +17,8 @@ import {
   useRevokeInvite,
   useUpdateMemberRole,
   useUpdateOrganization,
-} from "@cloudsnip/api-client";
-import { MemberRole } from "@cloudsnip/shared";
+} from "@tesseract/api-client";
+import { MemberRole } from "@tesseract/shared";
 import { useNavigate, useSearch } from "@tanstack/react-router";
 import { createColumnHelper } from "@tanstack/react-table";
 import { KeyRound, LogOut, MailPlus, Plus, UserMinus, Users } from "lucide-react";

@@ -2,7 +2,7 @@
  * List-price estimates used when billing export data isn't available.
  * Ported from server/src/collectors/{cloud-billing,resource-inventory}.ts.
  */
-import type { ResourceType } from "@cloudsnip/shared";
+import type { ResourceType } from "@tesseract/shared";
 
 export const GCP_HOURLY_PRICING: Record<string, number> = {
   "e2-micro": 0.00838,

@@ -1,9 +1,9 @@
 /**
- * What each action does to CloudSnip's record of a resource, independent of
+ * What each action does to Tesseract's record of a resource, independent of
  * the provider call. Live adapters call the provider and then apply the same
  * patch; the demo adapter only applies the patch.
  */
-import type { ActionType } from "@cloudsnip/shared";
+import type { ActionType } from "@tesseract/shared";
 import {
   type ActionOutcome,
   type ActionParams,
@@ -124,7 +124,7 @@ export function rollbackPatch(
       };
     }
     case "label_resource":
-      // Remove only CloudSnip's labels; anyone may have changed the others since.
+      // Remove only Tesseract's labels; anyone may have changed the others since.
       return {
         patch: { tags: withoutReviewLabels(r.tags) },
         message: `Removed review labels from ${label(r)}`,

@@ -1,6 +1,6 @@
 /**
  * Overview: what it costs now, where it's heading, what needs a decision,
- * and what CloudSnip already did about it.
+ * and what Tesseract already did about it.
  */
 import {
   type Action,
@@ -13,7 +13,7 @@ import {
   useGetKpis,
   useListActions,
   useListAnomalies,
-} from "@cloudsnip/api-client";
+} from "@tesseract/api-client";
 import { Link } from "@tanstack/react-router";
 import { ArrowRight, CheckCircle2, ChevronRight, ShieldCheck } from "lucide-react";
 import { useMemo } from "react";
@@ -286,7 +286,7 @@ function RecentActionsCard({ className }: { className?: string }) {
     <Card className={className}>
       <CardHeader
         title="Recent actions"
-        description="What CloudSnip did or proposed, newest first."
+        description="What Tesseract did or proposed, newest first."
         actions={
           <Link
             to="/actions"

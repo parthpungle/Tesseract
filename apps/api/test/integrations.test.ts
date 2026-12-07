@@ -9,21 +9,21 @@ import {
   apiKeys,
   integrations,
   notificationChannels,
-} from "@cloudsnip/db";
+} from "@tesseract/db";
 import {
   createNotifyServices,
   type EmailMessage,
   NotifyEnv,
   type NotifyServices,
   slackSignature,
-} from "@cloudsnip/notify";
+} from "@tesseract/notify";
 import {
   createPipeline,
   DEFAULT_PIPELINE_CONFIG,
   InMemoryQueue,
   nullPublisher,
   pipelineClient,
-} from "@cloudsnip/pipeline";
+} from "@tesseract/pipeline";
 import { and, eq } from "drizzle-orm";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { generateApiKey } from "../src/auth/secrets";
@@ -99,7 +99,7 @@ function notifyServices(): NotifyServices {
       production: false,
       log: () => {},
       fetch: fakeFetch,
-      // Bot Framework JWT checks are covered in @cloudsnip/notify; here, a fixed token.
+      // Bot Framework JWT checks are covered in @tesseract/notify; here, a fixed token.
       verifyTeamsToken: async (auth) => {
         if (auth !== "Bearer from-microsoft") throw new Error("bad token");
       },
@@ -173,7 +173,7 @@ function slackClick(opts: {
     response_url: "https://hooks.slack.com/actions/T1/1/xyz",
     actions: [
       {
-        action_id: `cloudsnip_${opts.decision ?? "approve"}`,
+        action_id: `tesseract_${opts.decision ?? "approve"}`,
         value: JSON.stringify({ o: opts.orgId ?? ctx.orgA, a: opts.actionId ?? ctx.action.pendingStop.id }),
       },
     ],
@@ -303,7 +303,7 @@ describe("Slack", () => {
     const test = await api("POST", `/api/integrations/channels/${created.body.id}/test`, ctx.users.owner.token);
     expect(test).toMatchObject({ status: 200, body: { ok: true } });
     const post = calls.find((c) => c.url.endsWith("chat.postMessage"))!;
-    expect(new URLSearchParams(post.body).get("text")).toBe("CloudSnip test message");
+    expect(new URLSearchParams(post.body).get("text")).toBe("Tesseract test message");
   });
 
   it("rejects unsigned, stale or foreign clicks", async () => {
@@ -313,7 +313,7 @@ describe("Slack", () => {
 
     const foreign = await slackClick({ user: "U_APPROVER", team: "T_OTHER" });
     expect(foreign.statusCode).toBe(200);
-    expect(ephemeral()).toEqual(["This Slack workspace isn't connected to that CloudSnip organization."]);
+    expect(ephemeral()).toEqual(["This Slack workspace isn't connected to that Tesseract organization."]);
     // Org B never connected this workspace.
     calls = [];
     await slackClick({ user: "U_APPROVER", orgId: ctx.orgB });
@@ -326,9 +326,9 @@ describe("Slack", () => {
     await slackClick({ user: "U_STRANGER" });
     await slackClick({ user: "U_UNKNOWN" });
     expect(ephemeral()).toEqual([
-      "Approving and rejecting needs the approver or admin role in CloudSnip (you are viewer).",
-      "stranger@elsewhere.dev isn't a member of this CloudSnip organization. Ask an admin to invite you.",
-      "CloudSnip can't see your Slack email address, so it can't check your role. Decide in CloudSnip instead.",
+      "Approving and rejecting needs the approver or admin role in Tesseract (you are viewer).",
+      "stranger@elsewhere.dev isn't a member of this Tesseract organization. Ask an admin to invite you.",
+      "Tesseract can't see your Slack email address, so it can't check your role. Decide in Tesseract instead.",
     ]);
     expect(await statusOf(ctx.action.pendingStop.id)).toBe("pending_approval");
   });
@@ -362,7 +362,7 @@ describe("Slack", () => {
     const last = new URLSearchParams(updates.at(-1)!.body);
     expect(last.get("text")).toBe("Done: Stop instance on idle");
     expect(last.get("blocks")).toContain("Approved by approver from Slack");
-    expect(last.get("blocks")).not.toContain("cloudsnip_approve");
+    expect(last.get("blocks")).not.toContain("tesseract_approve");
 
     // A second click is too late.
     calls = [];
@@ -400,7 +400,7 @@ describe("Teams", () => {
     expect((await send(activity({ type: "message", text: "link x" }), "Bearer forged")).statusCode).toBe(401);
 
     const res = await send(
-      activity({ type: "message", id: "m1", text: `<at>CloudSnip</at> link ${body.code.toLowerCase()}` }),
+      activity({ type: "message", id: "m1", text: `<at>Tesseract</at> link ${body.code.toLowerCase()}` }),
     );
     expect(res.statusCode).toBe(200);
     const [channel] = await ctx.db
@@ -464,7 +464,7 @@ describe("channels and email", () => {
     expect(res.status).toBe(201);
     expect(res.body.emailSent).toBe(true);
     expect(emails).toHaveLength(1);
-    expect(emails[0]).toMatchObject({ to: "new.person@test.dev", subject: "Join A on CloudSnip" });
+    expect(emails[0]).toMatchObject({ to: "new.person@test.dev", subject: "Join A on Tesseract" });
     expect(emails[0]!.text).toContain(res.body.acceptUrl);
     expect(emails[0]!.text).toContain("as an approver");
   });

@@ -11,7 +11,7 @@
  * a preview CLI into runtime dependencies, so the few layout pieces needed
  * live here.)
  *
- * Approval emails link to CloudSnip rather than carrying approve/reject
+ * Approval emails link to Tesseract rather than carrying approve/reject
  * links: mail scanners open links in messages, and a GET that approves an
  * action would let them do it. Slack and Teams buttons are POSTs signed by
  * the platform, so they can act directly.
@@ -148,7 +148,7 @@ function Layout({ preview, children }: { preview: string; children: ReactNode })
                   <tbody>
                     <tr>
                       <td style={st.card}>
-                        <p style={st.brand}>CloudSnip</p>
+                        <p style={st.brand}>Tesseract</p>
                         {children}
                       </td>
                     </tr>
@@ -202,7 +202,7 @@ export function NoticeEmail({ notice: n }: { notice: Notice }) {
 }
 
 const FOOTER =
-  "You get this because an admin added this address to CloudSnip notifications. They can change it under Settings → Integrations.";
+  "You get this because an admin added this address to Tesseract notifications. They can change it under Settings → Integrations.";
 
 const noticeButton = (n: Notice) => (n.approval ? "Review and decide" : n.link.label);
 
@@ -251,10 +251,10 @@ const expiry = (d: Date) => d.toUTCString().replace(/:\d\d GMT$/, " UTC");
 export function InviteEmail(p: InviteEmailProps) {
   const who = p.inviterName ?? "Someone";
   return (
-    <Layout preview={`${who} invited you to ${p.orgName} on CloudSnip`}>
-      <h1 style={st.h1}>Join {p.orgName} on CloudSnip</h1>
+    <Layout preview={`${who} invited you to ${p.orgName} on Tesseract`}>
+      <h1 style={st.h1}>Join {p.orgName} on Tesseract</h1>
       <p style={st.p}>
-        {who} invited you as {article(p.role)} {p.role}. CloudSnip finds wasted cloud spend,
+        {who} invited you as {article(p.role)} {p.role}. Tesseract finds wasted cloud spend,
         explains it and fixes it with your approval.
       </p>
       <ButtonLink href={p.acceptUrl}>Accept invite</ButtonLink>
@@ -270,10 +270,10 @@ export function renderInviteEmail(to: string, p: InviteEmailProps): EmailMessage
   const who = p.inviterName ?? "Someone";
   return {
     to,
-    subject: `Join ${p.orgName} on CloudSnip`,
+    subject: `Join ${p.orgName} on Tesseract`,
     html: html(<InviteEmail {...p} />),
     text: [
-      `${who} invited you to ${p.orgName} on CloudSnip as ${article(p.role)} ${p.role}.`,
+      `${who} invited you to ${p.orgName} on Tesseract as ${article(p.role)} ${p.role}.`,
       "",
       `Accept: ${p.acceptUrl}`,
       "",

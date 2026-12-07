@@ -1,7 +1,7 @@
 /**
  * Phase 4: sign-in, organizations, roles, invites and API keys.
  */
-import { actionEvents, actions, users } from "@cloudsnip/db";
+import { actionEvents, actions, users } from "@tesseract/db";
 import { eq } from "drizzle-orm";
 import Fastify from "fastify";
 import { SignJWT } from "jose";

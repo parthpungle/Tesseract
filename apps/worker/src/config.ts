@@ -1,5 +1,5 @@
-import { NotifyEnv } from "@cloudsnip/notify";
-import { PipelineEnv } from "@cloudsnip/pipeline";
+import { NotifyEnv } from "@tesseract/notify";
+import { PipelineEnv } from "@tesseract/pipeline";
 import { z } from "zod";
 
 const Env = PipelineEnv.extend({

@@ -7,8 +7,8 @@ import {
   useDeleteBudget,
   useGetComplianceReport,
   useListBudgets,
-} from "@cloudsnip/api-client";
-import { ResourceType } from "@cloudsnip/shared";
+} from "@tesseract/api-client";
+import { ResourceType } from "@tesseract/shared";
 import { Link } from "@tanstack/react-router";
 import { createColumnHelper } from "@tanstack/react-table";
 import { Plus, ShieldCheck, Trash2, Wallet } from "lucide-react";

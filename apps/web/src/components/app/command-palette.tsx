@@ -2,7 +2,7 @@
  * ⌘K / Ctrl+K: jump to any page, resource or pending approval, run a scan,
  * switch organization or theme.
  */
-import { useListActions, useListResources, useTriggerScan } from "@cloudsnip/api-client";
+import { useListActions, useListResources, useTriggerScan } from "@tesseract/api-client";
 import { useNavigate } from "@tanstack/react-router";
 import { Command } from "cmdk";
 import { BadgeCheck, Boxes, Building2, Moon, Radar, Sun } from "lucide-react";

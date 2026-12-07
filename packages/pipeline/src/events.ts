@@ -7,9 +7,9 @@
  *  - Standalone worker: @socket.io/redis-emitter → Redis → every API
  *    instance's @socket.io/redis-adapter (see ./redis.ts).
  */
-import type { RealtimeEvent, RealtimeEventType } from "@cloudsnip/shared";
+import type { RealtimeEvent, RealtimeEventType } from "@tesseract/shared";
 
-export type { RealtimeEvent, RealtimeEventType } from "@cloudsnip/shared";
+export type { RealtimeEvent, RealtimeEventType } from "@tesseract/shared";
 
 export interface RealtimePublisher {
   publish(orgId: string, event: RealtimeEvent): void;

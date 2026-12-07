@@ -1,6 +1,6 @@
 # Notifications: Slack, Microsoft Teams and email
 
-CloudSnip sends alerts and approval requests outside the app, and lets
+Tesseract sends alerts and approval requests outside the app, and lets
 approvers approve or reject straight from Slack and Teams. Everything here is
 optional: a server without these settings shows the integration as "Not set
 up" in **Settings → Integrations**.
@@ -8,7 +8,7 @@ up" in **Settings → Integrations**.
 | | Slack | Teams | Email |
 |---|---|---|---|
 | Sends | Block Kit messages | Adaptive Cards | HTML + text |
-| Approve / reject | Buttons in the message | `Action.Execute` buttons on the card | Link to CloudSnip only |
+| Approve / reject | Buttons in the message | `Action.Execute` buttons on the card | Link to Tesseract only |
 | Updated in place | Yes | Yes | No (results arrive as new mail) |
 | Connected by | Admin clicks **Connect Slack** (OAuth) | Admin sends the bot a one-time link code | Admin adds an address |
 
@@ -25,14 +25,14 @@ up" in **Settings → Integrations**.
 - **Approval cards stay current.** When an action is approved (anywhere),
   runs, fails, is rolled back or expires, its Slack/Teams card is edited in
   place and its buttons disappear.
-- **Who may click.** A click names an organization and an action. CloudSnip
+- **Who may click.** A click names an organization and an action. Tesseract
   only acts if the workspace (Slack) or channel (Teams) is connected to that
   organization, and the person who clicked is a member, matched by email,
   with the approver or admin role. Anyone else gets a private explanation and
   nothing changes. Decisions are recorded with actor `slack` or `teams` and
   the member's user id, next to web and API-key decisions in the audit trail.
 - **Email never approves.** Mail scanners open links, so approval emails link
-  to the action in CloudSnip instead of carrying approve/reject links.
+  to the action in Tesseract instead of carrying approve/reject links.
 - **Secrets.** Slack bot tokens are stored AES-256-GCM encrypted with
   `SECRETS_KEY`; the API never returns them. Teams uses the bot's own
   credentials from the environment. Only admins signed in as people (not API
@@ -60,11 +60,11 @@ receives callbacks and sends test messages and invite emails).
 
    ```yaml
    display_information:
-     name: CloudSnip
+     name: Tesseract
      description: Cloud cost anomalies and approvals
    features:
      bot_user:
-       display_name: CloudSnip
+       display_name: Tesseract
        always_online: false
    oauth_config:
      redirect_urls:
@@ -89,11 +89,11 @@ receives callbacks and sends test messages and invite emails).
 3. To let other organizations' workspaces install it, turn on
    **Manage Distribution → Public distribution**. Without it, only the
    workspace that owns the app can connect.
-4. In CloudSnip: **Settings → Integrations → Connect Slack**, approve in
+4. In Tesseract: **Settings → Integrations → Connect Slack**, approve in
    Slack, then **Add channel**. Use **Test** to check delivery.
 
-`users:read.email` is how CloudSnip matches the person who clicked to a
-CloudSnip member. Private channels work once the CloudSnip app is invited to
+`users:read.email` is how Tesseract matches the person who clicked to a
+Tesseract member. Private channels work once the Tesseract app is invited to
 them; the picker lists public channels.
 
 ## Microsoft Teams
@@ -107,9 +107,9 @@ them; the picker lists public channels.
 3. Package a Teams app whose manifest declares the bot (`bots[].botId` = the
    App ID, scopes `team` and `groupChat`) and upload it to your tenant (Teams
    admin center, or **Apps → Manage your apps → Upload an app**).
-4. In CloudSnip: **Settings → Integrations → Teams → Link a channel**. In the
-   Teams channel, send `@CloudSnip link ABCD-EFGH`. The bot replies, and the
-   channel appears in CloudSnip. Codes work once and expire after 30 minutes.
+4. In Tesseract: **Settings → Integrations → Teams → Link a channel**. In the
+   Teams channel, send `@Tesseract link ABCD-EFGH`. The bot replies, and the
+   channel appears in Tesseract. Codes work once and expire after 30 minutes.
 
 Requests to the messaging endpoint must carry a Bot Framework token for this
 bot (issuer `https://api.botframework.com`, audience = App ID, matching

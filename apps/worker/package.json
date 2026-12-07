@@ -1,5 +1,5 @@
 {
-  "name": "@cloudsnip/worker",
+  "name": "@tesseract/worker",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -10,9 +10,9 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@cloudsnip/db": "workspace:*",
-    "@cloudsnip/notify": "workspace:*",
-    "@cloudsnip/pipeline": "workspace:*",
+    "@tesseract/db": "workspace:*",
+    "@tesseract/notify": "workspace:*",
+    "@tesseract/pipeline": "workspace:*",
     "pino": "^10.4.0",
     "zod": "^4.1.0"
   },

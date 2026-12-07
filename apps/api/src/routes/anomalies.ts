@@ -1,5 +1,5 @@
-import { actions, anomalies, resources } from "@cloudsnip/db";
-import { ActionStatus, ActionType, AnomalyType, Severity } from "@cloudsnip/shared";
+import { actions, anomalies, resources } from "@tesseract/db";
+import { ActionStatus, ActionType, AnomalyType, Severity } from "@tesseract/shared";
 import { and, avg, count, desc, eq, gt, inArray, sql } from "drizzle-orm";
 import type { FastifyPluginAsyncZod } from "fastify-type-provider-zod";
 import { z } from "zod";

@@ -1,5 +1,5 @@
-import { resources } from "@cloudsnip/db";
-import { ResourceType } from "@cloudsnip/shared";
+import { resources } from "@tesseract/db";
+import { ResourceType } from "@tesseract/shared";
 import { and, asc, count, desc, eq } from "drizzle-orm";
 import type { FastifyPluginAsyncZod } from "fastify-type-provider-zod";
 import { z } from "zod";

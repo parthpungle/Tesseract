@@ -28,8 +28,8 @@ export interface VerifiedIdentity {
 
 export type TokenVerifier = (token: string) => Promise<VerifiedIdentity>;
 
-export const DEV_ISSUER = "cloudsnip-dev";
-export const DEV_AUDIENCE = "cloudsnip-api";
+export const DEV_ISSUER = "tesseract-dev";
+export const DEV_AUDIENCE = "tesseract-api";
 const CLOCK_TOLERANCE_S = 5;
 
 const unauthorized = (message: string) => new HttpError(401, message);

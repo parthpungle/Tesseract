@@ -1,5 +1,5 @@
 {
-  "name": "@cloudsnip/pipeline",
+  "name": "@tesseract/pipeline",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -12,11 +12,11 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@cloudsnip/cloud": "workspace:*",
-    "@cloudsnip/db": "workspace:*",
-    "@cloudsnip/intelligence": "workspace:*",
-    "@cloudsnip/notify": "workspace:*",
-    "@cloudsnip/shared": "workspace:*",
+    "@tesseract/cloud": "workspace:*",
+    "@tesseract/db": "workspace:*",
+    "@tesseract/intelligence": "workspace:*",
+    "@tesseract/notify": "workspace:*",
+    "@tesseract/shared": "workspace:*",
     "@socket.io/redis-emitter": "^5.1.0",
     "bullmq": "^5.81.6",
     "drizzle-orm": "^0.44.0",

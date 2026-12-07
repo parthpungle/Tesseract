@@ -1,5 +1,5 @@
-import type { CloudMode } from "@cloudsnip/cloud";
-import { DEFAULT_THRESHOLDS, type DetectionThresholds } from "@cloudsnip/intelligence";
+import type { CloudMode } from "@tesseract/cloud";
+import { DEFAULT_THRESHOLDS, type DetectionThresholds } from "@tesseract/intelligence";
 import { z } from "zod";
 
 export interface PipelineConfig {
