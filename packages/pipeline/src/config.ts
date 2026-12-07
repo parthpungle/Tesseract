@@ -9,6 +9,8 @@ export interface PipelineConfig {
   seedDemoAccounts: boolean;
   /** ML service base URL; null = rule layer only. */
   mlServiceUrl: string | null;
+  /** Bearer token for the ML service (its ML_SERVICE_TOKEN). */
+  mlServiceToken: string | null;
   mlTimeoutMs: number;
   thresholds: DetectionThresholds;
   collectIntervalMs: number;
@@ -32,6 +34,7 @@ export const DEFAULT_PIPELINE_CONFIG: PipelineConfig = {
   cloudMode: "demo",
   seedDemoAccounts: true,
   mlServiceUrl: null,
+  mlServiceToken: null,
   mlTimeoutMs: 10_000,
   thresholds: DEFAULT_THRESHOLDS,
   collectIntervalMs: ms(5),
@@ -49,6 +52,7 @@ export const PipelineEnv = z.object({
   CLOUD_MODE: z.enum(["demo", "live"]).default("demo"),
   DEMO_SEED_ACCOUNTS: z.stringbool().default(true),
   ML_SERVICE_URL: z.url().optional(),
+  ML_SERVICE_TOKEN: z.string().min(1).optional(),
   COLLECT_INTERVAL_SECONDS: z.coerce.number().int().min(30).default(300),
   APPROVAL_TTL_HOURS: z.coerce.number().positive().default(24),
   DRY_RUN: z.stringbool().default(false),
@@ -80,6 +84,7 @@ export function pipelineConfigFromEnv(env: PipelineEnv): PipelineConfig {
     cloudMode: env.CLOUD_MODE,
     seedDemoAccounts: env.CLOUD_MODE === "demo" && env.DEMO_SEED_ACCOUNTS,
     mlServiceUrl: env.ML_SERVICE_URL ?? null,
+    mlServiceToken: env.ML_SERVICE_TOKEN ?? null,
     collectIntervalMs: env.COLLECT_INTERVAL_SECONDS * 1000,
     approvalTtlMs: env.APPROVAL_TTL_HOURS * 3_600_000,
     dryRun: env.DRY_RUN,

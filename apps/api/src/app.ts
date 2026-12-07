@@ -1,6 +1,6 @@
 import type { Database } from "@tesseract/db";
 import { createNotifyServices, type NotifyServices } from "@tesseract/notify";
-import type { PipelineClient } from "@tesseract/pipeline";
+import { MlClient, type PipelineClient } from "@tesseract/pipeline";
 import cors from "@fastify/cors";
 import helmet from "@fastify/helmet";
 import rateLimit from "@fastify/rate-limit";
@@ -50,6 +50,8 @@ export interface AppDeps {
   verifyToken?: TokenVerifier;
   /** Slack/Teams/email. Defaults to what the config enables. */
   notify?: NotifyServices;
+  /** ML service client (cost forecasts). Defaults to ML_SERVICE_URL; null disables it. */
+  ml?: MlClient | null;
 }
 
 declare module "fastify" {
@@ -59,10 +61,19 @@ declare module "fastify" {
     authenticator: Authenticator;
     /** Slack/Teams/email clients; the embedded pipeline uses the same ones. */
     notify: NotifyServices;
+    ml: MlClient | null;
   }
 }
 
-export async function buildApp({ db, config, logger, jobs = null, verifyToken, notify }: AppDeps) {
+export async function buildApp({
+  db,
+  config,
+  logger,
+  jobs = null,
+  verifyToken,
+  notify,
+  ml,
+}: AppDeps) {
   const app = Fastify({
     logger: logger ?? { level: config.LOG_LEVEL },
     trustProxy: true,
@@ -76,6 +87,17 @@ export async function buildApp({ db, config, logger, jobs = null, verifyToken, n
         production: config.NODE_ENV === "production",
         log: (obj, msg) => app.log.info(obj, msg),
       }),
+  );
+  app.decorate(
+    "ml",
+    ml === undefined
+      ? new MlClient({
+          url: config.ML_SERVICE_URL,
+          token: config.ML_SERVICE_TOKEN,
+          // A page is waiting: fall back to the built-in forecast quickly.
+          timeoutMs: 5000,
+        })
+      : ml,
   );
   const authenticator = new Authenticator(db, verifyToken ?? createTokenVerifier(config));
   app.decorate("authenticator", authenticator);

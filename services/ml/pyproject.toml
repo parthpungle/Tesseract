@@ -1,0 +1,62 @@
+[project]
+name = "tesseract-ml"
+version = "0.1.0"
+description = "Tesseract anomaly detection and cost forecasting service"
+readme = "README.md"
+requires-python = ">=3.12,<3.14"
+dependencies = [
+  "fastapi>=0.165.0,<0.166",
+  "uvicorn[standard]>=0.55.0,<0.56",
+  "pydantic>=2.14.4,<3",
+  "pydantic-settings>=2.16.3,<3",
+  "numpy>=2.5.5,<3",
+  "pandas>=2.3.3,<3",
+  "scikit-learn>=1.9.1,<1.10",
+  "statsforecast>=2.1.1,<2.2",
+  "river>=0.27.0,<0.28",
+  "joblib>=1.6.0,<2",
+  "fsspec>=2026.9.0",
+]
+
+[project.optional-dependencies]
+# Object storage backends for MODEL_STORE_URL (gs://, s3://).
+gcs = ["gcsfs>=2026.10.1"]
+s3 = ["s3fs>=2026.9.0"]
+
+[dependency-groups]
+dev = [
+  "pytest>=9.2.0,<10",
+  "httpx2>=2.16.2,<3",
+  "ruff>=0.17.6,<0.18",
+]
+
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/tesseract_ml"]
+
+[tool.uv]
+# Only resolve releases at least a week old (dependency policy). Move this
+# date forward deliberately when upgrading.
+exclude-newer = "2026-11-30T00:00:00Z"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+filterwarnings = ["error::DeprecationWarning:tesseract_ml.*"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "N", "S", "SIM", "RUF", "PT"]
+ignore = [
+  "S101", # assert in tests
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S105", "S106"]

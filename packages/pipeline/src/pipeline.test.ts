@@ -17,6 +17,7 @@ import { and, asc, eq, sql } from "drizzle-orm";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { DEFAULT_PIPELINE_CONFIG, type PipelineConfig } from "./config";
 import { MemoryPublisher } from "./events";
+import { MlDetectRequest } from "./ml";
 import { InMemoryQueue } from "./queue";
 import { createPipeline, pipelineClient } from "./runtime";
 
@@ -285,28 +286,44 @@ describe("pipeline end to end (demo cloud)", () => {
 
   it("uses the ML service when it answers and carries on when it doesn't", async () => {
     let calls = 0;
-    const ml: typeof fetch = async (_url, init) => {
+    const detectors = { isolation_forest: 0.91, streaming: null, baseline_z: 6.2 };
+    const ml: typeof fetch = async (url, init) => {
       calls++;
-      const body = JSON.parse(String(init?.body)) as { metrics: { resource_id: string }[] };
+      expect(String(url)).toBe("http://ml.test/v1/detect");
+      expect(new Headers(init?.headers).get("authorization")).toBe("Bearer ml-token");
+      const body = MlDetectRequest.parse(JSON.parse(String(init?.body)));
       const web = await byName("web-1");
-      expect(body.metrics.some((m) => m.resource_id === web.id)).toBe(true);
-      return new Response(
-        JSON.stringify({
-          anomalies: [
-            {
-              resource_id: web.id,
-              anomaly_score: 0.91,
-              anomaly_type: "traffic_spike",
-              contributing_factors: ["ml"],
-              latest_metrics: {},
-            },
-            { resource_id: "not-a-resource", anomaly_score: 0.99, anomaly_type: "cost_spike" },
-          ],
-          model_info: {},
-        }),
-      );
+      expect(body.org_id).toBe(orgId);
+      expect(body.points.some((m) => m.resource_id === web.id)).toBe(true);
+      return Response.json({
+        anomalies: [
+          {
+            resource_id: web.id,
+            anomaly_score: 0.91,
+            anomaly_type: "traffic_spike",
+            contributing_factors: ["ml"],
+            latest_metrics: {},
+            detectors,
+          },
+          {
+            resource_id: "not-a-resource",
+            anomaly_score: 0.99,
+            anomaly_type: "cost_spike",
+            contributing_factors: [],
+            latest_metrics: {},
+            detectors,
+          },
+        ],
+        model_info: {
+          resources_analyzed: 2,
+          models_trained: 0,
+          models_reused: 2,
+          skipped: 0,
+          duration_ms: 3,
+        },
+      });
     };
-    await setup({ mlServiceUrl: "http://ml.test" }, { fetch: ml });
+    await setup({ mlServiceUrl: "http://ml.test", mlServiceToken: "ml-token" }, { fetch: ml });
     await cycle();
     expect(calls).toBe(1);
     const web = await byName("web-1");

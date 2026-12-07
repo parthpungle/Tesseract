@@ -1,0 +1,23 @@
+{
+  "forecast": [
+    {
+      "ds": "2026-11-02T21:00:00.000Z",
+      "yhat": 1.35,
+      "yhat_lower": 1.1,
+      "yhat_upper": 1.6
+    },
+    {
+      "ds": "2026-11-02T22:00:00.000Z",
+      "yhat": 1.35,
+      "yhat_lower": 1.1,
+      "yhat_upper": 1.6
+    },
+    {
+      "ds": "2026-11-02T23:00:00.000Z",
+      "yhat": 1.35,
+      "yhat_lower": 1.1,
+      "yhat_upper": 1.6
+    }
+  ],
+  "method": "statsforecast_autoets_season_1"
+}

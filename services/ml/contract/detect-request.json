@@ -1,0 +1,66 @@
+{
+  "org_id": "9a8b7c6d-5e4f-4a3b-9c2d-1e0f9a8b7c6d",
+  "points": [
+    {
+      "resource_id": "0b7f6a1e-3c2d-4e5f-8a9b-1c2d3e4f5a6b",
+      "resource_type": "compute",
+      "timestamp": "2026-11-02T09:00:00.000Z",
+      "cpu_utilization": 42.5,
+      "invocation_count": 0,
+      "network_in": 5120000,
+      "network_out": 3072000,
+      "estimated_hourly_cost": 0.134
+    },
+    {
+      "resource_id": "0b7f6a1e-3c2d-4e5f-8a9b-1c2d3e4f5a6b",
+      "resource_type": "compute",
+      "timestamp": "2026-11-02T09:05:00.000Z",
+      "cpu_utilization": 42.5,
+      "invocation_count": 0,
+      "network_in": 5120000,
+      "network_out": 3072000,
+      "estimated_hourly_cost": 0.134
+    },
+    {
+      "resource_id": "0b7f6a1e-3c2d-4e5f-8a9b-1c2d3e4f5a6b",
+      "resource_type": "compute",
+      "timestamp": "2026-11-02T09:10:00.000Z",
+      "cpu_utilization": 42.5,
+      "invocation_count": 0,
+      "network_in": 5120000,
+      "network_out": 3072000,
+      "estimated_hourly_cost": 0.134
+    },
+    {
+      "resource_id": "5d4c3b2a-1f0e-4d9c-8b7a-6f5e4d3c2b1a",
+      "resource_type": "cloud_function",
+      "timestamp": "2026-11-02T09:00:00.000Z",
+      "cpu_utilization": 0,
+      "invocation_count": 180,
+      "network_in": 0,
+      "network_out": 0,
+      "estimated_hourly_cost": 0.012
+    },
+    {
+      "resource_id": "5d4c3b2a-1f0e-4d9c-8b7a-6f5e4d3c2b1a",
+      "resource_type": "cloud_function",
+      "timestamp": "2026-11-02T09:05:00.000Z",
+      "cpu_utilization": 0,
+      "invocation_count": 180,
+      "network_in": 0,
+      "network_out": 0,
+      "estimated_hourly_cost": 0.012
+    },
+    {
+      "resource_id": "5d4c3b2a-1f0e-4d9c-8b7a-6f5e4d3c2b1a",
+      "resource_type": "cloud_function",
+      "timestamp": "2026-11-02T09:10:00.000Z",
+      "cpu_utilization": 0,
+      "invocation_count": 180,
+      "network_in": 0,
+      "network_out": 0,
+      "estimated_hourly_cost": 0.012
+    }
+  ],
+  "min_score": 0.5
+}
