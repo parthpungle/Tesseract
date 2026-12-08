@@ -1,0 +1,116 @@
+name: Deploy
+
+# Every push to main runs CI; when the repository has the deploy variables
+# (from the Terraform output `github_variables`), it then ships to Cloud Run:
+# build and push SHA-tagged images, run the migrate job, roll each service.
+#
+# Repository variables (Settings → Secrets and variables → Actions):
+#   GCP_PROJECT_ID, GCP_REGION, GCP_WIF_PROVIDER, GCP_DEPLOYER_SA,
+#   TESSERACT_NAME, TESSERACT_API_URL, VITE_OIDC_AUTHORITY, VITE_OIDC_CLIENT_ID,
+#   VITE_OIDC_AUDIENCE (optional)
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  ci:
+    uses: ./.github/workflows/ci.yml
+
+  deploy:
+    needs: ci
+    if: vars.GCP_PROJECT_ID != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    environment: production
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      REGION: ${{ vars.GCP_REGION }}
+      NAME: ${{ vars.TESSERACT_NAME || 'tesseract' }}
+      REGISTRY: ${{ vars.GCP_REGION }}-docker.pkg.dev/${{ vars.GCP_PROJECT_ID }}/${{ vars.TESSERACT_NAME || 'tesseract' }}
+      TAG: ${{ github.sha }}
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: google-github-actions/auth@v2
+        with:
+          project_id: ${{ vars.GCP_PROJECT_ID }}
+          workload_identity_provider: ${{ vars.GCP_WIF_PROVIDER }}
+          service_account: ${{ vars.GCP_DEPLOYER_SA }}
+
+      - uses: google-github-actions/setup-gcloud@v2
+
+      - name: Log in to Artifact Registry
+        run: gcloud auth configure-docker "$REGION-docker.pkg.dev" --quiet
+
+      - uses: docker/setup-buildx-action@v3
+
+      - name: Build and push api
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: docker/node.Dockerfile
+          build-args: |
+            APP=api
+            APP_VERSION=${{ github.sha }}
+          tags: ${{ env.REGISTRY }}/api:${{ env.TAG }},${{ env.REGISTRY }}/api:latest
+          push: true
+          cache-from: type=gha,scope=api
+
+      - name: Build and push worker
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: docker/node.Dockerfile
+          build-args: |
+            APP=worker
+            ENTRY=src/main.ts
+            APP_VERSION=${{ github.sha }}
+          tags: ${{ env.REGISTRY }}/worker:${{ env.TAG }},${{ env.REGISTRY }}/worker:latest
+          push: true
+          cache-from: type=gha,scope=worker
+
+      - name: Build and push ml
+        uses: docker/build-push-action@v6
+        with:
+          context: services/ml
+          build-args: APP_VERSION=${{ github.sha }}
+          tags: ${{ env.REGISTRY }}/ml:${{ env.TAG }},${{ env.REGISTRY }}/ml:latest
+          push: true
+          cache-from: type=gha,scope=ml
+
+      - name: Build and push web
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: docker/web.Dockerfile
+          build-args: |
+            VITE_API_URL=${{ vars.TESSERACT_API_URL }}
+            VITE_AUTH_MODE=oidc
+            VITE_OIDC_AUTHORITY=${{ vars.VITE_OIDC_AUTHORITY }}
+            VITE_OIDC_CLIENT_ID=${{ vars.VITE_OIDC_CLIENT_ID }}
+            VITE_OIDC_AUDIENCE=${{ vars.VITE_OIDC_AUDIENCE }}
+          tags: ${{ env.REGISTRY }}/web:${{ env.TAG }},${{ env.REGISTRY }}/web:latest
+          push: true
+          cache-from: type=gha,scope=web
+
+      - name: Migrate the database
+        run: |
+          gcloud run jobs update "$NAME-migrate" --region "$REGION" --image "$REGISTRY/api:$TAG" --quiet
+          gcloud run jobs execute "$NAME-migrate" --region "$REGION" --wait
+
+      # ML first: the API and worker call it.
+      - name: Roll out services
+        run: |
+          for app in ml api worker web; do
+            gcloud run deploy "$NAME-$app" --region "$REGION" --image "$REGISTRY/$app:$TAG" --quiet
+          done

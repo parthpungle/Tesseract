@@ -2,7 +2,7 @@
 
 import hmac
 import logging
-from collections.abc import AsyncIterator
+from collections.abc import AsyncIterator, Callable
 from contextlib import asynccontextmanager
 from importlib.metadata import version
 from typing import Annotated
@@ -15,11 +15,17 @@ from .forecast import NotEnoughDataError, forecast
 from .schemas import DetectRequest, DetectResponse, ForecastRequest, ForecastResponse, Health
 from .service import DetectionService
 from .store import ModelStore
+from .telemetry import Telemetry, setup_telemetry
 
 log = logging.getLogger("tesseract_ml")
 
 
-def create_app(settings: Settings | None = None, store: ModelStore | None = None) -> FastAPI:
+def create_app(
+    settings: Settings | None = None,
+    store: ModelStore | None = None,
+    telemetry: Callable[[FastAPI, Settings], Telemetry] = setup_telemetry,
+) -> FastAPI:
+    """Build the app. `telemetry` instruments it (tests pass in-memory exporters)."""
     settings = settings or Settings()
     store = store or ModelStore(settings.model_store_url, settings.store_key)
     service = DetectionService(
@@ -35,6 +41,7 @@ def create_app(settings: Settings | None = None, store: ModelStore | None = None
     async def lifespan(_: FastAPI) -> AsyncIterator[None]:
         yield
         service.flush()
+        app.state.telemetry.shutdown()
 
     app = FastAPI(
         title="Tesseract ML",
@@ -80,4 +87,6 @@ def create_app(settings: Settings | None = None, store: ModelStore | None = None
         except NotEnoughDataError as err:
             raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, str(err)) from err
 
+    # Last, so the instrumentation wraps every route.
+    app.state.telemetry = telemetry(app, settings)
     return app

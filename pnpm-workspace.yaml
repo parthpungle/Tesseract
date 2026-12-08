@@ -1,6 +1,6 @@
 # New workspace layout (see docs/STACK_PLAN.md).
-# The legacy `client/` and `server/` apps keep their own npm installs until
-# they are replaced by `apps/web` and `apps/api` in later phases.
+# The legacy `server/` (Express + Mongo) is not part of the workspace and
+# keeps its own npm install. `apps/api` and `apps/worker` replace it.
 packages:
   - "apps/*"
   - "packages/*"

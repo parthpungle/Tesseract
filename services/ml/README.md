@@ -2,7 +2,8 @@
 
 Anomaly detection and cost forecasting for the Tesseract pipeline. A FastAPI
 service in Python 3.12, managed with [uv](https://docs.astral.sh/uv/).
-It replaces the Flask `ml-service/`, which only the legacy `server/` still uses.
+It replaces the Flask `ml-service/`, which has been removed (it is in git
+history before the commit that removed it).
 
 ```bash
 cd services/ml
@@ -85,3 +86,16 @@ training. Resources over the budget train on the next requests.
 See `.env.example`. Dependencies resolve only to releases published before
 `tool.uv.exclude-newer` in `pyproject.toml`. Move that date forward
 deliberately when upgrading, then run `uv lock --upgrade`.
+
+## Observability
+
+All optional and off by default (`src/tesseract_ml/telemetry.py`):
+
+- `OTEL_EXPORTER_OTLP_ENDPOINT` (or the `_TRACES_` / `_METRICS_` variants):
+  OpenTelemetry traces and `http.server.*` metrics over OTLP/HTTP. Requests
+  join the caller's trace through the `traceparent` header, so a pipeline
+  run shows its ML calls. `/health` is not traced.
+- `SENTRY_DSN`: unhandled errors to Sentry, tagged with `SENTRY_ENVIRONMENT`
+  and `APP_VERSION`.
+- `LOG_FORMAT=json`: one JSON object per log line, with `trace_id` and
+  `span_id` when a request is traced (the Terraform deployment sets it).

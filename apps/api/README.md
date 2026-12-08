@@ -106,6 +106,12 @@ JSON is camelCase now. Lists accept `limit` (≤200) and `offset`.
 | `POST /api/simulation/trigger`, `/auto` | same | 202: synthetic metrics injected for a matching resource, then detection runs |
 | Socket.IO `broadcast({type, data})` | Socket.IO, one room per org | connect with `auth: { token, orgId }` (same rules as HTTP; sockets are re-checked every 5 min and dropped when the token expires, the key is revoked or the member is removed); events `pipeline.status`, `anomaly.detected`, `action.pending`, `action.completed`, `action.updated`, `budget.alert`, `intelligence.updated`, `simulation.triggered` |
 
+## Deployment and observability
+
+`docker/node.Dockerfile` builds the image (it runs `src/server.ts` with tsx, no build step); [infra/terraform](../../infra/terraform/README.md) deploys it to Cloud Run with `AUTH_MODE=oidc` and `WORKER_MODE=external`. The same image runs the database migrations (the `migrate` job).
+
+`src/instrument.ts` is imported first in `server.ts` and starts [`@tesseract/telemetry`](../../packages/telemetry/README.md): with `OTEL_EXPORTER_OTLP_ENDPOINT` set, every request gets a span named after its route (Fastify instrumentation), outgoing HTTP calls are traced, and the trace context travels with each BullMQ job to the worker. `SENTRY_DSN` reports 5xx errors and crashes. Log lines carry `trace_id` and `span_id`. `/health` is not traced.
+
 ## Tests
 
 `pnpm --filter @tesseract/api test` runs against in-memory Postgres (PGlite):

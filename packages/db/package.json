@@ -13,7 +13,8 @@
     "test": "vitest run",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "tsx scripts/migrate.ts",
-    "migrate:mongo": "tsx scripts/migrate-from-mongo.ts"
+    "migrate:mongo": "tsx scripts/migrate-from-mongo.ts",
+    "db:grant-app-role": "tsx scripts/grant-app-role.ts"
   },
   "dependencies": {
     "@tesseract/shared": "workspace:*",

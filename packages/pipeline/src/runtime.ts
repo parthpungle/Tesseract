@@ -8,13 +8,14 @@
  */
 
 import { organizations } from "@tesseract/db";
+import { traceJob } from "@tesseract/telemetry";
 import { type Ctx, makeCtx, type PipelineDeps } from "./context";
 import { collect, scanOrg, tick } from "./jobs/collect";
 import { detect } from "./jobs/detect";
 import { checkBudgets, prune, runIntelligence } from "./jobs/governance";
 import { type NotifyEvent, notify, notifyingPublisher } from "./jobs/notify";
 import { execute, expireAction, plan, rollback, sweep } from "./jobs/remediate";
-import type { JobHandlers, JobQueue, RequestedBy } from "./queue";
+import type { JobHandler, JobHandlers, JobName, JobQueue, RequestedBy } from "./queue";
 import { type SimulationScenario, simulate } from "./simulation";
 
 const PRUNE_EVERY_MS = 6 * 3_600_000;
@@ -48,6 +49,19 @@ export function createHandlers(ctx: Ctx): JobHandlers {
   };
 }
 
+/**
+ * Every handler wrapped in a span plus a duration metric, and an error
+ * report when its last attempt fails. No-ops unless telemetry was started.
+ */
+export function instrumentHandlers(handlers: JobHandlers): JobHandlers {
+  return Object.fromEntries(
+    Object.entries(handlers).map(([name, handler]) => [
+      name,
+      traceJob(name, handler as JobHandler<JobName>),
+    ]),
+  ) as JobHandlers;
+}
+
 export function createPipeline(deps: PipelineDeps) {
   const logger = deps.logger;
   const ctx = makeCtx(
@@ -67,7 +81,7 @@ export function createPipeline(deps: PipelineDeps) {
     handlers,
     /** Start consuming jobs and register the schedules. */
     async start({ runNow = true }: { runNow?: boolean } = {}) {
-      ctx.queue.process(handlers);
+      ctx.queue.process(instrumentHandlers(handlers));
       await ctx.queue.repeat("tick", {}, ctx.config.collectIntervalMs, "tick");
       await ctx.queue.repeat("prune", {}, PRUNE_EVERY_MS, "prune");
       if (ctx.config.simulationIntervalMs) {

@@ -124,6 +124,8 @@ Goal: move to a **production-grade, multi-tenant SaaS** with a **clean ops-conso
 8. AWS/Azure adapters, observability, Terraform, CI/CD.
 
 ## Critical files to reuse / port
+> `client/` and `ml-service/` have since been removed; their files are in git history before the commit that removed them. `server/` is still in the repo.
+
 - Pure logic: `server/src/intelligence/{pricing,forecaster,decision-engine,cost-classifier,recommendation-engine,workload-profiles}.ts`
 - Explanations: `server/src/notifications/explanation.ts`
 - Actions & rollback: `server/src/optimizer/actions/*`, `server/src/optimizer/engine.ts`

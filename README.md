@@ -1,238 +1,131 @@
-# Tesseract — Cloud Cost Intelligence
+# Tesseract — Cloud Cost Governance
 
-> Real-time cost monitoring · ML anomaly detection · Autonomous remediation · Hackathon 2026
-
-Tesseract connects to a live GCP project, ingests telemetry every 5 minutes, runs an Isolation Forest ML model to detect genuine cost anomalies, and automatically executes safe remediations via GCP APIs — all visible in a fully interactive dashboard with real-time Socket.IO updates.
-
----
-
-## What it does
+Tesseract watches an organization's cloud resources and spending every few minutes. It detects cost anomalies (idle VMs, runaway functions, orphaned disks, traffic and cost spikes) and explains each one in plain language. Fixes run through guardrails: safe ones happen automatically, risky ones wait for a human to approve, and anything reversible can be rolled back. It is multi-tenant: organizations, members with roles, API keys, and Row-Level Security in Postgres.
 
 | Stage | What happens |
-|-------|-------------|
-| **Collect** | Cloud Monitoring (CPU, network, function invocations) + billing estimates + resource inventory → MongoDB |
-| **Detect** | Python Isolation Forest scores every resource. Scores > 0.7 → confirmed anomaly |
-| **Explain** | NLP engine generates a 5-field human-readable explanation (what happened, why it matters, what we did, impact, confidence) |
-| **Remediate** | Optimizer stops idle VMs, caps runaway functions, deletes orphan disks, labels unreviewed assets |
-| **Notify** | Slack Block Kit alert fires: anomaly detected (🔴) → action taken (🟢) → approval needed (🟣) |
-| **Report** | Dashboard updates live: cost trends, anomaly feed, savings tracker, compliance score, heatmap |
-
----
+|---|---|
+| **Collect** | Per cloud account: inventory, metrics and per-resource cost samples. Live adapters for GCP, AWS and Azure; a credential-free demo adapter is the default. |
+| **Detect** | A rule layer catches known patterns from the first scan. The ML service adds Isolation Forest, streaming half-space trees and a seasonal baseline once a resource has two days of history. |
+| **Explain** | Each anomaly gets a plain-language explanation: what happened, why it matters, what was done, impact, confidence. |
+| **Remediate** | Stop idle VMs, cap runaway functions, delete orphaned disks (after a snapshot), label resources. Guardrails decide what runs automatically and what needs approval. Every status change is audited. |
+| **Notify** | Slack and Microsoft Teams (approve or reject from the message) and email. |
+| **Report** | Ops console: overview, anomalies, approvals and history, costs and forecasts, recommendations, what-if, budgets, compliance, simulator. |
 
 ## Architecture
 
 ```
-┌──────────────────────────────────────────────────────────────────────┐
-│                    REACT DASHBOARD (:5173)                           │
-│  Cost Trends · Anomaly Feed (NLP) · Heatmap · What-If · Compliance  │
-│  Savings Tracker · Action Log · Budgets · Recommendations            │
-│                    REST + Socket.IO                                   │
-└──────────────────────────┬───────────────────────────────────────────┘
-                           │
-┌──────────────────────────┼───────────────────────────────────────────┐
-│                EXPRESS SERVER (:4000)                                 │
-│  ┌─────────────┐  ┌──────────────┐  ┌─────────────────────────────┐  │
-│  │ node-cron   │  │ 9 API routes │  │ Auto-Optimizer              │  │
-│  │ 5-min cron  │  │ /costs       │  │ stop VM · cap function      │  │
-│  │ 20-min sim  │  │ /anomalies   │  │ delete disk · label asset   │  │
-│  │             │  │ /actions     │  │                             │  │
-│  │             │  │ /dashboard   │  │ + Slack notifications       │  │
-│  │             │  │ /simulation  │  │ + NLP explanation engine    │  │
-│  │             │  │ /compliance  │  │                             │  │
-│  │             │  │ /what-if     │  │                             │  │
-│  └──────┬──────┘  └──────────────┘  └──────────────┬──────────────┘  │
-│         │                                          │                  │
-│         │  @google-cloud/* SDKs                    │  GCP APIs        │
-│         ▼                                          ▼                  │
-│  ┌─────────────────────┐               ┌─────────────────────────┐   │
-│  │ Cloud Monitoring    │               │ Compute Engine          │   │
-│  │ Cloud Billing       │               │ Cloud Functions         │   │
-│  │ Resource Inventory  │               │ Persistent Disk         │   │
-│  └──────────┬──────────┘               └─────────────────────────┘   │
-│             │                                                         │
-│             ▼                                                         │
-│  ┌──────────────────────────────────────────────────┐                │
-│  │  MongoDB Atlas                                   │                │
-│  │  metrics (TTL 30d) · anomalies · actions         │                │
-│  │  resources · budgets · simulation_events         │                │
-│  └──────────────────────┬───────────────────────────┘                │
-│                         │  POST /detect                              │
-│                         ▼                                            │
-│  ┌──────────────────────────────────────────────────┐                │
-│  │  PYTHON ML SERVICE (:5001)                       │                │
-│  │  Flask · scikit-learn · Isolation Forest         │                │
-│  │  POST /detect → anomaly scores per resource      │                │
-│  └──────────────────────────────────────────────────┘                │
-└──────────────────────────────────────────────────────────────────────┘
+            apps/web  (React SPA, :5173)
+                │  REST (typed client) + Socket.IO
+                ▼
+            apps/api  (Fastify, :4100) ──── enqueue ────►  Redis / BullMQ
+                │                                              │
+                │                                              ▼
+                │                                         apps/worker
+                │                                              │
+                └──────────────┬───────────────────────────────┘
+                               │  packages/pipeline: collect → detect → plan → execute
+                 ┌─────────────┼──────────────────────┬─────────────────┐
+                 ▼             ▼                      ▼                 ▼
+        Postgres (+Timescale)  services/ml (:5001)   cloud adapters    Slack / Teams / email
+        packages/db            FastAPI, uv           packages/cloud    packages/notify
 ```
 
----
+Without Redis, the API runs the whole pipeline in-process (`WORKER_MODE=embedded`), so local development needs only the API and the web app.
 
-## Dashboard Panels
+| Path | What it is |
+|---|---|
+| [`apps/web`](apps/web/README.md) | The ops console. React, TanStack Router and Query, Tailwind v4, Radix; hooks generated from the API's OpenAPI document. |
+| [`apps/api`](apps/api/README.md) | Fastify 5 API with zod schemas → OpenAPI. Auth (dev tokens or OIDC), organizations, roles, API keys, Socket.IO per organization, Slack and Teams callbacks. |
+| [`apps/worker`](apps/worker/README.md) | Runs the pipeline jobs from BullMQ: collect, detect, plan, execute, rollback, approval expiry, budgets, retention. |
+| [`services/ml`](services/ml/README.md) | Python 3.12 FastAPI service managed with uv: anomaly detection (`POST /v1/detect`) and cost forecasting with statsforecast (`POST /v1/forecast`). Optional: without it, detection is rules-only and forecasts use Holt smoothing. |
+| [`packages/shared`](packages/shared) | zod schemas, enums, realtime event types and the CASL role rules shared by API and web. |
+| [`packages/db`](packages/db/README.md) | Drizzle schema and migrations (TimescaleDB hypertables and Row-Level Security), and the one-off MongoDB → Postgres migration. |
+| [`packages/intelligence`](packages/intelligence) | Pure cost logic: pricing, forecasting, detection rules, guardrails, explanations, recommendations, right-sizing, what-if, compliance. |
+| [`packages/cloud`](packages/cloud/README.md) | Cloud provider adapters (demo, GCP, AWS, Azure) behind one interface. |
+| [`packages/pipeline`](packages/pipeline) | The jobs, the queue (BullMQ or in-memory), the ML client and the anomaly simulator. |
+| [`packages/notify`](packages/notify) | Slack Block Kit, Teams Adaptive Cards and email (Resend) rendering and delivery. |
+| [`packages/telemetry`](packages/telemetry/README.md) | OpenTelemetry traces and metrics, Sentry error reports and trace-correlated logs for the API and worker. Off unless configured. |
+| [`packages/api-client`](packages/api-client) | TanStack Query hooks generated by orval from `openapi.json`. |
 
-| Row | Panels |
-|-----|--------|
-| 1 | 6 stat cards (animated countUp) · skeleton loaders on first load |
-| 2 | Cost Trends + Prophet forecast toggle · Anomaly Feed (NLP cards) |
-| 3 | Simulation Control (5 scenarios) · Anomaly Timeline chart |
-| 4 | Savings Tracker · Action Log (approve / reject / rollback) |
-| 5 | Anomaly Heatmap (7×24 grid) · What-If Simulator |
-| 6 | Compliance Report (score ring + audit log) · Cost Allocation chart |
-| 7 | Budget Alerts · AI Recommendations |
-| 8 | Resource Inventory (click → drawer) |
+pnpm workspaces and Turborepo tie the TypeScript side together; Biome lints it. The ML service is a separate uv project, linted with Ruff.
 
-All panels are wrapped in error boundaries — a single panel crash stays isolated.
+## Running locally
 
----
+Prerequisites: Node 22+, pnpm through corepack, and [uv](https://docs.astral.sh/uv/) for the ML service (uv installs Python 3.12 itself).
 
-## Tech Stack
-
-| Layer | Tech |
-|-------|------|
-| GCP | Compute Engine, Cloud Functions, Persistent Disk, Cloud Storage, Cloud Monitoring, Billing |
-| Cloud SDK | `@google-cloud/compute`, `@google-cloud/monitoring`, `@google-cloud/billing`, `@google-cloud/functions`, `@google-cloud/storage` |
-| Server | Express 5 + TypeScript + Socket.IO + node-cron |
-| Database | MongoDB Atlas + Mongoose (TTL indexes for 30-day data retention) |
-| ML | Python 3 + Flask + scikit-learn (Isolation Forest) |
-| Client | React 19 + TypeScript + Recharts + Tailwind CSS v4 |
-| Notifications | Slack Block Kit via Incoming Webhooks |
-
----
-
-## Running Locally
-
-```bash
-# 1. Python ML service
-cd ml-service
-python -m venv .venv && .venv\Scripts\activate   # Windows
-pip install -r requirements.txt
-python app.py
-# ✅ http://localhost:5001
-
-# 2. Express server
-cd server
-cp .env.example .env          # Fill in GCP_PROJECT_ID, MONGODB_URI, etc.
-npm install
-npm run dev
-# ✅ API + Socket.IO: http://localhost:4000
-# After 5s: telemetry pipeline starts
-# After 90s: simulation engine starts
-
-# 3. React dashboard
-cd client
-npm install
-npm run dev
-# ✅ http://localhost:5173
-
-# (Optional) Seed MongoDB with demo data for instant UI
-cd server && npm run db:seed
+```powershell
+corepack enable
+corepack pnpm install
 ```
 
----
+The quickest way to try it needs no database, Redis or cloud credentials:
 
-## Environment Variables
-
-Copy `server/.env.example` to `server/.env` and fill in:
-
-| Variable | Required | Default | Description |
-|----------|----------|---------|-------------|
-| `GCP_PROJECT_ID` | ✅ | — | Your GCP project |
-| `MONGODB_URI` | ✅ | — | Atlas or local Mongo |
-| `ML_SERVICE_URL` | ✅ | `http://localhost:5001` | Python ML service |
-| `DRY_RUN` | ✅ | `false` | `true` = log only, no GCP calls |
-| `SLACK_WEBHOOK_URL` | ⬜ | — | Slack Incoming Webhook URL |
-| `DASHBOARD_URL` | ⬜ | `http://localhost:5173` | Shown in Slack buttons |
-| `CRON_SCHEDULE` | ⬜ | `*/5 * * * *` | Telemetry pipeline frequency |
-| `SIM_CRON_SCHEDULE` | ⬜ | `*/20 * * * *` | Auto-simulation frequency |
-| `CLOUD_FUNCTION_URL` | ⬜ | — | Deployed demo function URL |
-| `ANOMALY_SCORE_THRESHOLD` | ⬜ | `0.7` | ML confidence threshold |
-
-> **⚠️ Security**: `.env`, `.env.development`, `.env.production`, and `service-account-key.json` are all in `.gitignore`. Never commit credentials.
-
----
-
-## Slack Setup (10 min)
-
-1. https://api.slack.com/apps → **Create New App** → From scratch → name it "Tesseract"
-2. **Incoming Webhooks** (left sidebar) → toggle ON → **Add New Webhook to Workspace**
-3. Choose channel (e.g. `#tesseract-alerts`) → **Allow**
-4. Copy the webhook URL → paste into `server/.env`:
-   ```
-   SLACK_WEBHOOK_URL=https://hooks.slack.com/services/T.../B.../...
-   ```
-5. Restart the server. Trigger "Idle VM" in the Simulation Control panel → Slack message fires in ~5 seconds.
-
----
-
-## Anomaly Types & Remediations
-
-| Anomaly | Trigger | Action |
-|---------|---------|--------|
-| `idle_instance` | CPU < 5% for 30 min | `stop_instance` via Compute Engine API |
-| `runaway_function` | Invocations > 10× baseline | `cap_instances` → max 5 |
-| `orphan_disk` | `disk.users[]` is empty | `delete_disk` |
-| `traffic_spike` | Network > 5× baseline | `label_resource` (review required) |
-| `cost_spike` | Hourly cost > 3× average | `label_resource` (review required) |
-
----
-
-## Demo Playbook (5 min)
-
-```
-00:00  Open dashboard → skeleton loaders → stats populate (countUp animation)
-       Header: ML online · last scan Xs ago · next scan in Ys
-00:30  Show live GCP project in header + stat cards
-01:00  Simulation Control → click "Idle VM"
-       → Anomaly card appears in feed
-       → Expand card → NLP full analysis
-       → Check Slack: 🔴 detected alert
-02:00  Action Log: stop_instance · $X.XX/mo saved
-       → Savings Tracker updates · Slack: 🟢 resolved
-02:30  Forecast toggle on Cost Trends → Prophet shaded confidence band
-03:00  Anomaly Heatmap → point to high-frequency hours
-03:30  What-If Simulator → change machine type → show projected savings
-04:00  Compliance Report → score ring → risk items → Print for governance
-04:30  Rollback an action → "Every decision is reversible"
-05:00  Q&A
+```powershell
+corepack pnpm dev:demo   # API on http://localhost:4100 (in-memory Postgres, demo cloud, embedded pipeline)
+corepack pnpm dev:web    # ops console on http://localhost:5173
+corepack pnpm dev:ml     # optional: ML service on http://localhost:5001
 ```
 
-> **💡 Fast demo mode**: Set `SIM_CRON_SCHEDULE=*/2 * * * *` to fire scenarios every 2 min during the presentation.
+Sign in with any email (development auth), create an organization and press **Scan now**: the demo fleet, anomalies and approvals appear within seconds. **Simulator** injects specific problems. Demo data is lost when the API restarts. API docs are at http://localhost:4100/docs.
 
----
+Against a real database:
 
-## Project Structure
-
-```
-tesseract/
-├── server/
-│   ├── .env.example                  ← Copy to .env and fill in
-│   └── src/
-│       ├── index.ts                  API + Socket.IO entry
-│       ├── scheduler.ts              Cron: telemetry + simulation
-│       ├── budget-checker.ts         Budget threshold alerts
-│       ├── anomaly/client.ts         ML service HTTP client
-│       ├── collectors/               Cloud Monitoring, Billing, Inventory
-│       ├── optimizer/                Decision engine + 5 action handlers
-│       ├── simulation/               5-scenario anomaly injector
-│       ├── notifications/            NLP explanation engine + Slack
-│       ├── routes/                   9 API routes
-│       ├── models/                   7 Mongoose schemas
-│       └── seed.ts                   Demo data seeder
-│
-├── client/
-│   └── src/
-│       ├── App.tsx                   8-row dashboard layout
-│       ├── hooks/                    useCostData, useWebSocket, useCountUp
-│       └── components/              16 components + error boundaries
-│
-├── ml-service/
-│   └── app.py                       Flask + Isolation Forest
-│
-└── cloud-function-demo/
-    └── index.js                     GCP Cloud Function (target of simulations)
+```powershell
+corepack pnpm db:migrate   # Postgres 16+, TimescaleDB optional
+corepack pnpm dev:api      # instead of dev:demo
+corepack pnpm dev:worker   # only with REDIS_URL set; otherwise the API runs the jobs itself
 ```
 
----
+Other scripts: `db:generate` (after editing the schema), `api:generate-client` (after changing a route schema) and `db:migrate-from-mongo` (copy data from the legacy MongoDB; see [`packages/db/README.md`](packages/db/README.md)).
+
+## Configuration
+
+Each app reads its own `.env`. Copy the example next to it and adjust:
+
+| File | Main settings |
+|---|---|
+| [`apps/api/.env.example`](apps/api/.env.example) | `DATABASE_URL`, `AUTH_MODE` (`dev` or `oidc`), `REDIS_URL` / `WORKER_MODE`, `CLOUD_MODE`, `ML_SERVICE_URL`, notification keys |
+| [`apps/worker/.env.example`](apps/worker/.env.example) | `DATABASE_URL`, `REDIS_URL`, `CLOUD_MODE` (`demo` or `live`), detection thresholds, `DRY_RUN`, notification keys |
+| [`apps/web/.env.example`](apps/web/.env.example) | `VITE_API_URL`, `VITE_AUTH_MODE` and the `VITE_OIDC_*` values (copy to `.env.local`) |
+| [`services/ml/.env.example`](services/ml/.env.example) | `MODEL_STORE_URL` (folder, `gs://` or `s3://`), `MODEL_STORE_KEY`, `ML_SERVICE_TOKEN` |
+| [`packages/db/.env.example`](packages/db/.env.example) | `DATABASE_URL` for migrations, `MONGODB_URI` for the Mongo migration |
+
+`CLOUD_MODE=live` uses each account's provider adapter: GCP with Application Default Credentials (`gcloud auth application-default login`), AWS by assuming the account's IAM role, Azure with `DefaultAzureCredential`. Credentials and the permissions each needs are in [packages/cloud/README.md](packages/cloud/README.md). Slack, Teams and email setup is in [docs/NOTIFICATIONS.md](docs/NOTIFICATIONS.md).
+
+## Observability
+
+The API, worker and ML service export OpenTelemetry traces and metrics over OTLP/HTTP when `OTEL_EXPORTER_OTLP_ENDPOINT` is set, and report errors to Sentry when `SENTRY_DSN` is set. Without either, nothing is exported. A request trace follows a scan from the API route through the BullMQ jobs in the worker to the ML service. Logs carry `trace_id` and `span_id` (the ML service writes JSON with `LOG_FORMAT=json`). Details: [packages/telemetry/README.md](packages/telemetry/README.md).
+
+## Deploying
+
+- **Images:** `docker/node.Dockerfile` (API and worker), `docker/web.Dockerfile` (ops console on nginx) and `services/ml/Dockerfile`. Build them from the repository root; the commands are in each file's header.
+- **Infrastructure:** [infra/terraform](infra/terraform/README.md) creates the stack on Google Cloud: Cloud Run (API, worker, ML, web, a migrate job), Cloud SQL for PostgreSQL 16 (or an external Timescale), Memorystore Redis, Secret Manager, Artifact Registry and a GCS bucket for models.
+- **CI/CD:** [`.github/workflows/ci.yml`](.github/workflows/ci.yml) runs on pull requests: typecheck, tests and Biome for TypeScript, pytest and Ruff for the ML service, the four image builds, and `terraform validate`. [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml) runs the same checks on `main`, then, once the repository has the deploy variables, pushes images, runs migrations and rolls out each Cloud Run service. It authenticates with Workload Identity Federation (no stored keys).
+
+## Testing and linting
+
+```powershell
+corepack pnpm test       # all TypeScript packages (Vitest; in-memory Postgres and MongoDB, no services needed)
+corepack pnpm test:ml    # ML service (pytest)
+corepack pnpm typecheck
+corepack pnpm lint       # Biome
+corepack pnpm lint:ml    # Ruff check and format
+```
+
+## Documentation
+
+- [docs/NOTIFICATIONS.md](docs/NOTIFICATIONS.md): Slack, Teams and email setup and behaviour
+- [services/ml/README.md](services/ml/README.md): how detection and forecasting work, model storage
+- [apps/api/README.md](apps/api/README.md): auth, roles, background job modes, endpoint map
+- [apps/worker/README.md](apps/worker/README.md): the pipeline flow and guardrails
+- [apps/web/README.md](apps/web/README.md): the ops console
+- [packages/cloud/README.md](packages/cloud/README.md): cloud adapters, credentials and permissions
+- [infra/terraform/README.md](infra/terraform/README.md): deploying to Google Cloud
+- [docs/STACK_PLAN.md](docs/STACK_PLAN.md): the plan behind the rebuild
+
+## Legacy code
+
+`server/` (Express + Mongoose) and `cloud-function-demo/` (a GCP function used as a demo target) are from the original single-tenant demo. They are not part of the pnpm workspace, and nothing in the monorepo imports them. The old React dashboard (`client/`) and Flask ML service (`ml-service/`) have been removed; they are in git history.
 
 ## License
 

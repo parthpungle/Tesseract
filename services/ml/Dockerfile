@@ -17,9 +17,12 @@ FROM python:3.12-slim
 RUN useradd --system --uid 10001 --no-create-home app
 WORKDIR /app
 COPY --from=build /app/.venv /app/.venv
+# Build version (git SHA): service.version in traces, the Sentry release.
+ARG APP_VERSION=dev
 ENV PATH="/app/.venv/bin:${PATH}" \
     PYTHONUNBUFFERED=1 \
     ENVIRONMENT=production \
+    APP_VERSION=${APP_VERSION} \
     PORT=8080
 USER app
 EXPOSE 8080

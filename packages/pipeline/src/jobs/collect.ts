@@ -2,7 +2,7 @@
  * Collect one cloud account: inventory → metrics → cost samples.
  * Ported from server/src/collectors/* and the first half of scheduler.ts.
  */
-import { DEMO_CREDENTIALS_REF, isBillable, SERVICE_NAMES } from "@tesseract/cloud";
+import { DEMO_CREDENTIALS_REF, isBillable, serviceName } from "@tesseract/cloud";
 import {
   cloudAccounts,
   costSamples,
@@ -138,7 +138,7 @@ export async function collect(ctx: Ctx, orgId: string, accountId: string) {
     const dayStart = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
     const byService = new Map<string, { hourly: number; count: number }>();
     for (const r of billable) {
-      const s = SERVICE_NAMES[r.resourceType as ResourceType];
+      const s = serviceName(adapter.provider, r.resourceType as ResourceType);
       const cur = byService.get(s) ?? { hourly: 0, count: 0 };
       cur.hourly += r.hourlyCost;
       cur.count++;
@@ -151,7 +151,7 @@ export async function collect(ctx: Ctx, orgId: string, accountId: string) {
             time: now,
             orgId,
             cloudAccountId: accountId,
-            service: SERVICE_NAMES[r.resourceType as ResourceType],
+            service: serviceName(adapter.provider, r.resourceType as ResourceType),
             resourceId: ids.get(r.externalId)!,
             cost: r.hourlyCost,
             resourceCount: 1,
