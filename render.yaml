@@ -1,0 +1,58 @@
+# Render Blueprint for the free-tier demo API (docs/DEPLOY_FREE.md).
+# The image comes from GitHub Container Registry; .github/workflows/deploy-free.yml
+# pushes a new one and triggers the deploy hook with its SHA tag.
+#
+# No Redis: WORKER_MODE=embedded runs the pipeline (collect, detect, act) in
+# this process. Values marked `sync: false` are asked for when the Blueprint is
+# created; see the doc for what each one is.
+services:
+  - type: web
+    name: tesseract-api
+    runtime: image
+    image:
+      url: ghcr.io/parthpungle/tesseract-api:latest
+    plan: free
+    region: oregon
+    healthCheckPath: /health
+    envVars:
+      - key: WORKER_MODE
+        value: embedded
+      - key: CLOUD_MODE
+        value: demo
+      - key: AUTH_MODE
+        value: oidc
+      - key: API_DOCS
+        value: "true"
+      - key: LOG_LEVEL
+        value: info
+      # Neon, as the app role (not the owner): Row-Level Security applies to it.
+      - key: DATABASE_URL
+        sync: false
+      # Auth0: https://<tenant>.<region>.auth0.com/ (trailing slash),
+      # .../.well-known/jwks.json, and the API identifier.
+      - key: AUTH_ISSUER
+        sync: false
+      - key: AUTH_JWKS_URL
+        sync: false
+      - key: AUTH_AUDIENCE
+        sync: false
+      # https://<user>-<space>.hf.space and the Space's ML_SERVICE_TOKEN.
+      - key: ML_SERVICE_URL
+        sync: false
+      - key: ML_SERVICE_TOKEN
+        sync: false
+      # https://<project>.pages.dev
+      - key: CORS_ORIGINS
+        sync: false
+      - key: WEB_APP_URL
+        sync: false
+      # https://tesseract-api.onrender.com (or whatever Render assigns)
+      - key: PUBLIC_API_URL
+        sync: false
+      # Optional monitoring; leave empty to turn off.
+      - key: SENTRY_DSN
+        sync: false
+      - key: OTEL_EXPORTER_OTLP_ENDPOINT
+        sync: false
+      - key: OTEL_EXPORTER_OTLP_HEADERS
+        sync: false

@@ -3,6 +3,7 @@ name: Deploy
 # Every push to main runs CI; when the repository has the deploy variables
 # (from the Terraform output `github_variables`), it then ships to Cloud Run:
 # build and push SHA-tagged images, run the migrate job, roll each service.
+# With FREE_DEPLOY=true it also ships the free-tier demo (deploy-free.yml).
 #
 # Repository variables (Settings → Secrets and variables → Actions):
 #   GCP_PROJECT_ID, GCP_REGION, GCP_WIF_PROVIDER, GCP_DEPLOYER_SA,
@@ -23,6 +24,16 @@ permissions:
 jobs:
   ci:
     uses: ./.github/workflows/ci.yml
+
+  # Free-tier live demo (docs/DEPLOY_FREE.md), independent of the GCP deploy.
+  deploy-free:
+    needs: ci
+    if: vars.FREE_DEPLOY == 'true'
+    permissions:
+      contents: read
+      packages: write
+    uses: ./.github/workflows/deploy-free.yml
+    secrets: inherit
 
   deploy:
     needs: ci

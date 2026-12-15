@@ -1,0 +1,156 @@
+name: Deploy (free tier)
+
+# Free-tier hosting for the live demo (see docs/DEPLOY_FREE.md):
+#   api  → image on GitHub Container Registry, migrations on Neon, Render web service
+#   ml   → Hugging Face Space (Docker)
+#   web  → Cloudflare Pages
+# Called from deploy.yml after CI passes, when the repository variable
+# FREE_DEPLOY is "true". Each job skips its last step until its secrets exist,
+# so the first run (before the hosts are set up) still publishes the images.
+#
+# Repository variables: FREE_DEPLOY, API_URL, WEB_PAGES_PROJECT, HF_SPACE,
+#   VITE_OIDC_AUTHORITY, VITE_OIDC_CLIENT_ID, VITE_OIDC_AUDIENCE, APP_DB_ROLE (optional)
+# Repository secrets: NEON_OWNER_DATABASE_URL, RENDER_DEPLOY_HOOK_URL, HF_TOKEN,
+#   CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID
+on:
+  workflow_call:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  api:
+    name: API → Render
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Image name
+        id: image
+        run: echo "name=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/tesseract-api" >> "$GITHUB_OUTPUT"
+
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - uses: docker/setup-buildx-action@v3
+
+      - name: Build and push
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: docker/node.Dockerfile
+          build-args: |
+            APP=api
+            APP_VERSION=${{ github.sha }}
+          tags: ${{ steps.image.outputs.name }}:${{ github.sha }},${{ steps.image.outputs.name }}:latest
+          push: true
+          cache-from: type=gha,scope=api
+
+      # Same commands as the Terraform migrate job, run from the new image.
+      - name: Migrate the database
+        env:
+          DATABASE_URL: ${{ secrets.NEON_OWNER_DATABASE_URL }}
+          APP_DB_ROLE: ${{ vars.APP_DB_ROLE || 'tesseract_app' }}
+          IMAGE: ${{ steps.image.outputs.name }}:${{ github.sha }}
+        run: |
+          if [ -z "$DATABASE_URL" ]; then echo "NEON_OWNER_DATABASE_URL not set; skipping"; exit 0; fi
+          docker run --rm -e DATABASE_URL -e APP_DB_ROLE "$IMAGE" sh -c \
+            'cd /app/packages/db && /app/apps/api/node_modules/.bin/tsx scripts/migrate.ts && /app/apps/api/node_modules/.bin/tsx scripts/grant-app-role.ts'
+
+      - name: Deploy to Render
+        env:
+          HOOK: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
+          IMAGE: ${{ steps.image.outputs.name }}:${{ github.sha }}
+        run: |
+          if [ -z "$HOOK" ]; then echo "RENDER_DEPLOY_HOOK_URL not set; skipping"; exit 0; fi
+          curl -fsS -G "$HOOK" --data-urlencode "imgURL=$IMAGE" > /dev/null
+          echo "Render is deploying $IMAGE"
+
+  ml:
+    name: ML → Hugging Face Space
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+
+      # A Space is a git repo whose README front matter configures it; the
+      # service's own README follows the front matter.
+      - name: Push to the Space
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          HF_SPACE: ${{ vars.HF_SPACE }}
+        run: |
+          if [ -z "$HF_TOKEN" ] || [ -z "$HF_SPACE" ]; then echo "HF_TOKEN or HF_SPACE not set; skipping"; exit 0; fi
+          git clone --depth 1 "https://user:${HF_TOKEN}@huggingface.co/spaces/${HF_SPACE}" space
+          find space -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
+          rsync -a --exclude .venv --exclude __pycache__ --exclude models --exclude .env \
+            --exclude .pytest_cache --exclude .ruff_cache --exclude tests services/ml/ space/
+          {
+            printf -- '---\ntitle: Tesseract ML\nsdk: docker\napp_port: 8080\npinned: false\n---\n\n'
+            cat services/ml/README.md
+          } > space/README.md
+          cd space
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add -A
+          git diff --cached --quiet && { echo "No changes"; exit 0; }
+          git commit -q -m "Deploy ${GITHUB_SHA::7}"
+          git push -q origin HEAD:main
+
+  web:
+    name: Web → Cloudflare Pages
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      PROJECT: ${{ vars.WEB_PAGES_PROJECT || 'tesseract' }}
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - run: corepack enable
+      - run: corepack pnpm install --frozen-lockfile --filter "@tesseract/web..."
+
+      - name: Build
+        env:
+          VITE_API_URL: ${{ vars.API_URL }}
+          VITE_AUTH_MODE: oidc
+          VITE_OIDC_AUTHORITY: ${{ vars.VITE_OIDC_AUTHORITY }}
+          VITE_OIDC_CLIENT_ID: ${{ vars.VITE_OIDC_CLIENT_ID }}
+          VITE_OIDC_AUDIENCE: ${{ vars.VITE_OIDC_AUDIENCE }}
+          # offline_access: renew with refresh tokens, not a hidden iframe.
+          VITE_OIDC_SCOPE: openid profile email offline_access
+        run: corepack pnpm --filter @tesseract/web build
+
+      # Same caching and security headers as docker/nginx.conf. Pages serves
+      # index.html for unknown paths (SPA mode) because there's no 404.html.
+      - name: Headers
+        run: |
+          cat > apps/web/dist/_headers <<'EOF'
+          /*
+            Cache-Control: no-cache
+            X-Content-Type-Options: nosniff
+            Referrer-Policy: strict-origin-when-cross-origin
+            X-Frame-Options: DENY
+          /assets/*
+            ! Cache-Control
+            Cache-Control: public, max-age=31536000, immutable
+          EOF
+
+      - name: Deploy
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "Cloudflare secrets not set; skipping"; exit 0
+          fi
+          npx --yes wrangler@4 pages project create "$PROJECT" --production-branch main 2>/dev/null || true
+          npx --yes wrangler@4 pages deploy apps/web/dist --project-name "$PROJECT" --branch main --commit-hash "$GITHUB_SHA"
