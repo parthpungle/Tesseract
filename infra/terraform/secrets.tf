@@ -61,7 +61,7 @@ locals {
   secret_env = {
     api    = local.backend_secret_env
     worker = local.backend_secret_env
-    ml     = merge(
+    ml = merge(
       { ML_SERVICE_TOKEN = "ml-service-token", MODEL_STORE_KEY = "model-store-key" },
       local.observability_secret_env,
     )

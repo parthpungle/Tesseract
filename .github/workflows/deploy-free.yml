@@ -118,6 +118,8 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version: 22
+          # pnpm comes from corepack in the next step; setup-node would look for it first.
+          package-manager-cache: false
       - run: corepack enable
       - run: corepack pnpm install --frozen-lockfile --filter "@tesseract/web..."
 
