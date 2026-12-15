@@ -2,6 +2,9 @@
  * Simulator: inject a known anomaly into demo data and watch the pipeline
  * detect, explain and act on it. For demos and for checking guardrails.
  */
+
+import { Link } from "@tanstack/react-router";
+import { createColumnHelper } from "@tanstack/react-table";
 import {
   type SimulationEvent,
   useListScenarios,
@@ -9,8 +12,6 @@ import {
   useRunAutoSimulation,
   useTriggerScenario,
 } from "@tesseract/api-client";
-import { Link } from "@tanstack/react-router";
-import { createColumnHelper } from "@tanstack/react-table";
 import { FlaskConical, Play, Shuffle } from "lucide-react";
 import { toast } from "sonner";
 import { Page, PageHeader } from "@/components/app/page";
@@ -19,25 +20,37 @@ import { Button } from "@/components/ui/button";
 import { Card, CardHeader } from "@/components/ui/card";
 import { DataTable } from "@/components/ui/data-table";
 import { EmptyState, ErrorPanel, SkeletonRows } from "@/components/ui/feedback";
-import { ago, count, dateTime, humanize } from "@/lib/format";
 import { invalidatePaths } from "@/lib/api";
+import { ago, count, dateTime, humanize } from "@/lib/format";
 import { useCan } from "@/lib/session";
 
 const col = createColumnHelper<SimulationEvent>();
 const columns = [
-  col.accessor("scenario", { header: "Scenario", cell: (c) => <span className="font-medium">{humanize(c.getValue())}</span> }),
+  col.accessor("scenario", {
+    header: "Scenario",
+    cell: (c) => <span className="font-medium">{humanize(c.getValue())}</span>,
+  }),
   col.accessor((e) => e.resourceName ?? e.resourceExternalId, {
     id: "resource",
     header: "Resource",
     cell: (c) => <span className="num text-xs">{c.getValue()}</span>,
   }),
-  col.accessor("injectedPoints", { header: "Points", cell: (c) => count(c.getValue()), meta: { numeric: true, hideOnMobile: true } }),
+  col.accessor("injectedPoints", {
+    header: "Points",
+    cell: (c) => count(c.getValue()),
+    meta: { numeric: true, hideOnMobile: true },
+  }),
   col.accessor("cloudActionTaken", {
     header: "Cloud action",
-    cell: (c) => (c.getValue() ? <Badge tone="warning">Yes</Badge> : <Badge tone="outline">Data only</Badge>),
+    cell: (c) =>
+      c.getValue() ? <Badge tone="warning">Yes</Badge> : <Badge tone="outline">Data only</Badge>,
     meta: { hideOnMobile: true },
   }),
-  col.accessor("triggeredBy", { header: "By", cell: (c) => humanize(c.getValue()), meta: { hideOnMobile: true } }),
+  col.accessor("triggeredBy", {
+    header: "By",
+    cell: (c) => humanize(c.getValue()),
+    meta: { hideOnMobile: true },
+  }),
   col.accessor("triggeredAt", {
     header: "When",
     cell: (c) => <span title={dateTime(c.getValue())}>{ago(c.getValue())}</span>,

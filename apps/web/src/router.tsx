@@ -3,18 +3,19 @@
  * (filters, tabs, the open detail panel live in the URL, so views can be
  * shared and survive reloads). Pages are code-split.
  */
-import { ResourceType, Severity } from "@tesseract/shared";
+
 import type { QueryClient } from "@tanstack/react-query";
 import {
   createRootRouteWithContext,
   createRoute,
   createRouter,
-  lazyRouteComponent,
   Link,
+  lazyRouteComponent,
   Outlet,
   redirect,
   useRouter,
 } from "@tanstack/react-router";
+import { ResourceType, Severity } from "@tesseract/shared";
 import { useEffect } from "react";
 import { z } from "zod";
 import { AppShell } from "./components/app/app-shell";
@@ -189,7 +190,13 @@ const simulatorRoute = createRoute({
   component: lazyRouteComponent(() => import("./pages/simulator"), "SimulatorPage"),
 });
 
-export const SETTINGS_TABS = ["organization", "members", "invites", "api-keys", "integrations"] as const;
+export const SETTINGS_TABS = [
+  "organization",
+  "members",
+  "invites",
+  "api-keys",
+  "integrations",
+] as const;
 /** Set by the API when Slack's "Add to Slack" flow returns here. */
 export const SLACK_RESULTS = ["connected", "cancelled", "expired", "error"] as const;
 const settingsRoute = createRoute({

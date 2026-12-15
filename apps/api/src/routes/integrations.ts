@@ -194,13 +194,14 @@ export const integrationsRoutes: FastifyPluginAsyncZod<{ db: Database }> = async
         tags: ["integrations"],
         operationId: "startSlackInstall",
         description:
-          "A Slack \"Add to Slack\" URL for this organization. Open it in the browser; Slack sends the admin back to /integrations/slack/oauth/callback, which stores the workspace and returns to the web app.",
+          'A Slack "Add to Slack" URL for this organization. Open it in the browser; Slack sends the admin back to /integrations/slack/oauth/callback, which stores the workspace and returns to the web app.',
         response: { 200: z.object({ url: z.string() }), 503: ErrorResponse, ...errors },
       },
     },
     async (req) => {
       if (!s.slack) throw new HttpError(503, "Slack isn't configured on this server");
-      if (req.principal.kind !== "user") throw new Error("unreachable: API keys can't manage integrations");
+      if (req.principal.kind !== "user")
+        throw new Error("unreachable: API keys can't manage integrations");
       const state = s.secrets.sign(
         { orgId: req.orgId, userId: req.principal.userId },
         SLACK_STATE_TTL_MS,
@@ -294,7 +295,8 @@ export const integrationsRoutes: FastifyPluginAsyncZod<{ db: Database }> = async
     },
     async (req, reply) => {
       if (!s.teams) throw new HttpError(503, "Teams isn't configured on this server");
-      if (req.principal.kind !== "user") throw new Error("unreachable: API keys can't manage integrations");
+      if (req.principal.kind !== "user")
+        throw new Error("unreachable: API keys can't manage integrations");
       const code = generateLinkCode();
       const expiresAt = new Date(Date.now() + LINK_CODE_TTL_MS);
       // Not under RLS (looked up by hash from Teams), so plain db access.
@@ -486,7 +488,8 @@ export const slackRedirectUri = (publicApiUrl: string) =>
   `${publicApiUrl}/integrations/slack/oauth/callback`;
 
 const SLACK_HINTS: Record<string, string> = {
-  channel_not_found: "Slack can't find that channel. For a private channel, invite the Tesseract app to it first.",
+  channel_not_found:
+    "Slack can't find that channel. For a private channel, invite the Tesseract app to it first.",
   not_in_channel: "Invite the Tesseract app to that channel first.",
   is_archived: "That channel is archived.",
   invalid_auth: "The workspace connection is no longer valid. Reconnect Slack.",
@@ -502,4 +505,3 @@ function upstreamError(err: unknown) {
   }
   return new HttpError(502, err instanceof Error ? err.message : String(err));
 }
-

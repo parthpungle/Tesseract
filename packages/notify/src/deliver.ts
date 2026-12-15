@@ -53,7 +53,12 @@ export async function redeliver(
     case "slack": {
       if (!s.slack) throw new NotConfiguredError("Slack");
       const i = ref.lastIndexOf(":");
-      await s.slack.client.updateMessage(t.botToken, ref.slice(0, i), ref.slice(i + 1), slackMessage(n));
+      await s.slack.client.updateMessage(
+        t.botToken,
+        ref.slice(0, i),
+        ref.slice(i + 1),
+        slackMessage(n),
+      );
       return true;
     }
     case "teams": {

@@ -9,7 +9,13 @@ export function CopyField({ value, label }: { value: string; label: string }) {
   const [copied, setCopied] = useState(false);
   return (
     <div className="flex gap-2">
-      <Input readOnly value={value} aria-label={label} className="num text-xs" onFocus={(e) => e.target.select()} />
+      <Input
+        readOnly
+        value={value}
+        aria-label={label}
+        className="num text-xs"
+        onFocus={(e) => e.target.select()}
+      />
       <Button
         type="button"
         variant="outline"
@@ -62,7 +68,11 @@ export function ConfirmButton({
             <DialogClose asChild>
               <Button variant="ghost">Cancel</Button>
             </DialogClose>
-            <Button variant="danger" loading={pending} onClick={() => onConfirm(() => setOpen(false))}>
+            <Button
+              variant="danger"
+              loading={pending}
+              onClick={() => onConfirm(() => setOpen(false))}
+            >
               {confirm}
             </Button>
           </>

@@ -54,14 +54,21 @@ function ChartTooltip({
   return (
     <div className="rounded-md border border-border bg-surface px-2.5 py-2 text-xs">
       {label !== undefined ? (
-        <div className="mb-1 text-muted-foreground">{labelFormat ? labelFormat(String(label)) : String(label)}</div>
+        <div className="mb-1 text-muted-foreground">
+          {labelFormat ? labelFormat(String(label)) : String(label)}
+        </div>
       ) : null}
       <div className="grid gap-0.5">
         {payload
-          .filter((p) => p.value !== null && p.value !== undefined && !String(p.dataKey).startsWith("_"))
+          .filter(
+            (p) => p.value !== null && p.value !== undefined && !String(p.dataKey).startsWith("_"),
+          )
           .map((p) => (
             <div key={String(p.dataKey)} className="flex items-center gap-2">
-              <span className="size-2 rounded-full" style={{ background: p.color ?? p.payload?.fill }} />
+              <span
+                className="size-2 rounded-full"
+                style={{ background: p.color ?? p.payload?.fill }}
+              />
               <span className="flex-1">{String(p.name)}</span>
               <span className="num font-medium">{format(Number(p.value))}</span>
             </div>
@@ -124,9 +131,21 @@ export function TimeAreaChart({
             axisLine={false}
             minTickGap={32}
           />
-          <YAxis tickFormatter={axisFormat ?? format} tick={tick} tickLine={false} axisLine={false} width="auto" />
+          <YAxis
+            tickFormatter={axisFormat ?? format}
+            tick={tick}
+            tickLine={false}
+            axisLine={false}
+            width="auto"
+          />
           <Tooltip
-            content={(p) => <ChartTooltip {...tip(p as TipProps)} format={format} labelFormat={(l) => xFormat(Number(l))} />}
+            content={(p) => (
+              <ChartTooltip
+                {...tip(p as TipProps)}
+                format={format}
+                labelFormat={(l) => xFormat(Number(l))}
+              />
+            )}
             cursor={{ stroke: "var(--border-strong)" }}
           />
           {band ? (
@@ -204,7 +223,14 @@ export function BarsChart({
       <ResponsiveContainer width="100%" height="100%">
         <BarChart data={data} margin={{ top: 8, right: 8, bottom: 0, left: 0 }}>
           <CartesianGrid stroke="var(--border)" strokeDasharray="3 3" vertical={false} />
-          <XAxis dataKey={xKey} tickFormatter={xFormat} tick={tick} tickLine={false} axisLine={false} minTickGap={16} />
+          <XAxis
+            dataKey={xKey}
+            tickFormatter={xFormat}
+            tick={tick}
+            tickLine={false}
+            axisLine={false}
+            minTickGap={16}
+          />
           <YAxis
             tickFormatter={axisFormat ?? format}
             tick={tick}
@@ -214,7 +240,9 @@ export function BarsChart({
             allowDecimals={!integer}
           />
           <Tooltip
-            content={(p) => <ChartTooltip {...tip(p as TipProps)} format={format} labelFormat={xFormat} />}
+            content={(p) => (
+              <ChartTooltip {...tip(p as TipProps)} format={format} labelFormat={xFormat} />
+            )}
             cursor={{ fill: "var(--surface-muted)" }}
           />
           {series.map((s, i) => (
@@ -271,7 +299,9 @@ export function DonutChart({
           </PieChart>
         </ResponsiveContainer>
         {center ? (
-          <div className="pointer-events-none absolute inset-0 grid place-items-center text-center">{center}</div>
+          <div className="pointer-events-none absolute inset-0 grid place-items-center text-center">
+            {center}
+          </div>
         ) : null}
       </div>
       <ul className="grid w-full gap-1.5 text-sm">
@@ -279,7 +309,9 @@ export function DonutChart({
           <li key={d.label} className="flex items-center gap-2">
             <span className="size-2.5 shrink-0 rounded-sm" style={{ background: chartColor(i) }} />
             <span className="flex-1 truncate">{d.label}</span>
-            <span className="num text-muted-foreground">{total > 0 ? `${Math.round((d.value / total) * 100)}%` : ""}</span>
+            <span className="num text-muted-foreground">
+              {total > 0 ? `${Math.round((d.value / total) * 100)}%` : ""}
+            </span>
             <span className="num w-24 text-right">{format(d.value)}</span>
           </li>
         ))}
@@ -289,15 +321,32 @@ export function DonutChart({
 }
 
 /** Tiny trend line for KPI cards. Decorative: the card states the value. */
-export function Sparkline({ values, tone = "accent", className }: { values: number[]; tone?: "accent" | "danger" | "success"; className?: string }) {
+export function Sparkline({
+  values,
+  tone = "accent",
+  className,
+}: {
+  values: number[];
+  tone?: "accent" | "danger" | "success";
+  className?: string;
+}) {
   if (values.length < 2) return null;
-  const color = tone === "danger" ? "var(--danger)" : tone === "success" ? "var(--success)" : "var(--accent)";
+  const color =
+    tone === "danger" ? "var(--danger)" : tone === "success" ? "var(--success)" : "var(--accent)";
   const data = values.map((v, i) => ({ i, v }));
   return (
     <div className={cn("h-8 w-24", className)} aria-hidden>
       <ResponsiveContainer width="100%" height="100%">
         <AreaChart data={data} margin={{ top: 2, right: 0, bottom: 2, left: 0 }}>
-          <Area dataKey="v" stroke={color} fill={color} fillOpacity={0.12} strokeWidth={1.5} type="monotone" isAnimationActive={false} />
+          <Area
+            dataKey="v"
+            stroke={color}
+            fill={color}
+            fillOpacity={0.12}
+            strokeWidth={1.5}
+            type="monotone"
+            isAnimationActive={false}
+          />
         </AreaChart>
       </ResponsiveContainer>
     </div>

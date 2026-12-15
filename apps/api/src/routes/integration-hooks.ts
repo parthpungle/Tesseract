@@ -125,7 +125,10 @@ export const integrationHooks: FastifyPluginAsyncZod<{ db: Database }> = async (
 
       let install: Awaited<ReturnType<typeof s.slack.client.exchangeCode>>;
       try {
-        install = await s.slack.client.exchangeCode(req.query.code, slackRedirectUri(s.publicApiUrl));
+        install = await s.slack.client.exchangeCode(
+          req.query.code,
+          slackRedirectUri(s.publicApiUrl),
+        );
       } catch (err) {
         req.log.warn({ err: String(err) }, "Slack OAuth exchange failed");
         return back("error");

@@ -4,6 +4,7 @@
  * Members can see the setup; admins change it.
  */
 import { zodResolver } from "@hookform/resolvers/zod";
+import { createColumnHelper } from "@tanstack/react-table";
 import {
   type Integration,
   type IntegrationsOverview,
@@ -19,7 +20,6 @@ import {
   useUpdateNotificationChannel,
 } from "@tesseract/api-client";
 import { NotificationEvent, Severity } from "@tesseract/shared";
-import { createColumnHelper } from "@tanstack/react-table";
 import {
   BellRing,
   Link2,
@@ -74,7 +74,8 @@ const KIND: Record<NotificationChannel["kind"], { label: string; icon: LucideIco
 
 export function IntegrationsTab() {
   const overview = useGetIntegrations();
-  if (overview.error) return <ErrorPanel error={overview.error} onRetry={() => void overview.refetch()} />;
+  if (overview.error)
+    return <ErrorPanel error={overview.error} onRetry={() => void overview.refetch()} />;
   if (overview.isPending) {
     return (
       <Card>
@@ -109,7 +110,11 @@ function ConnectionsCard({ data }: { data: IntegrationsOverview }) {
           available={data.slack.available}
           reason={data.slack.reason}
           connected={slack}
-          action={canManage && data.slack.available ? <ConnectSlackButton again={slack.length > 0} /> : null}
+          action={
+            canManage && data.slack.available ? (
+              <ConnectSlackButton again={slack.length > 0} />
+            ) : null
+          }
           canManage={canManage}
           blurb="Post to channels in your workspace, with Approve and Reject buttons."
         />
@@ -190,7 +195,9 @@ function ConnectionRow(props: {
             <Badge tone="outline">Not connected</Badge>
           )}
         </div>
-        <p className="text-xs text-muted-foreground">{props.available ? props.blurb : props.reason}</p>
+        <p className="text-xs text-muted-foreground">
+          {props.available ? props.blurb : props.reason}
+        </p>
         {props.connected.length ? (
           <ul className="mt-2 grid gap-1">
             {props.connected.map((i) => (
@@ -226,7 +233,12 @@ function ConnectSlackButton({ again }: { again: boolean }) {
     mutation: { onSuccess: ({ url }) => window.location.assign(url) },
   });
   return (
-    <Button size="sm" variant={again ? "outline" : "primary"} loading={start.isPending} onClick={() => start.mutate()}>
+    <Button
+      size="sm"
+      variant={again ? "outline" : "primary"}
+      loading={start.isPending}
+      onClick={() => start.mutate()}
+    >
       <SlackIcon /> {again ? "Add another workspace" : "Connect Slack"}
     </Button>
   );
@@ -314,7 +326,8 @@ function ChannelsCard({ data }: { data: IntegrationsOverview }) {
     },
   });
   const canAdd =
-    data.email.available || (data.slack.available && data.integrations.some((i) => i.kind === "slack"));
+    data.email.available ||
+    (data.slack.available && data.integrations.some((i) => i.kind === "slack"));
 
   const columns = [
     col.accessor("name", {
@@ -327,7 +340,9 @@ function ChannelsCard({ data }: { data: IntegrationsOverview }) {
             <div className="min-w-0">
               <div className="truncate font-medium">{c.getValue()}</div>
               {c.row.original.kind !== "teams" && c.row.original.target !== c.getValue() ? (
-                <div className="num truncate text-xs text-muted-foreground">{c.row.original.target}</div>
+                <div className="num truncate text-xs text-muted-foreground">
+                  {c.row.original.target}
+                </div>
               ) : null}
             </div>
           </div>
@@ -425,7 +440,9 @@ function DeliveryStatus({ channel }: { channel: NotificationChannel }) {
       </Tooltip>
     );
   }
-  return <span className="whitespace-nowrap text-xs text-muted-foreground">Sent {ago(last.at)}</span>;
+  return (
+    <span className="whitespace-nowrap text-xs text-muted-foreground">Sent {ago(last.at)}</span>
+  );
 }
 
 // ─── Add / edit ───────────────────────────────────────────────────────────────
@@ -451,10 +468,18 @@ const ChannelForm = z
   });
 type ChannelValues = z.infer<typeof ChannelForm>;
 
-function ChannelDialog({ data, channel }: { data: IntegrationsOverview; channel?: NotificationChannel }) {
+function ChannelDialog({
+  data,
+  channel,
+}: {
+  data: IntegrationsOverview;
+  channel?: NotificationChannel;
+}) {
   const editing = Boolean(channel);
   const [open, setOpen] = useState(false);
-  const slackWorkspaces = data.slack.available ? data.integrations.filter((i) => i.kind === "slack") : [];
+  const slackWorkspaces = data.slack.available
+    ? data.integrations.filter((i) => i.kind === "slack")
+    : [];
   const defaults = (): ChannelValues => ({
     kind: slackWorkspaces.length ? "slack" : "email",
     integrationId: slackWorkspaces[0]?.id ?? "",
@@ -465,7 +490,10 @@ function ChannelDialog({ data, channel }: { data: IntegrationsOverview; channel?
     minSeverity: channel?.minSeverity ?? "medium",
     enabled: channel?.enabled ?? true,
   });
-  const form = useForm<ChannelValues>({ resolver: zodResolver(ChannelForm), defaultValues: defaults() });
+  const form = useForm<ChannelValues>({
+    resolver: zodResolver(ChannelForm),
+    defaultValues: defaults(),
+  });
   const kind = form.watch("kind");
   const integrationId = form.watch("integrationId");
   const channels = useListSlackChannels(integrationId, {
@@ -476,8 +504,12 @@ function ChannelDialog({ data, channel }: { data: IntegrationsOverview; channel?
     refresh();
     setOpen(false);
   };
-  const create = useCreateNotificationChannel({ mutation: { onSuccess: () => onDone("Channel added") } });
-  const update = useUpdateNotificationChannel({ mutation: { onSuccess: () => onDone("Channel updated") } });
+  const create = useCreateNotificationChannel({
+    mutation: { onSuccess: () => onDone("Channel added") },
+  });
+  const update = useUpdateNotificationChannel({
+    mutation: { onSuccess: () => onDone("Channel updated") },
+  });
   const e = form.formState.errors;
 
   const submit = form.handleSubmit((v) => {
@@ -583,7 +615,9 @@ function ChannelDialog({ data, channel }: { data: IntegrationsOverview; channel?
                         aria-invalid={Boolean(e.slackChannel)}
                         {...form.register("slackChannel")}
                       >
-                        <option value="">{channels.isPending ? "Loading channels…" : "Pick a channel"}</option>
+                        <option value="">
+                          {channels.isPending ? "Loading channels…" : "Pick a channel"}
+                        </option>
                         {(channels.data?.data ?? []).map((c) => (
                           <option key={c.id} value={c.id}>
                             #{c.name}
@@ -594,7 +628,12 @@ function ChannelDialog({ data, channel }: { data: IntegrationsOverview; channel?
                   </Field>
                 </>
               ) : (
-                <Field label="Email address" htmlFor="ch-email" hint="A person or a team list." error={e.email?.message}>
+                <Field
+                  label="Email address"
+                  htmlFor="ch-email"
+                  hint="A person or a team list."
+                  error={e.email?.message}
+                >
                   <Input
                     id="ch-email"
                     type="email"
@@ -607,7 +646,11 @@ function ChannelDialog({ data, channel }: { data: IntegrationsOverview; channel?
             </>
           ) : null}
 
-          <Field label="Name" htmlFor="ch-name" hint={editing ? undefined : "Optional. Defaults to the channel or address."}>
+          <Field
+            label="Name"
+            htmlFor="ch-name"
+            hint={editing ? undefined : "Optional. Defaults to the channel or address."}
+          >
             <Input id="ch-name" {...form.register("name")} />
           </Field>
 
@@ -649,11 +692,17 @@ function ChannelDialog({ data, channel }: { data: IntegrationsOverview; channel?
           </Field>
 
           <label className="flex items-center gap-2 text-sm">
-            <input type="checkbox" className="size-4 accent-[var(--color-accent)]" {...form.register("enabled")} />
+            <input
+              type="checkbox"
+              className="size-4 accent-[var(--color-accent)]"
+              {...form.register("enabled")}
+            />
             Enabled
           </label>
 
-          {create.error || update.error ? <ErrorPanel error={(create.error ?? update.error)!} className="m-0" /> : null}
+          {create.error || update.error ? (
+            <ErrorPanel error={(create.error ?? update.error)!} className="m-0" />
+          ) : null}
 
           <div className="flex justify-end gap-2">
             <DialogClose asChild>

@@ -1,5 +1,9 @@
 import { costSamples, resources } from "@tesseract/db";
-import { generateForecast, type ForecastPoint as HourlyForecast, summarizeForecast } from "@tesseract/intelligence";
+import {
+  generateForecast,
+  type ForecastPoint as HourlyForecast,
+  summarizeForecast,
+} from "@tesseract/intelligence";
 import { and, desc, eq, gt, isNotNull, isNull, max, sql } from "drizzle-orm";
 import type { FastifyInstance } from "fastify";
 import type { FastifyPluginAsyncZod } from "fastify-type-provider-zod";
@@ -294,7 +298,10 @@ async function mlForecast(app: FastifyInstance, series: Array<{ ds: Date; y: num
     }));
     return summarizeForecast(series, points, res.method);
   } catch (err) {
-    app.log.debug({ err: err instanceof Error ? err.message : String(err) }, "ML forecast unavailable");
+    app.log.debug(
+      { err: err instanceof Error ? err.message : String(err) },
+      "ML forecast unavailable",
+    );
     return null;
   }
 }

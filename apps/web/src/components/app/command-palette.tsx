@@ -2,8 +2,9 @@
  * ⌘K / Ctrl+K: jump to any page, resource or pending approval, run a scan,
  * switch organization or theme.
  */
-import { useListActions, useListResources, useTriggerScan } from "@tesseract/api-client";
+
 import { useNavigate } from "@tanstack/react-router";
+import { useListActions, useListResources, useTriggerScan } from "@tesseract/api-client";
 import { Command } from "cmdk";
 import { BadgeCheck, Boxes, Building2, Moon, Radar, Sun } from "lucide-react";
 import { useTheme } from "next-themes";
@@ -90,7 +91,9 @@ export function CommandPalette() {
                       value={`approve ${a.actionType} ${a.resource.name ?? ""} ${a.resource.externalId}`}
                       icon={<BadgeCheck />}
                       onSelect={() =>
-                        run(() => navigate({ to: "/actions", search: { tab: "pending", id: a.id } }))
+                        run(() =>
+                          navigate({ to: "/actions", search: { tab: "pending", id: a.id } }),
+                        )
                       }
                       hint={money(a.savingsMonthlyProjected)}
                     >
@@ -102,7 +105,11 @@ export function CommandPalette() {
 
               <Group heading="Actions">
                 {ability.can("trigger", "Scan") ? (
-                  <Item value="run scan now collect" icon={<Radar />} onSelect={() => run(() => scan.mutate())}>
+                  <Item
+                    value="run scan now collect"
+                    icon={<Radar />}
+                    onSelect={() => run(() => scan.mutate())}
+                  >
                     Run a scan now
                   </Item>
                 ) : null}
@@ -134,7 +141,9 @@ export function CommandPalette() {
                       key={r.id}
                       value={`resource ${r.name ?? ""} ${r.externalId} ${r.resourceType}`}
                       icon={<Boxes />}
-                      onSelect={() => run(() => navigate({ to: "/resources", search: { id: r.id } }))}
+                      onSelect={() =>
+                        run(() => navigate({ to: "/resources", search: { id: r.id } }))
+                      }
                       hint={humanize(r.resourceType)}
                     >
                       {r.name ?? r.externalId}

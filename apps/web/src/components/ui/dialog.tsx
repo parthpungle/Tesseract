@@ -92,7 +92,9 @@ export function Sheet({
         >
           <div className="border-b border-border px-5 py-4 pr-12">
             <D.Title className="text-base font-semibold">{title}</D.Title>
-            <D.Description className={description ? "mt-1 text-sm text-muted-foreground" : "sr-only"}>
+            <D.Description
+              className={description ? "mt-1 text-sm text-muted-foreground" : "sr-only"}
+            >
               {description ?? title}
             </D.Description>
           </div>

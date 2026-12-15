@@ -1,4 +1,6 @@
 /** Cost analytics: rate by resource type, forecast, by service, daily and by label. */
+
+import { useNavigate, useSearch } from "@tanstack/react-router";
 import {
   useGetCostByLabel,
   useGetCostByService,
@@ -7,14 +9,22 @@ import {
   useGetDailyCost,
   useGetDashboardSummary,
 } from "@tesseract/api-client";
-import { useNavigate, useSearch } from "@tanstack/react-router";
 import { useMemo } from "react";
 import { Page, PageHeader } from "@/components/app/page";
 import { BarsChart, DonutChart, TimeAreaChart } from "@/components/charts";
 import { Kpi } from "@/components/kpi";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { EmptyState, ErrorPanel, Skeleton } from "@/components/ui/feedback";
-import { count, humanize, money, moneyRate, percent, rateTick, shortDate, timeTick } from "@/lib/format";
+import {
+  count,
+  humanize,
+  money,
+  moneyRate,
+  percent,
+  rateTick,
+  shortDate,
+  timeTick,
+} from "@/lib/format";
 import { cn } from "@/lib/utils";
 
 const RANGES = [
@@ -24,7 +34,12 @@ const RANGES = [
 ] as const;
 
 /** Rows of (key, series, value) → one object per key with a column per series. */
-function pivot<T>(rows: T[], key: (r: T) => string | number, series: (r: T) => string, value: (r: T) => number) {
+function pivot<T>(
+  rows: T[],
+  key: (r: T) => string | number,
+  series: (r: T) => string,
+  value: (r: T) => number,
+) {
   const out = new Map<string | number, Record<string, unknown>>();
   const names = new Set<string>();
   for (const r of rows) {
@@ -48,7 +63,12 @@ export function CostsPage() {
   const trend = useGetCostTrend({ hours });
 
   const byType = useMemo(() => {
-    const p = pivot(trend.data?.data ?? [], (r) => Date.parse(r.bucket), (r) => r.resourceType, (r) => r.hourlyCost);
+    const p = pivot(
+      trend.data?.data ?? [],
+      (r) => Date.parse(r.bucket),
+      (r) => r.resourceType,
+      (r) => r.hourlyCost,
+    );
     return { data: p.data.sort((a, b) => (a.k as number) - (b.k as number)), series: p.series };
   }, [trend.data]);
 
@@ -75,7 +95,12 @@ export function CostsPage() {
                 key={r.hours}
                 type="button"
                 aria-pressed={hours === r.hours}
-                onClick={() => void navigate({ search: { hours: r.hours === 72 ? undefined : r.hours }, replace: true })}
+                onClick={() =>
+                  void navigate({
+                    search: { hours: r.hours === 72 ? undefined : r.hours },
+                    replace: true,
+                  })
+                }
                 className={cn(
                   "rounded-sm px-2.5 py-1 text-xs font-medium text-muted-foreground hover:text-foreground",
                   hours === r.hours && "bg-surface-muted text-foreground",
@@ -95,8 +120,18 @@ export function CostsPage() {
           value={moneyRate(summary.data?.currentHourlyCost)}
           hint={`${count(summary.data?.activeResources)} active resources`}
         />
-        <Kpi label="Next 24h" loading={forecast.isPending} value={money(f?.next24hCost)} hint="forecast" />
-        <Kpi label="Next 7 days" loading={forecast.isPending} value={money(f?.next7dCost)} hint="forecast" />
+        <Kpi
+          label="Next 24h"
+          loading={forecast.isPending}
+          value={money(f?.next24hCost)}
+          hint="forecast"
+        />
+        <Kpi
+          label="Next 7 days"
+          loading={forecast.isPending}
+          value={money(f?.next7dCost)}
+          hint="forecast"
+        />
         <Kpi
           label="Month-end"
           loading={forecast.isPending}
@@ -174,7 +209,9 @@ export function CostsPage() {
 
 function ByServiceCard() {
   const q = useGetCostByService();
-  const data = (q.data?.data ?? []).map((d) => ({ label: d.service, value: d.total })).sort((a, b) => b.value - a.value);
+  const data = (q.data?.data ?? [])
+    .map((d) => ({ label: d.service, value: d.total }))
+    .sort((a, b) => b.value - a.value);
   const total = data.reduce((s, d) => s + d.value, 0);
   return (
     <Card>
@@ -207,8 +244,16 @@ function ByServiceCard() {
 function DailyCard({ className }: { className?: string }) {
   const q = useGetDailyCost();
   const p = useMemo(() => {
-    const out = pivot(q.data?.data ?? [], (r) => r.day, (r) => r.service, (r) => r.cost);
-    return { data: out.data.sort((a, b) => String(a.k).localeCompare(String(b.k))), series: out.series };
+    const out = pivot(
+      q.data?.data ?? [],
+      (r) => r.day,
+      (r) => r.service,
+      (r) => r.cost,
+    );
+    return {
+      data: out.data.sort((a, b) => String(a.k).localeCompare(String(b.k))),
+      series: out.series,
+    };
   }, [q.data]);
   return (
     <Card className={className}>
@@ -242,7 +287,10 @@ function ByLabelCard() {
   const max = rows[0]?.monthlyCost ?? 0;
   return (
     <Card className="mt-4">
-      <CardHeader title="By label" description="Monthly run rate grouped by resource label. Unlabelled spend can't be charged back." />
+      <CardHeader
+        title="By label"
+        description="Monthly run rate grouped by resource label. Unlabelled spend can't be charged back."
+      />
       {q.error ? (
         <ErrorPanel error={q.error} />
       ) : q.isPending ? (
@@ -274,7 +322,10 @@ function ByLabelCard() {
                 <td className="num px-4 py-[var(--row-y)] text-right">{count(r.count)}</td>
                 <td className="num px-4 py-[var(--row-y)] text-right">{money(r.monthlyCost)}</td>
                 <td className="hidden px-4 py-[var(--row-y)] md:table-cell" aria-hidden>
-                  <div className="h-1.5 rounded-full bg-chart-1" style={{ width: `${max ? (r.monthlyCost / max) * 100 : 0}%` }} />
+                  <div
+                    className="h-1.5 rounded-full bg-chart-1"
+                    style={{ width: `${max ? (r.monthlyCost / max) * 100 : 0}%` }}
+                  />
                 </td>
               </tr>
             ))}

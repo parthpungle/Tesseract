@@ -45,7 +45,11 @@ export function MenuSeparator() {
 }
 
 export const MenuRadioGroup = M.RadioGroup;
-export function MenuRadioItem({ className, children, ...props }: ComponentProps<typeof M.RadioItem>) {
+export function MenuRadioItem({
+  className,
+  children,
+  ...props
+}: ComponentProps<typeof M.RadioItem>) {
   return (
     <M.RadioItem
       className={cn(

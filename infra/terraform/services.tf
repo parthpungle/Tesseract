@@ -79,7 +79,9 @@ resource "google_cloud_run_v2_service" "ml" {
       }
 
       dynamic "env" {
-        for_each = local.plain_env.ml
+        # Not local.plain_env.ml: that map also holds api_env, which needs this
+        # service's URL, so Terraform would see a cycle.
+        for_each = local.ml_env
         content {
           name  = env.key
           value = env.value

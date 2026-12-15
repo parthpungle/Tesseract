@@ -1,4 +1,4 @@
-import { exportJWK, generateKeyPair, SignJWT, createLocalJWKSet } from "jose";
+import { createLocalJWKSet, exportJWK, generateKeyPair, SignJWT } from "jose";
 import { describe, expect, it, vi } from "vitest";
 import { createNotifyServices, NotifyEnv } from "./config";
 import { renderInviteEmail, renderNoticeEmail } from "./email";
@@ -134,7 +134,13 @@ describe("notices", () => {
     expect(budgetSeverity(100)).toBe("critical");
     const n = budgetNotice({
       appUrl: "https://app.example.com",
-      budget: { name: "Compute", threshold: 100, percentUsed: 104, currentSpend: 1040, monthlyLimit: 1000 },
+      budget: {
+        name: "Compute",
+        threshold: 100,
+        percentUsed: 104,
+        currentSpend: 1040,
+        monthlyLimit: 1000,
+      },
     });
     expect(n.title).toBe("Budget exceeded: Compute");
   });
@@ -148,12 +154,52 @@ describe("Slack", () => {
     const ts = "1531420618";
     const now = 1531420618_000;
     const sig = slackSignature(secret, ts, body);
-    expect(verifySlackSignature({ signingSecret: secret, timestamp: ts, signature: sig, rawBody: body, now })).toBe(true);
-    expect(verifySlackSignature({ signingSecret: secret, timestamp: ts, signature: sig, rawBody: `${body}x`, now })).toBe(false);
-    expect(verifySlackSignature({ signingSecret: "other", timestamp: ts, signature: sig, rawBody: body, now })).toBe(false);
+    expect(
+      verifySlackSignature({
+        signingSecret: secret,
+        timestamp: ts,
+        signature: sig,
+        rawBody: body,
+        now,
+      }),
+    ).toBe(true);
+    expect(
+      verifySlackSignature({
+        signingSecret: secret,
+        timestamp: ts,
+        signature: sig,
+        rawBody: `${body}x`,
+        now,
+      }),
+    ).toBe(false);
+    expect(
+      verifySlackSignature({
+        signingSecret: "other",
+        timestamp: ts,
+        signature: sig,
+        rawBody: body,
+        now,
+      }),
+    ).toBe(false);
     // Replayed six minutes later.
-    expect(verifySlackSignature({ signingSecret: secret, timestamp: ts, signature: sig, rawBody: body, now: now + 360_000 })).toBe(false);
-    expect(verifySlackSignature({ signingSecret: secret, timestamp: undefined, signature: sig, rawBody: body, now })).toBe(false);
+    expect(
+      verifySlackSignature({
+        signingSecret: secret,
+        timestamp: ts,
+        signature: sig,
+        rawBody: body,
+        now: now + 360_000,
+      }),
+    ).toBe(false);
+    expect(
+      verifySlackSignature({
+        signingSecret: secret,
+        timestamp: undefined,
+        signature: sig,
+        rawBody: body,
+        now,
+      }),
+    ).toBe(false);
   });
 
   it("renders approve/reject with confirmations and escapes mrkdwn", () => {
@@ -206,9 +252,16 @@ describe("Slack", () => {
       }
       return Response.json({ ok: true, ts: "1.2", channel: body.get("channel") });
     });
-    const client = new SlackClient({ clientId: "id", clientSecret: "s", fetch: fetchMock as typeof fetch });
+    const client = new SlackClient({
+      clientId: "id",
+      clientSecret: "s",
+      fetch: fetchMock as typeof fetch,
+    });
     const msg = slackMessage(pending());
-    await expect(client.postMessage("xoxb-1", "C1", msg)).resolves.toEqual({ ts: "1.2", channel: "C1" });
+    await expect(client.postMessage("xoxb-1", "C1", msg)).resolves.toEqual({
+      ts: "1.2",
+      channel: "C1",
+    });
     const [url, init] = fetchMock.mock.calls[0]!;
     expect(url).toBe("https://slack.com/api/chat.postMessage");
     expect((init!.headers as Record<string, string>).authorization).toBe("Bearer xoxb-1");
@@ -224,8 +277,14 @@ describe("Slack", () => {
 
 describe("Teams", () => {
   it("renders Action.Execute buttons while pending", () => {
-    const card = teamsCard(pending()) as { actions: { type: string; verb?: string; data?: unknown }[] };
-    expect(card.actions.map((a) => a.verb ?? a.type)).toEqual(["approve", "reject", "Action.OpenUrl"]);
+    const card = teamsCard(pending()) as {
+      actions: { type: string; verb?: string; data?: unknown }[];
+    };
+    expect(card.actions.map((a) => a.verb ?? a.type)).toEqual([
+      "approve",
+      "reject",
+      "Action.OpenUrl",
+    ]);
     expect(card.actions[0]!.data).toEqual({ orgId: ORG, actionId: ACTION });
   });
 
@@ -239,10 +298,19 @@ describe("Teams", () => {
       channelId: "msteams",
       from: { id: "29:1" },
       conversation: { id: "19:abc@thread.tacv2;messageid=123" },
-      channelData: { channel: { id: "19:abc@thread.tacv2", name: "FinOps" }, team: { id: "t", name: "Platform" } },
-      value: { action: { type: "Action.Execute", verb: "reject", data: { orgId: ORG, actionId: ACTION } } },
+      channelData: {
+        channel: { id: "19:abc@thread.tacv2", name: "FinOps" },
+        team: { id: "t", name: "Platform" },
+      },
+      value: {
+        action: { type: "Action.Execute", verb: "reject", data: { orgId: ORG, actionId: ACTION } },
+      },
     });
-    expect(parseTeamsDecision(activity)).toEqual({ decision: "reject", orgId: ORG, actionId: ACTION });
+    expect(parseTeamsDecision(activity)).toEqual({
+      decision: "reject",
+      orgId: ORG,
+      actionId: ACTION,
+    });
     expect(conversationOf(activity)).toMatchObject({
       conversationId: "19:abc@thread.tacv2",
       name: "Platform › FinOps",
@@ -260,7 +328,11 @@ describe("Teams", () => {
     const { publicKey, privateKey } = await generateKeyPair("RS256");
     const jwk = { ...(await exportJWK(publicKey)), kid: "k1", alg: "RS256" };
     const verify = botFrameworkVerifier("app-id", createLocalJWKSet({ keys: [jwk] }));
-    const sign = (claims: Record<string, unknown>, aud = "app-id", iss = "https://api.botframework.com") =>
+    const sign = (
+      claims: Record<string, unknown>,
+      aud = "app-id",
+      iss = "https://api.botframework.com",
+    ) =>
       new SignJWT(claims)
         .setProtectedHeader({ alg: "RS256", kid: "k1" })
         .setIssuer(iss)
@@ -270,9 +342,13 @@ describe("Teams", () => {
         .sign(privateKey);
     const url = "https://smba.trafficmanager.net/amer/";
     await expect(verify(`Bearer ${await sign({ serviceurl: url })}`, url)).resolves.toBeUndefined();
-    await expect(verify(`Bearer ${await sign({ serviceurl: url })}`, "https://smba.trafficmanager.net/emea/")).rejects.toThrow();
+    await expect(
+      verify(`Bearer ${await sign({ serviceurl: url })}`, "https://smba.trafficmanager.net/emea/"),
+    ).rejects.toThrow();
     await expect(verify(`Bearer ${await sign({}, "other-app")}`, url)).rejects.toThrow();
-    await expect(verify(`Bearer ${await sign({}, "app-id", "https://evil")}`, url)).rejects.toThrow();
+    await expect(
+      verify(`Bearer ${await sign({}, "app-id", "https://evil")}`, url),
+    ).rejects.toThrow();
     await expect(verify(undefined, url)).rejects.toThrow();
   });
 
@@ -282,8 +358,16 @@ describe("Teams", () => {
         ? Response.json({ access_token: "tok", expires_in: 3600 })
         : Response.json({ id: "act-1" }),
     );
-    const client = new TeamsClient({ appId: "a", appPassword: "p", tenantId: "tenant-1", fetch: fetchMock as typeof fetch });
-    const to = { serviceUrl: "https://smba.trafficmanager.net/amer/", conversationId: "19:abc@thread.tacv2" };
+    const client = new TeamsClient({
+      appId: "a",
+      appPassword: "p",
+      tenantId: "tenant-1",
+      fetch: fetchMock as typeof fetch,
+    });
+    const to = {
+      serviceUrl: "https://smba.trafficmanager.net/amer/",
+      conversationId: "19:abc@thread.tacv2",
+    };
     await expect(client.sendCard(to, { type: "AdaptiveCard" })).resolves.toBe("act-1");
     await client.updateCard(to, "act-1", { type: "AdaptiveCard" });
     const urls = fetchMock.mock.calls.map((c) => String(c[0]));
@@ -339,6 +423,8 @@ describe("createNotifyServices", () => {
       SLACK_SIGNING_SECRET: "3",
     });
     expect(() => createNotifyServices(env, { production: true, log })).toThrow(/SECRETS_KEY/);
-    expect(createNotifyServices({ ...env, SECRETS_KEY: KEY }, { production: true, log }).slack).not.toBeNull();
+    expect(
+      createNotifyServices({ ...env, SECRETS_KEY: KEY }, { production: true, log }).slack,
+    ).not.toBeNull();
   });
 });

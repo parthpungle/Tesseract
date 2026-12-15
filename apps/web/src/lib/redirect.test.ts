@@ -7,7 +7,13 @@ describe("safeRedirect", () => {
   });
 
   it("falls back to the dashboard for anything that could leave the app", () => {
-    for (const target of [undefined, "", "https://evil.example", "//evil.example", "javascript:alert(1)"]) {
+    for (const target of [
+      undefined,
+      "",
+      "https://evil.example",
+      "//evil.example",
+      "javascript:alert(1)",
+    ]) {
       expect(safeRedirect(target)).toBe("/");
     }
   });

@@ -9,6 +9,8 @@ const usdCompact = new Intl.NumberFormat("en-US", {
   style: "currency",
   currency: "USD",
   notation: "compact",
+  // Currency defaults to 2 minimum digits, which newer runtimes clamp to 1 ("$250.0K").
+  minimumFractionDigits: 0,
   maximumFractionDigits: 1,
 });
 const integer = new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 });

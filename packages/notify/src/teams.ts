@@ -170,7 +170,10 @@ export class TeamsClient {
 // ─── Incoming requests ────────────────────────────────────────────────────────
 
 /** Throws unless the request carries a valid Bot Framework token for this bot and service URL. */
-export type BotTokenVerifier = (authorization: string | undefined, serviceUrl: string) => Promise<void>;
+export type BotTokenVerifier = (
+  authorization: string | undefined,
+  serviceUrl: string,
+) => Promise<void>;
 
 export function botFrameworkVerifier(
   appId: string,
@@ -230,9 +233,10 @@ export function conversationOf(a: TeamsActivity): TeamsConversation & {
     serviceUrl: a.serviceUrl,
     conversationId: channel?.id ?? a.conversation.id.split(";")[0]!,
     tenantId: a.channelData?.tenant?.id ?? a.conversation.tenantId ?? null,
-    name: [a.channelData?.team?.name, channel?.name ?? a.conversation.name]
-      .filter(Boolean)
-      .join(" › ") || "Teams chat",
+    name:
+      [a.channelData?.team?.name, channel?.name ?? a.conversation.name]
+        .filter(Boolean)
+        .join(" › ") || "Teams chat",
   };
 }
 

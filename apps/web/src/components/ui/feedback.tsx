@@ -105,7 +105,10 @@ export function Progress({
       aria-valuenow={Math.round(percent)}
       className="h-1.5 w-full overflow-hidden rounded-full bg-surface-muted"
     >
-      <div className={cn("h-full rounded-full", tone)} style={{ width: `${Math.min(percent, 100)}%` }} />
+      <div
+        className={cn("h-full rounded-full", tone)}
+        style={{ width: `${Math.min(percent, 100)}%` }}
+      />
     </div>
   );
 }

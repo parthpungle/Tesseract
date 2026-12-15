@@ -210,9 +210,7 @@ export function budgetNotice(opts: {
   return {
     event: "budget",
     severity: budgetSeverity(b.threshold),
-    title: over
-      ? `Budget exceeded: ${b.name}`
-      : `Budget alert: ${b.name} passed ${b.threshold}%`,
+    title: over ? `Budget exceeded: ${b.name}` : `Budget alert: ${b.name} passed ${b.threshold}%`,
     summary: `Projected monthly spend is ${money(b.currentSpend)} of ${money(b.monthlyLimit)} (${b.percentUsed.toFixed(0)}%).`,
     fields: [
       { label: "Projected", value: money(b.currentSpend) },

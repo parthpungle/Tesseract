@@ -64,7 +64,12 @@ export const NAV: { group: string; items: NavItem[] }[] = [
   {
     group: "Optimise",
     items: [
-      { to: "/recommendations", label: "Recommendations", icon: Lightbulb, keywords: "rightsizing savings" },
+      {
+        to: "/recommendations",
+        label: "Recommendations",
+        icon: Lightbulb,
+        keywords: "rightsizing savings",
+      },
       { to: "/what-if", label: "What-if", icon: Calculator, keywords: "simulate estimate" },
     ],
   },
@@ -85,7 +90,12 @@ export const NAV: { group: string; items: NavItem[] }[] = [
         keywords: "demo inject scenario",
         requires: ["trigger", "Simulation"],
       },
-      { to: "/settings", label: "Settings", icon: Settings, keywords: "team members invites api keys" },
+      {
+        to: "/settings",
+        label: "Settings",
+        icon: Settings,
+        keywords: "team members invites api keys",
+      },
     ],
   },
 ];

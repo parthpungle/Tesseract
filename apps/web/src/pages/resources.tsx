@@ -1,8 +1,9 @@
 /** Inventory: every resource with its cost, efficiency and classification. */
-import { type Resource, useGetResource, useListResources } from "@tesseract/api-client";
-import { ResourceType } from "@tesseract/shared";
+
 import { Link, useNavigate, useSearch } from "@tanstack/react-router";
 import { createColumnHelper } from "@tanstack/react-table";
+import { type Resource, useGetResource, useListResources } from "@tesseract/api-client";
+import { ResourceType } from "@tesseract/shared";
 import { Calculator, Server } from "lucide-react";
 import { Page, PageHeader } from "@/components/app/page";
 import { KeyValues, ResourceCell, SheetSection } from "@/components/domain";
@@ -81,7 +82,10 @@ export function ResourcesPage() {
 
   return (
     <Page>
-      <PageHeader title="Resources" description="Everything Tesseract watches, with what it costs and how well it's used." />
+      <PageHeader
+        title="Resources"
+        description="Everything Tesseract watches, with what it costs and how well it's used."
+      />
       <Card>
         <div className="flex flex-wrap items-center gap-3 border-b border-border px-4 py-3">
           <div className="flex items-center gap-2">
@@ -140,7 +144,9 @@ function ResourceSheet({ id, onClose }: { id: string | undefined; onClose: () =>
   const resource = useGetResource(id ?? "", { query: { enabled: Boolean(id) } });
   const r = resource.data;
   const tags = Object.entries(r?.tags ?? {});
-  const meta = Object.entries(r?.metadata ?? {}).filter(([, v]) => v !== null && typeof v !== "object");
+  const meta = Object.entries(r?.metadata ?? {}).filter(
+    ([, v]) => v !== null && typeof v !== "object",
+  );
   return (
     <Sheet
       open={Boolean(id)}
@@ -185,7 +191,12 @@ function ResourceSheet({ id, onClose }: { id: string | undefined; onClose: () =>
                   <span className="num">{percent(r.efficiencyScore)}</span>
                 </div>
                 {/* Low efficiency is the problem, so invert the thresholds. */}
-                <Progress value={(1 - r.efficiencyScore) * 100} warnAt={50} dangerAt={75} label="Wasted capacity" />
+                <Progress
+                  value={(1 - r.efficiencyScore) * 100}
+                  warnAt={50}
+                  dangerAt={75}
+                  label="Wasted capacity"
+                />
               </div>
             ) : null}
           </SheetSection>
@@ -211,7 +222,9 @@ function ResourceSheet({ id, onClose }: { id: string | undefined; onClose: () =>
                 ))}
               </div>
             ) : (
-              <p className="text-sm text-muted-foreground">No labels. Unlabelled resources count against compliance.</p>
+              <p className="text-sm text-muted-foreground">
+                No labels. Unlabelled resources count against compliance.
+              </p>
             )}
           </SheetSection>
         </div>

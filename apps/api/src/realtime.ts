@@ -10,8 +10,9 @@
  * Every socket is re-checked every few minutes and dropped once its token
  * expires, its API key is revoked or its member is removed.
  */
-import { orgRoom, type RealtimePublisher } from "@tesseract/pipeline";
+
 import { createAdapter } from "@socket.io/redis-adapter";
+import { orgRoom, type RealtimePublisher } from "@tesseract/pipeline";
 import type { FastifyInstance } from "fastify";
 import type { Redis } from "ioredis";
 import { Server, type Socket } from "socket.io";

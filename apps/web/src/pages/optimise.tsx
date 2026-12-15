@@ -1,5 +1,6 @@
 /** Recommendations (ranked by savings) and the what-if cost simulator. */
 import { zodResolver } from "@hookform/resolvers/zod";
+import { Link, useSearch } from "@tanstack/react-router";
 import {
   type Recommendation,
   useEstimateWhatIf,
@@ -9,7 +10,6 @@ import {
   useListResources,
   type WhatIfResult,
 } from "@tesseract/api-client";
-import { Link, useSearch } from "@tanstack/react-router";
 import { ArrowRight, Calculator, Lightbulb } from "lucide-react";
 import { useEffect } from "react";
 import { useForm, useWatch } from "react-hook-form";
@@ -27,12 +27,18 @@ import { ClassificationBadge } from "./resources";
 
 // ─── Recommendations ──────────────────────────────────────────────────────────
 
-const CONFIDENCE: Record<string, BadgeTone> = { high: "success", medium: "warning", low: "neutral" };
+const CONFIDENCE: Record<string, BadgeTone> = {
+  high: "success",
+  medium: "warning",
+  low: "neutral",
+};
 
 export function RecommendationsPage() {
   const recs = useListRecommendations();
   const classes = useGetClassification();
-  const rows = [...(recs.data?.data ?? [])].sort((a, b) => b.estimatedMonthlySavings - a.estimatedMonthlySavings);
+  const rows = [...(recs.data?.data ?? [])].sort(
+    (a, b) => b.estimatedMonthlySavings - a.estimatedMonthlySavings,
+  );
   const c = classes.data?.summary;
 
   return (
@@ -60,7 +66,10 @@ export function RecommendationsPage() {
           />
         </div>
         <Card className="xl:col-span-2">
-          <CardHeader title="Fleet by cost class" description="Cost share against how well each resource is used." />
+          <CardHeader
+            title="Fleet by cost class"
+            description="Cost share against how well each resource is used."
+          />
           <CardContent>
             {classes.error ? (
               <ErrorPanel error={classes.error} className="m-0" />
@@ -122,7 +131,9 @@ function RecommendationCard({ rec: r }: { rec: Recommendation }) {
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-1.5">
               <Badge tone="accent">{humanize(r.type)}</Badge>
-              <Badge tone={CONFIDENCE[r.confidence] ?? "neutral"}>{humanize(r.confidence)} confidence</Badge>
+              <Badge tone={CONFIDENCE[r.confidence] ?? "neutral"}>
+                {humanize(r.confidence)} confidence
+              </Badge>
               <ClassificationBadge value={r.classification} />
             </div>
             <p className="mt-2 truncate font-medium">{r.resourceName}</p>
@@ -131,7 +142,9 @@ function RecommendationCard({ rec: r }: { rec: Recommendation }) {
             </p>
           </div>
           <div className="text-right">
-            <div className="num text-lg font-medium text-success">{money(r.estimatedMonthlySavings)}</div>
+            <div className="num text-lg font-medium text-success">
+              {money(r.estimatedMonthlySavings)}
+            </div>
             <div className="eyebrow">per month</div>
           </div>
         </div>
@@ -187,9 +200,17 @@ export function WhatIfPage() {
 
   const form = useForm<WhatIfValues, unknown, z.output<typeof WhatIfForm>>({
     resolver: zodResolver(WhatIfForm),
-    defaultValues: { resourceId: resourceId ?? "", changeType: "machine_type", newValue: "", unitCount: "1" },
+    defaultValues: {
+      resourceId: resourceId ?? "",
+      changeType: "machine_type",
+      newValue: "",
+      unitCount: "1",
+    },
   });
-  const [selectedId, changeType] = useWatch({ control: form.control, name: ["resourceId", "changeType"] });
+  const [selectedId, changeType] = useWatch({
+    control: form.control,
+    name: ["resourceId", "changeType"],
+  });
   const resource = resources.data?.data.find((r) => r.id === selectedId);
   const allowed: ChangeType[] = resource
     ? (FOR_TYPE[resource.resourceType] ?? [])
@@ -232,8 +253,16 @@ export function WhatIfPage() {
           <CardHeader title="Change" />
           <CardContent>
             <form onSubmit={submit} className="grid gap-4" noValidate>
-              <Field label="Resource" htmlFor="wi-resource" hint="Optional. Without one, list prices are used.">
-                <Select id="wi-resource" {...form.register("resourceId")} disabled={resources.isPending}>
+              <Field
+                label="Resource"
+                htmlFor="wi-resource"
+                hint="Optional. Without one, list prices are used."
+              >
+                <Select
+                  id="wi-resource"
+                  {...form.register("resourceId")}
+                  disabled={resources.isPending}
+                >
                   <option value="">No specific resource</option>
                   {resources.data?.data
                     .filter((r) => FOR_TYPE[r.resourceType])
@@ -245,10 +274,17 @@ export function WhatIfPage() {
                 </Select>
               </Field>
               {resource && allowed.length === 0 ? (
-                <p className="text-sm text-muted-foreground">No modelled changes for this resource type yet.</p>
+                <p className="text-sm text-muted-foreground">
+                  No modelled changes for this resource type yet.
+                </p>
               ) : null}
               <Field label="Change" htmlFor="wi-change">
-                <Select id="wi-change" {...form.register("changeType", { onChange: () => form.setValue("newValue", "") })}>
+                <Select
+                  id="wi-change"
+                  {...form.register("changeType", {
+                    onChange: () => form.setValue("newValue", ""),
+                  })}
+                >
                   {allowed.map((t) => (
                     <option key={t} value={t}>
                       {CHANGE_TYPES[t].label}
@@ -256,9 +292,17 @@ export function WhatIfPage() {
                   ))}
                 </Select>
               </Field>
-              <Field label={CHANGE_TYPES[changeType].value} htmlFor="wi-value" error={errors.newValue?.message}>
+              <Field
+                label={CHANGE_TYPES[changeType].value}
+                htmlFor="wi-value"
+                error={errors.newValue?.message}
+              >
                 {kind === "machine" ? (
-                  <Select id="wi-value" aria-invalid={Boolean(errors.newValue)} {...form.register("newValue")}>
+                  <Select
+                    id="wi-value"
+                    aria-invalid={Boolean(errors.newValue)}
+                    {...form.register("newValue")}
+                  >
                     <option value="">Choose…</option>
                     {options.data?.machineTypes.map((m) => (
                       <option key={m.type} value={m.type}>
@@ -267,7 +311,11 @@ export function WhatIfPage() {
                     ))}
                   </Select>
                 ) : kind === "disk" ? (
-                  <Select id="wi-value" aria-invalid={Boolean(errors.newValue)} {...form.register("newValue")}>
+                  <Select
+                    id="wi-value"
+                    aria-invalid={Boolean(errors.newValue)}
+                    {...form.register("newValue")}
+                  >
                     <option value="">Choose…</option>
                     {options.data?.diskTypes.map((d) => (
                       <option key={d.type} value={d.type}>
@@ -288,10 +336,20 @@ export function WhatIfPage() {
               </Field>
               {changeType === "machine_type" ? (
                 <Field label="How many VMs" htmlFor="wi-units" error={errors.unitCount?.message}>
-                  <Input id="wi-units" type="number" min={1} inputMode="numeric" {...form.register("unitCount")} />
+                  <Input
+                    id="wi-units"
+                    type="number"
+                    min={1}
+                    inputMode="numeric"
+                    {...form.register("unitCount")}
+                  />
                 </Field>
               ) : null}
-              <Button type="submit" loading={estimate.isPending} disabled={Boolean(resource) && allowed.length === 0}>
+              <Button
+                type="submit"
+                loading={estimate.isPending}
+                disabled={Boolean(resource) && allowed.length === 0}
+              >
                 <Calculator /> Estimate
               </Button>
             </form>
@@ -361,8 +419,8 @@ function WhatIfOutcome({ result: r }: { result: WhatIfResult }) {
         ariaLabel="Monthly cost now, after the change, and the recent average"
       />
       <p className="text-sm text-muted-foreground">
-        {pct(Math.abs(r.percentChange), 1)} {r.percentChange <= 0 ? "cheaper" : "more expensive"}. Based on
-        on-demand list prices; committed-use discounts aren't included.
+        {pct(Math.abs(r.percentChange), 1)} {r.percentChange <= 0 ? "cheaper" : "more expensive"}.
+        Based on on-demand list prices; committed-use discounts aren't included.
       </p>
     </CardContent>
   );

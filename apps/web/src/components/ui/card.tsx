@@ -4,7 +4,10 @@ import { cn } from "@/lib/utils";
 export function Card({ className, ...props }: ComponentProps<"section">) {
   return (
     <section
-      className={cn("min-w-0 rounded-lg border border-border bg-surface text-foreground", className)}
+      className={cn(
+        "min-w-0 rounded-lg border border-border bg-surface text-foreground",
+        className,
+      )}
       {...props}
     />
   );
@@ -23,7 +26,10 @@ export function CardHeader({
 }) {
   return (
     <header
-      className={cn("flex items-start justify-between gap-3 border-b border-border px-4 py-3", className)}
+      className={cn(
+        "flex items-start justify-between gap-3 border-b border-border px-4 py-3",
+        className,
+      )}
     >
       <div className="min-w-0">
         <h2 className="text-sm font-semibold">{title}</h2>

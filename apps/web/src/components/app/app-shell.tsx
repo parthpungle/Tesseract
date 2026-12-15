@@ -3,8 +3,9 @@
  * user's memberships, sends people without an organization to onboarding,
  * and keeps the realtime connection open for the current one.
  */
-import { useGetDashboardSummary, useGetPipelineStatus } from "@tesseract/api-client";
+
 import { Link, Navigate, Outlet, useRouterState } from "@tanstack/react-router";
+import { useGetDashboardSummary, useGetPipelineStatus } from "@tesseract/api-client";
 import {
   Box,
   Building2,
@@ -21,8 +22,8 @@ import {
   Search,
   Sun,
 } from "lucide-react";
-import { Dialog as D } from "radix-ui";
 import { useTheme } from "next-themes";
+import { Dialog as D } from "radix-ui";
 import { useEffect, useState } from "react";
 import { signOut } from "@/lib/auth";
 import { ago, humanize } from "@/lib/format";

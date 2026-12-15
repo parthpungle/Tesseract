@@ -3,13 +3,7 @@
  * the real API + pipeline on PGlite, with Slack/Microsoft/Resend faked at
  * the fetch level.
  */
-import {
-  actionEvents,
-  actions,
-  apiKeys,
-  integrations,
-  notificationChannels,
-} from "@tesseract/db";
+import { actionEvents, actions, apiKeys, integrations, notificationChannels } from "@tesseract/db";
 import {
   createNotifyServices,
   type EmailMessage,
@@ -76,7 +70,9 @@ const fakeFetch: typeof fetch = async (input, init) => {
   if (url.startsWith(SERVICE_URL)) {
     if (url.includes("/members/")) {
       const id = decodeURIComponent(url.split("/members/")[1]!);
-      return Response.json({ email: id === "29:approver" ? "approver@test.dev" : "viewer@test.dev" });
+      return Response.json({
+        email: id === "29:approver" ? "approver@test.dev" : "viewer@test.dev",
+      });
     }
     return Response.json({ id: `act-${calls.length}` });
   }
@@ -174,7 +170,10 @@ function slackClick(opts: {
     actions: [
       {
         action_id: `tesseract_${opts.decision ?? "approve"}`,
-        value: JSON.stringify({ o: opts.orgId ?? ctx.orgA, a: opts.actionId ?? ctx.action.pendingStop.id }),
+        value: JSON.stringify({
+          o: opts.orgId ?? ctx.orgA,
+          a: opts.actionId ?? ctx.action.pendingStop.id,
+        }),
       },
     ],
   };
@@ -198,10 +197,14 @@ const ephemeral = () =>
     .map((c) => JSON.parse(c.body).text as string);
 
 const statusOf = async (id: string) =>
-  (await ctx.db.select({ status: actions.status }).from(actions).where(eq(actions.id, id)))[0]!.status;
+  (await ctx.db.select({ status: actions.status }).from(actions).where(eq(actions.id, id)))[0]!
+    .status;
 
 async function resetPending(id: string) {
-  await ctx.db.update(actions).set({ status: "pending_approval", decidedAt: null, decidedBy: null }).where(eq(actions.id, id));
+  await ctx.db
+    .update(actions)
+    .set({ status: "pending_approval", decidedAt: null, decidedBy: null })
+    .where(eq(actions.id, id));
 }
 
 describe("integrations overview", () => {
@@ -218,7 +221,11 @@ describe("integrations overview", () => {
   });
 
   it("only lets admins (as people, not API keys) change integrations", async () => {
-    const asApprover = await api("POST", "/api/integrations/slack/install", ctx.users.approver.token);
+    const asApprover = await api(
+      "POST",
+      "/api/integrations/slack/install",
+      ctx.users.approver.token,
+    );
     expect(asApprover.status).toBe(403);
     const key = generateApiKey();
     await ctx.db.insert(apiKeys).values({
@@ -277,7 +284,11 @@ describe("Slack", () => {
 
   it("lists channels and routes one to the workspace", async () => {
     const [slack] = await ctx.db.select().from(integrations).where(eq(integrations.kind, "slack"));
-    const list = await api("GET", `/api/integrations/${slack!.id}/slack-channels`, ctx.users.viewer.token);
+    const list = await api(
+      "GET",
+      `/api/integrations/${slack!.id}/slack-channels`,
+      ctx.users.viewer.token,
+    );
     expect(list.body.data).toEqual([{ id: "C0FINOPS1", name: "finops" }]);
 
     const bad = await api("POST", "/api/integrations/channels", ctx.users.owner.token, {
@@ -300,7 +311,11 @@ describe("Slack", () => {
     expect(created.status).toBe(201);
     expect(created.body).toMatchObject({ kind: "slack", name: "#finops", enabled: true });
 
-    const test = await api("POST", `/api/integrations/channels/${created.body.id}/test`, ctx.users.owner.token);
+    const test = await api(
+      "POST",
+      `/api/integrations/channels/${created.body.id}/test`,
+      ctx.users.owner.token,
+    );
     expect(test).toMatchObject({ status: 200, body: { ok: true } });
     const post = calls.find((c) => c.url.endsWith("chat.postMessage"))!;
     expect(new URLSearchParams(post.body).get("text")).toBe("Tesseract test message");
@@ -308,12 +323,17 @@ describe("Slack", () => {
 
   it("rejects unsigned, stale or foreign clicks", async () => {
     expect((await slackClick({ user: "U_APPROVER", secret: "wrong" })).statusCode).toBe(401);
-    const stale = await slackClick({ user: "U_APPROVER", timestamp: Math.floor(Date.now() / 1000) - 600 });
+    const stale = await slackClick({
+      user: "U_APPROVER",
+      timestamp: Math.floor(Date.now() / 1000) - 600,
+    });
     expect(stale.statusCode).toBe(401);
 
     const foreign = await slackClick({ user: "U_APPROVER", team: "T_OTHER" });
     expect(foreign.statusCode).toBe(200);
-    expect(ephemeral()).toEqual(["This Slack workspace isn't connected to that Tesseract organization."]);
+    expect(ephemeral()).toEqual([
+      "This Slack workspace isn't connected to that Tesseract organization.",
+    ]);
     // Org B never connected this workspace.
     calls = [];
     await slackClick({ user: "U_APPROVER", orgId: ctx.orgB });
@@ -393,14 +413,24 @@ describe("Teams", () => {
     });
 
   it("links a channel with a one-time code", async () => {
-    const { status, body } = await api("POST", "/api/integrations/teams/link-code", ctx.users.owner.token);
+    const { status, body } = await api(
+      "POST",
+      "/api/integrations/teams/link-code",
+      ctx.users.owner.token,
+    );
     expect(status).toBe(201);
     expect(body.code).toMatch(/^[A-Z0-9]{4}-[A-Z0-9]{4}$/);
 
-    expect((await send(activity({ type: "message", text: "link x" }), "Bearer forged")).statusCode).toBe(401);
+    expect(
+      (await send(activity({ type: "message", text: "link x" }), "Bearer forged")).statusCode,
+    ).toBe(401);
 
     const res = await send(
-      activity({ type: "message", id: "m1", text: `<at>Tesseract</at> link ${body.code.toLowerCase()}` }),
+      activity({
+        type: "message",
+        id: "m1",
+        text: `<at>Tesseract</at> link ${body.code.toLowerCase()}`,
+      }),
     );
     expect(res.statusCode).toBe(200);
     const [channel] = await ctx.db
@@ -431,7 +461,9 @@ describe("Teams", () => {
           type: "invoke",
           name: "adaptiveCard/action",
           from: { id: from },
-          value: { action: { type: "Action.Execute", verb, data: { orgId: ctx.orgA, actionId: id } } },
+          value: {
+            action: { type: "Action.Execute", verb, data: { orgId: ctx.orgA, actionId: id } },
+          },
         }),
       );
 
@@ -477,24 +509,45 @@ describe("channels and email", () => {
       minSeverity: "high",
     });
     expect(created.status).toBe(201);
-    expect(created.body).toMatchObject({ target: "oncall@test.dev", name: "oncall@test.dev", events: ["approval"] });
-
-    const patched = await api("PATCH", `/api/integrations/channels/${created.body.id}`, ctx.users.owner.token, {
-      enabled: false,
-      events: ["budget"],
+    expect(created.body).toMatchObject({
+      target: "oncall@test.dev",
+      name: "oncall@test.dev",
+      events: ["approval"],
     });
+
+    const patched = await api(
+      "PATCH",
+      `/api/integrations/channels/${created.body.id}`,
+      ctx.users.owner.token,
+      {
+        enabled: false,
+        events: ["budget"],
+      },
+    );
     expect(patched.body).toMatchObject({ enabled: false, events: ["budget"] });
 
     const overview = await api("GET", "/api/integrations", ctx.users.viewer.token);
-    expect(overview.body.channels.map((c: { kind: string }) => c.kind).sort()).toEqual(["email", "slack", "teams"]);
+    expect(overview.body.channels.map((c: { kind: string }) => c.kind).sort()).toEqual([
+      "email",
+      "slack",
+      "teams",
+    ]);
 
-    expect((await api("DELETE", `/api/integrations/channels/${created.body.id}`, ctx.users.owner.token)).status).toBe(204);
-    expect((await api("DELETE", `/api/integrations/channels/${created.body.id}`, ctx.users.owner.token)).status).toBe(404);
+    expect(
+      (await api("DELETE", `/api/integrations/channels/${created.body.id}`, ctx.users.owner.token))
+        .status,
+    ).toBe(204);
+    expect(
+      (await api("DELETE", `/api/integrations/channels/${created.body.id}`, ctx.users.owner.token))
+        .status,
+    ).toBe(404);
   });
 
   it("disconnecting a workspace removes its channels", async () => {
     const [slack] = await ctx.db.select().from(integrations).where(eq(integrations.kind, "slack"));
-    expect((await api("DELETE", `/api/integrations/${slack!.id}`, ctx.users.owner.token)).status).toBe(204);
+    expect(
+      (await api("DELETE", `/api/integrations/${slack!.id}`, ctx.users.owner.token)).status,
+    ).toBe(204);
     const left = await ctx.db
       .select()
       .from(notificationChannels)

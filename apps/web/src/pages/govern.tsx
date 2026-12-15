@@ -1,5 +1,7 @@
 /** Budgets (with burn-rate projection) and the compliance report. */
 import { zodResolver } from "@hookform/resolvers/zod";
+import { Link } from "@tanstack/react-router";
+import { createColumnHelper } from "@tanstack/react-table";
 import {
   type Budget,
   type ComplianceReportRiskItemsItem,
@@ -9,8 +11,6 @@ import {
   useListBudgets,
 } from "@tesseract/api-client";
 import { ResourceType } from "@tesseract/shared";
-import { Link } from "@tanstack/react-router";
-import { createColumnHelper } from "@tanstack/react-table";
 import { Plus, ShieldCheck, Trash2, Wallet } from "lucide-react";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
@@ -74,7 +74,10 @@ export function BudgetsPage() {
       ) : (
         <>
           {over > 0 ? (
-            <p className="mb-3 rounded-md border border-danger/30 bg-danger-soft px-3 py-2 text-sm text-danger" role="status">
+            <p
+              className="mb-3 rounded-md border border-danger/30 bg-danger-soft px-3 py-2 text-sm text-danger"
+              role="status"
+            >
               {over} {over === 1 ? "budget is" : "budgets are"} over the limit this month.
             </p>
           ) : null}
@@ -111,12 +114,18 @@ function BudgetCard({ budget: b }: { budget: Budget }) {
           <span className="num text-sm text-muted-foreground">of {money(b.monthlyLimit)}</span>
         </div>
         <div className="mt-2">
-          <Progress value={b.percentUsed} warnAt={Math.min(...b.alertThresholds, 80)} label={`${b.name}: ${pct(b.percentUsed)} used`} />
+          <Progress
+            value={b.percentUsed}
+            warnAt={Math.min(...b.alertThresholds, 80)}
+            label={`${b.name}: ${pct(b.percentUsed)} used`}
+          />
         </div>
         <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-xs">
           <span className="num">{pct(b.percentUsed, 1)} used</span>
           <span className={willExceed ? "text-danger" : "text-muted-foreground"}>
-            {projected == null ? "Projection after the first day" : `On pace for ${money(projected)}`}
+            {projected == null
+              ? "Projection after the first day"
+              : `On pace for ${money(projected)}`}
           </span>
         </div>
         <div className="mt-3 flex flex-wrap gap-1.5">
@@ -139,7 +148,12 @@ const BudgetForm = z.object({
   thresholds: z
     .string()
     .trim()
-    .transform((s) => s.split(/[\s,]+/).filter(Boolean).map(Number))
+    .transform((s) =>
+      s
+        .split(/[\s,]+/)
+        .filter(Boolean)
+        .map(Number),
+    )
     .pipe(
       z
         .array(z.number().int("Whole percentages only").min(1).max(200, "Up to 200%"))
@@ -187,7 +201,12 @@ function CreateBudgetDialog() {
           )}
         >
           <Field label="Name" htmlFor="b-name" error={e.name?.message}>
-            <Input id="b-name" autoFocus aria-invalid={Boolean(e.name)} {...form.register("name")} />
+            <Input
+              id="b-name"
+              autoFocus
+              aria-invalid={Boolean(e.name)}
+              {...form.register("name")}
+            />
           </Field>
           <Field label="Applies to" htmlFor="b-type">
             <Select id="b-type" {...form.register("resourceType")}>
@@ -216,7 +235,11 @@ function CreateBudgetDialog() {
             hint="Comma-separated, e.g. 50, 80, 100"
             error={e.thresholds?.message}
           >
-            <Input id="b-thresholds" aria-invalid={Boolean(e.thresholds)} {...form.register("thresholds")} />
+            <Input
+              id="b-thresholds"
+              aria-invalid={Boolean(e.thresholds)}
+              {...form.register("thresholds")}
+            />
           </Field>
           <div className="flex justify-end gap-2">
             <DialogClose asChild>
@@ -247,7 +270,12 @@ function DeleteBudgetDialog({ budget }: { budget: Budget }) {
   });
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <Button variant="ghost" size="icon-sm" aria-label={`Delete budget ${budget.name}`} onClick={() => setOpen(true)}>
+      <Button
+        variant="ghost"
+        size="icon-sm"
+        aria-label={`Delete budget ${budget.name}`}
+        onClick={() => setOpen(true)}
+      >
         <Trash2 />
       </Button>
       <DialogContent
@@ -258,7 +286,11 @@ function DeleteBudgetDialog({ budget }: { budget: Budget }) {
             <DialogClose asChild>
               <Button variant="ghost">Cancel</Button>
             </DialogClose>
-            <Button variant="danger" loading={del.isPending} onClick={() => del.mutate({ id: budget.id })}>
+            <Button
+              variant="danger"
+              loading={del.isPending}
+              onClick={() => del.mutate({ id: budget.id })}
+            >
               Delete budget
             </Button>
           </>
@@ -315,7 +347,9 @@ export function CompliancePage() {
       <PageHeader
         title="Compliance"
         description={
-          r ? `Policy checks across the fleet. Generated ${ago(r.generatedAt)}, covering the last ${r.monitoringPeriodDays} days.` : "Policy checks across the fleet."
+          r
+            ? `Policy checks across the fleet. Generated ${ago(r.generatedAt)}, covering the last ${r.monitoringPeriodDays} days.`
+            : "Policy checks across the fleet."
         }
       />
       {report.error ? (
@@ -326,8 +360,14 @@ export function CompliancePage() {
           label="Compliance score"
           loading={!r}
           value={pct(score)}
-          tone={score == null ? "neutral" : score >= 90 ? "success" : score >= 70 ? "warning" : "danger"}
-          hint={r ? `${count(r.summary.compliantResources)} of ${count(r.summary.totalResources)} resources pass` : undefined}
+          tone={
+            score == null ? "neutral" : score >= 90 ? "success" : score >= 70 ? "warning" : "danger"
+          }
+          hint={
+            r
+              ? `${count(r.summary.compliantResources)} of ${count(r.summary.totalResources)} resources pass`
+              : undefined
+          }
         />
         <Kpi
           label="Risk items"
@@ -347,7 +387,10 @@ export function CompliancePage() {
       </div>
 
       <Card className="mt-4">
-        <CardHeader title="Risk items" description="Resources that break a policy, costliest first." />
+        <CardHeader
+          title="Risk items"
+          description="Resources that break a policy, costliest first."
+        />
         {!r ? (
           <SkeletonRows rows={5} />
         ) : (
@@ -355,7 +398,13 @@ export function CompliancePage() {
             columns={riskColumns}
             data={r.riskItems}
             initialSort={[{ id: "monthlyCost", desc: true }]}
-            empty={<EmptyState icon={ShieldCheck} title="No policy violations" description="Every resource passes." />}
+            empty={
+              <EmptyState
+                icon={ShieldCheck}
+                title="No policy violations"
+                description="Every resource passes."
+              />
+            }
           />
         )}
       </Card>
@@ -373,7 +422,9 @@ export function CompliancePage() {
                 <li key={a.actionType} className="flex items-center gap-3 px-4 py-2.5 text-sm">
                   <span className="flex-1">{humanize(a.actionType)}</span>
                   <span className="num text-muted-foreground">{count(a.count)}×</span>
-                  <span className="num w-24 text-right text-success">{money(a.totalMonthlySavings)}/mo</span>
+                  <span className="num w-24 text-right text-success">
+                    {money(a.totalMonthlySavings)}/mo
+                  </span>
                 </li>
               ))}
             </ul>
@@ -384,7 +435,11 @@ export function CompliancePage() {
             title="Executed actions"
             description="Audit log for reviewers."
             actions={
-              <Link to="/actions" search={{ tab: "history" }} className="text-xs text-muted-foreground hover:text-foreground">
+              <Link
+                to="/actions"
+                search={{ tab: "history" }}
+                className="text-xs text-muted-foreground hover:text-foreground"
+              >
                 Full audit trail
               </Link>
             }
@@ -399,7 +454,11 @@ export function CompliancePage() {
                 <thead className="sticky top-0 bg-surface">
                   <tr className="border-b border-border">
                     {["When", "Action", "Resource", "Status", "Saves / mo"].map((h, i) => (
-                      <th key={h} scope="col" className={`eyebrow px-4 py-2 font-normal ${i === 4 ? "text-right" : "text-left"}`}>
+                      <th
+                        key={h}
+                        scope="col"
+                        className={`eyebrow px-4 py-2 font-normal ${i === 4 ? "text-right" : "text-left"}`}
+                      >
                         {h}
                       </th>
                     ))}
@@ -407,8 +466,13 @@ export function CompliancePage() {
                 </thead>
                 <tbody>
                   {r.actionsAudit.map((a) => (
-                    <tr key={`${a.executedAt}-${a.resourceId}-${a.actionType}`} className="border-b border-border last:border-0">
-                      <td className="whitespace-nowrap px-4 py-[var(--row-y)] text-xs text-muted-foreground">{dateTime(a.executedAt)}</td>
+                    <tr
+                      key={`${a.executedAt}-${a.resourceId}-${a.actionType}`}
+                      className="border-b border-border last:border-0"
+                    >
+                      <td className="whitespace-nowrap px-4 py-[var(--row-y)] text-xs text-muted-foreground">
+                        {dateTime(a.executedAt)}
+                      </td>
                       <td className="px-4 py-[var(--row-y)]">
                         {humanize(a.actionType)}
                         {a.dryRun ? (
@@ -419,7 +483,9 @@ export function CompliancePage() {
                       </td>
                       <td className="num px-4 py-[var(--row-y)] text-xs">{a.resourceId}</td>
                       <td className="px-4 py-[var(--row-y)]">{humanize(a.status)}</td>
-                      <td className="num px-4 py-[var(--row-y)] text-right">{a.savingsMonthly == null ? EMPTY : money(a.savingsMonthly)}</td>
+                      <td className="num px-4 py-[var(--row-y)] text-right">
+                        {a.savingsMonthly == null ? EMPTY : money(a.savingsMonthly)}
+                      </td>
                     </tr>
                   ))}
                 </tbody>

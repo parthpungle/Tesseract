@@ -120,11 +120,9 @@ export class SlackClient {
 
   /** The user's email, or null if Slack doesn't share it (bots, missing scope). */
   async userEmail(token: string, userId: string): Promise<string | null> {
-    const res = await this.call<{ user?: { profile?: { email?: string } } }>(
-      "users.info",
-      token,
-      { user: userId },
-    );
+    const res = await this.call<{ user?: { profile?: { email?: string } } }>("users.info", token, {
+      user: userId,
+    });
     return res.user?.profile?.email?.toLowerCase() ?? null;
   }
 
@@ -301,7 +299,10 @@ const plain = (text: string) => ({ type: "plain_text", text, emoji: true });
 export function slackMessage(n: Notice): SlackMessage {
   const icon = n.severity ? `${SEVERITY_EMOJI[n.severity]} ` : "";
   const blocks: unknown[] = [
-    { type: "section", text: { type: "mrkdwn", text: `${icon}*${esc(n.title)}*\n${esc(n.summary)}` } },
+    {
+      type: "section",
+      text: { type: "mrkdwn", text: `${icon}*${esc(n.title)}*\n${esc(n.summary)}` },
+    },
   ];
   if (n.fields.length) {
     blocks.push({

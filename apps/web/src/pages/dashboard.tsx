@@ -2,6 +2,8 @@
  * Overview: what it costs now, where it's heading, what needs a decision,
  * and what Tesseract already did about it.
  */
+
+import { Link } from "@tanstack/react-router";
 import {
   type Action,
   type Anomaly,
@@ -14,7 +16,6 @@ import {
   useListActions,
   useListAnomalies,
 } from "@tesseract/api-client";
-import { Link } from "@tanstack/react-router";
 import { ArrowRight, CheckCircle2, ChevronRight, ShieldCheck } from "lucide-react";
 import { useMemo } from "react";
 import { Page, PageHeader } from "@/components/app/page";
@@ -23,7 +24,19 @@ import { ActionStatusBadge, SeverityBadge } from "@/components/domain";
 import { Kpi, ScanButton, Stat } from "@/components/kpi";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { EmptyState, ErrorPanel, Skeleton, SkeletonRows } from "@/components/ui/feedback";
-import { ago, count, duration, humanize, money, moneyRate, pct, percent, rateTick, shortDate, timeTick } from "@/lib/format";
+import {
+  ago,
+  count,
+  duration,
+  humanize,
+  money,
+  moneyRate,
+  pct,
+  percent,
+  rateTick,
+  shortDate,
+  timeTick,
+} from "@/lib/format";
 import { useSession } from "@/lib/session";
 
 const HOURS_PER_MONTH = 730;
@@ -49,7 +62,13 @@ export function DashboardPage() {
         actions={<ScanButton />}
       />
 
-      {summary.error ? <ErrorPanel error={summary.error} onRetry={() => void summary.refetch()} className="mx-0 mt-0 mb-4" /> : null}
+      {summary.error ? (
+        <ErrorPanel
+          error={summary.error}
+          onRetry={() => void summary.refetch()}
+          className="mx-0 mt-0 mb-4"
+        />
+      ) : null}
 
       <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
         <Kpi
@@ -83,7 +102,11 @@ export function DashboardPage() {
           tone={s && s.openAnomalies > 0 ? "danger" : "neutral"}
           value={count(s?.openAnomalies)}
           hint={
-            <Link to="/anomalies" search={{ status: "open" }} className="hover:text-foreground hover:underline">
+            <Link
+              to="/anomalies"
+              search={{ status: "open" }}
+              className="hover:text-foreground hover:underline"
+            >
               {count(s?.anomalies24h)} new in 24h
             </Link>
           }
@@ -94,7 +117,11 @@ export function DashboardPage() {
           tone={s && s.pendingApprovals > 0 ? "warning" : "neutral"}
           value={count(s?.pendingApprovals)}
           hint={
-            <Link to="/actions" search={{ tab: "pending" }} className="hover:text-foreground hover:underline">
+            <Link
+              to="/actions"
+              search={{ tab: "pending" }}
+              className="hover:text-foreground hover:underline"
+            >
               Review approvals
             </Link>
           }
@@ -112,12 +139,19 @@ export function DashboardPage() {
                   : "danger"
               : "neutral"
           }
-          hint={compliance.data ? `${count(compliance.data.summary.riskItems)} risk items` : undefined}
+          hint={
+            compliance.data ? `${count(compliance.data.summary.riskItems)} risk items` : undefined
+          }
         />
       </div>
 
       <div className="mt-4 grid gap-4 xl:grid-cols-3">
-        <CostTrendCard className="xl:col-span-2" fleet={fleetSeries} loading={trend.isPending || forecast.isPending} error={trend.error} />
+        <CostTrendCard
+          className="xl:col-span-2"
+          fleet={fleetSeries}
+          loading={trend.isPending || forecast.isPending}
+          error={trend.error}
+        />
         <AttentionCard />
       </div>
 
@@ -162,7 +196,12 @@ function CostTrendCard({
       .filter((f) => !last || (f.t > last.t && f.t <= last.t + WINDOW_HOURS * 3_600_000));
     if (last && ahead.length) {
       // Join the forecast line to the last actual point.
-      points[points.length - 1] = { t: last.t, actual: last.cost, forecast: last.cost, _band: [last.cost, last.cost] };
+      points[points.length - 1] = {
+        t: last.t,
+        actual: last.cost,
+        forecast: last.cost,
+        _band: [last.cost, last.cost],
+      };
     }
     return [...points, ...ahead];
   }, [fleet, forecast.data]);
@@ -173,7 +212,10 @@ function CostTrendCard({
         title="Cost rate"
         description={`Fleet $/hr, last ${WINDOW_HOURS}h and the next ${WINDOW_HOURS}h forecast with its confidence range.`}
         actions={
-          <Link to="/costs" className="inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground">
+          <Link
+            to="/costs"
+            className="inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground"
+          >
             Cost analytics <ChevronRight className="size-3.5" aria-hidden />
           </Link>
         }
@@ -184,14 +226,22 @@ function CostTrendCard({
         ) : loading ? (
           <Skeleton className="h-60" />
         ) : data.length === 0 ? (
-          <EmptyState title="No cost samples yet" description="Costs appear after the first collection run." />
+          <EmptyState
+            title="No cost samples yet"
+            description="Costs appear after the first collection run."
+          />
         ) : (
           <TimeAreaChart
             data={data}
             xKey="t"
             series={[
               { key: "actual", label: "Actual" },
-              { key: "forecast", label: "Forecast", dashed: true, color: "var(--muted-foreground)" },
+              {
+                key: "forecast",
+                label: "Forecast",
+                dashed: true,
+                color: "var(--muted-foreground)",
+              },
             ]}
             band="_band"
             format={(v) => moneyRate(v)}
@@ -218,17 +268,28 @@ function AttentionCard() {
 
   return (
     <Card>
-      <CardHeader title="Needs your attention" description="Approvals waiting and high-severity anomalies." />
+      <CardHeader
+        title="Needs your attention"
+        description="Approvals waiting and high-severity anomalies."
+      />
       {pending.error || open.error ? (
         <ErrorPanel error={pending.error ?? open.error} />
       ) : loading ? (
         <SkeletonRows rows={4} />
       ) : nothing ? (
-        <EmptyState icon={CheckCircle2} title="All clear" description="Nothing is waiting on you right now." />
+        <EmptyState
+          icon={CheckCircle2}
+          title="All clear"
+          description="Nothing is waiting on you right now."
+        />
       ) : (
         <ul className="divide-y divide-border">
-          {pending.data?.data.map((a) => <PendingItem key={a.id} action={a} />)}
-          {urgent.map((a) => <AnomalyItem key={a.id} anomaly={a} />)}
+          {pending.data?.data.map((a) => (
+            <PendingItem key={a.id} action={a} />
+          ))}
+          {urgent.map((a) => (
+            <AnomalyItem key={a.id} anomaly={a} />
+          ))}
         </ul>
       )}
     </Card>
@@ -248,7 +309,9 @@ function PendingItem({ action }: { action: Action }) {
           <p className="truncate text-sm font-medium">
             {humanize(action.actionType)} · {action.resource.name ?? action.resource.externalId}
           </p>
-          <p className="truncate text-xs text-muted-foreground">{action.policyReason ?? "Needs approval"}</p>
+          <p className="truncate text-xs text-muted-foreground">
+            {action.policyReason ?? "Needs approval"}
+          </p>
         </div>
         <span className="num text-sm text-success">{money(action.savingsMonthlyProjected)}/mo</span>
         <ChevronRight className="size-4 text-muted-foreground" aria-hidden />
@@ -320,7 +383,9 @@ function RecentActionsCard({ className }: { className?: string }) {
                 <div className="min-w-0">
                   <p className="truncate text-sm">
                     <span className="font-medium">{humanize(a.actionType)}</span>{" "}
-                    <span className="text-muted-foreground">on {a.resource.name ?? a.resource.externalId}</span>
+                    <span className="text-muted-foreground">
+                      on {a.resource.name ?? a.resource.externalId}
+                    </span>
                   </p>
                 </div>
                 <span className="num hidden text-right text-sm text-success sm:block">
@@ -348,7 +413,10 @@ function AnomalyTimelineCard() {
       <CardHeader
         title="Anomalies, last 7 days"
         actions={
-          <Link to="/anomalies" className="inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground">
+          <Link
+            to="/anomalies"
+            className="inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground"
+          >
             All <ArrowRight className="size-3.5" aria-hidden />
           </Link>
         }
@@ -387,7 +455,10 @@ function OutcomesCard() {
   const k = kpis.data;
   return (
     <Card className="mt-4">
-      <CardHeader title="How it's working" description="Last 30 days: how fast problems are found and fixed." />
+      <CardHeader
+        title="How it's working"
+        description="Last 30 days: how fast problems are found and fixed."
+      />
       <CardContent>
         {kpis.error ? (
           <ErrorPanel error={kpis.error} className="m-0" />

@@ -3,6 +3,9 @@
  * human, what they save and whether they can be undone; decisions always go
  * through a confirm dialog.
  */
+
+import { Link, useNavigate, useSearch } from "@tanstack/react-router";
+import { createColumnHelper } from "@tanstack/react-table";
 import {
   type Action,
   type ActionEvent,
@@ -14,8 +17,6 @@ import {
   useRejectAction,
   useRollbackAction,
 } from "@tesseract/api-client";
-import { Link, useNavigate, useSearch } from "@tanstack/react-router";
-import { createColumnHelper } from "@tanstack/react-table";
 import { AlertTriangle, Check, CheckCircle2, History, Undo2, X } from "lucide-react";
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
@@ -157,8 +158,18 @@ export function ActionsPage() {
           value={money(sum?.totalMonthly)}
           hint="per month from completed actions"
         />
-        <Kpi label="Completed" loading={!sum} value={count(sum?.successful)} hint={`${count(sum?.failed)} failed`} />
-        <Kpi label="Rolled back" loading={!sum} value={count(sum?.rolledBack)} hint={`of ${count(sum?.totalActions)} total`} />
+        <Kpi
+          label="Completed"
+          loading={!sum}
+          value={count(sum?.successful)}
+          hint={`${count(sum?.failed)} failed`}
+        />
+        <Kpi
+          label="Rolled back"
+          loading={!sum}
+          value={count(sum?.rolledBack)}
+          hint={`of ${count(sum?.totalActions)} total`}
+        />
       </div>
 
       <Tabs value={tab} onValueChange={(v) => setSearch({ tab: v as "pending" | "history" })}>
@@ -187,7 +198,9 @@ export function ActionsPage() {
                 getRowId={(a) => a.id}
                 selectedId={search.id}
                 onRowClick={open}
-                rowLabel={(a) => `Review ${humanize(a.actionType)} on ${a.resource.name ?? a.resource.externalId}`}
+                rowLabel={(a) =>
+                  `Review ${humanize(a.actionType)} on ${a.resource.name ?? a.resource.externalId}`
+                }
                 initialSort={[{ id: "savings", desc: true }]}
                 empty={
                   <EmptyState
@@ -214,7 +227,9 @@ export function ActionsPage() {
                 getRowId={(a) => a.id}
                 selectedId={search.id}
                 onRowClick={open}
-                rowLabel={(a) => `Open ${humanize(a.actionType)} on ${a.resource.name ?? a.resource.externalId}`}
+                rowLabel={(a) =>
+                  `Open ${humanize(a.actionType)} on ${a.resource.name ?? a.resource.externalId}`
+                }
                 initialSort={[{ id: "when", desc: true }]}
                 empty={<EmptyState icon={History} title="No actions yet" />}
               />
@@ -237,7 +252,9 @@ function ActionSheet({ id, onClose }: { id: string | undefined; onClose: () => v
     <Sheet
       open={Boolean(id)}
       onOpenChange={(o) => !o && onClose()}
-      title={a ? `${humanize(a.actionType)} · ${a.resource.name ?? a.resource.externalId}` : "Action"}
+      title={
+        a ? `${humanize(a.actionType)} · ${a.resource.name ?? a.resource.externalId}` : "Action"
+      }
       description={a ? `Requested ${ago(a.requestedAt)}` : undefined}
     >
       {action.error ? (
@@ -260,7 +277,9 @@ function ActionDetail({ action: a, events }: { action: Action; events: ActionEve
     const m = members.data?.data.find((x) => x.userId === userId);
     return m ? (m.name ?? m.email) : "A former member";
   };
-  const details = Object.entries(a.details ?? {}).filter(([, v]) => v !== null && typeof v !== "object");
+  const details = Object.entries(a.details ?? {}).filter(
+    ([, v]) => v !== null && typeof v !== "object",
+  );
 
   return (
     <div>
@@ -273,7 +292,9 @@ function ActionDetail({ action: a, events }: { action: Action; events: ActionEve
       {a.status === "pending_approval" ? (
         <div className="mb-4 rounded-md border border-warning/30 bg-warning-soft p-3 text-sm">
           <p className="font-medium text-warning">Why this needs approval</p>
-          <p className="mt-0.5">{a.policyReason ?? "Policy requires a human decision for this action."}</p>
+          <p className="mt-0.5">
+            {a.policyReason ?? "Policy requires a human decision for this action."}
+          </p>
         </div>
       ) : null}
 
@@ -288,7 +309,9 @@ function ActionDetail({ action: a, events }: { action: Action; events: ActionEve
           {a.canRollback && canRollback ? <RollbackDialog action={a} /> : null}
         </div>
       ) : a.canApprove ? (
-        <p className="mb-4 text-sm text-muted-foreground">Approvers and admins can decide on this action.</p>
+        <p className="mb-4 text-sm text-muted-foreground">
+          Approvers and admins can decide on this action.
+        </p>
       ) : null}
 
       <SheetSection title="Cost impact">
@@ -321,7 +344,12 @@ function ActionDetail({ action: a, events }: { action: Action; events: ActionEve
               />,
             ],
             ["Requested", dateTime(a.requestedAt)],
-            ["Decided", a.decidedAt ? `${dateTime(a.decidedAt)}${a.decidedBy ? ` by ${nameOf(a.decidedBy)}` : ""}` : EMPTY],
+            [
+              "Decided",
+              a.decidedAt
+                ? `${dateTime(a.decidedAt)}${a.decidedBy ? ` by ${nameOf(a.decidedBy)}` : ""}`
+                : EMPTY,
+            ],
             ["Executed", dateTime(a.executedAt)],
             ...details.map(([k, v]) => [humanize(k), String(v)] as [string, string]),
           ]}
@@ -390,7 +418,9 @@ function DecisionDialog({ action, mode }: { action: Action; mode: "approve" | "r
   const options = {
     mutation: {
       onSuccess: () => {
-        toast.success(mode === "approve" ? "Approved. Running it now." : "Rejected. Nothing will change.");
+        toast.success(
+          mode === "approve" ? "Approved. Running it now." : "Rejected. Nothing will change.",
+        );
         setOpen(false);
         setNote("");
         afterDecision();
@@ -404,15 +434,16 @@ function DecisionDialog({ action, mode }: { action: Action; mode: "approve" | "r
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <Button
-        variant={mode === "approve" ? "primary" : "outline"}
-        onClick={() => setOpen(true)}
-      >
+      <Button variant={mode === "approve" ? "primary" : "outline"} onClick={() => setOpen(true)}>
         {mode === "approve" ? <Check /> : <X />}
         {mode === "approve" ? "Approve" : "Reject"}
       </Button>
       <DialogContent
-        title={mode === "approve" ? `Approve ${humanize(action.actionType).toLowerCase()}?` : "Reject this action?"}
+        title={
+          mode === "approve"
+            ? `Approve ${humanize(action.actionType).toLowerCase()}?`
+            : "Reject this action?"
+        }
         description={
           mode === "approve"
             ? `Tesseract will run this on ${target} right away${action.savingsMonthlyProjected ? `, saving about ${money(action.savingsMonthlyProjected)}/mo` : ""}.`
@@ -424,7 +455,9 @@ function DecisionDialog({ action, mode }: { action: Action; mode: "approve" | "r
               <Button variant="ghost">Cancel</Button>
             </DialogClose>
             <Button
-              variant={mode === "approve" ? (action.reversible ? "primary" : "danger") : "secondary"}
+              variant={
+                mode === "approve" ? (action.reversible ? "primary" : "danger") : "secondary"
+              }
               loading={m.isPending}
               onClick={() => m.mutate({ id: action.id, data: { note: note.trim() || undefined } })}
             >

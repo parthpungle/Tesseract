@@ -2,6 +2,9 @@
  * Anomalies: when they happen (timeline + heatmap), the filterable list, and
  * a detail sheet with the plain-language explanation and feedback.
  */
+
+import { Link, useNavigate, useSearch } from "@tanstack/react-router";
+import { createColumnHelper } from "@tanstack/react-table";
 import {
   type Anomaly,
   useGetAnomalyHeatmap,
@@ -10,8 +13,6 @@ import {
   useSetAnomalyFeedback,
 } from "@tesseract/api-client";
 import { Severity } from "@tesseract/shared";
-import { Link, useNavigate, useSearch } from "@tanstack/react-router";
-import { createColumnHelper } from "@tanstack/react-table";
 import { ArrowRight, CheckCircle2, Radar, ThumbsDown, ThumbsUp } from "lucide-react";
 import { toast } from "sonner";
 import { Page, PageHeader } from "@/components/app/page";
@@ -85,7 +86,11 @@ const columns = [
     header: "Action",
     cell: (c) => {
       const action = c.row.original.action;
-      return action ? <ActionStatusBadge status={action.status} /> : <span className="text-muted-foreground">None</span>;
+      return action ? (
+        <ActionStatusBadge status={action.status} />
+      ) : (
+        <span className="text-muted-foreground">None</span>
+      );
     },
     meta: { hideOnMobile: true },
   }),
@@ -110,7 +115,10 @@ export function AnomaliesPage() {
 
   // The open anomaly may be outside the current filter (e.g. linked from the dashboard).
   const inList = rows.find((a) => a.id === search.id);
-  const fallback = useListAnomalies({ limit: 200 }, { query: { enabled: Boolean(search.id && list.data && !inList) } });
+  const fallback = useListAnomalies(
+    { limit: 200 },
+    { query: { enabled: Boolean(search.id && list.data && !inList) } },
+  );
   const selected = inList ?? fallback.data?.data.find((a) => a.id === search.id) ?? null;
 
   const setSearch = (next: Partial<typeof search>) =>
@@ -182,7 +190,9 @@ export function AnomaliesPage() {
             getRowId={(a) => a.id}
             selectedId={search.id}
             onRowClick={(a) => setSearch({ id: a.id })}
-            rowLabel={(a) => `Open ${humanize(a.anomalyType)} on ${a.resource.name ?? a.resource.externalId}`}
+            rowLabel={(a) =>
+              `Open ${humanize(a.anomalyType)} on ${a.resource.name ?? a.resource.externalId}`
+            }
             initialSort={[{ id: "detectedAt", desc: true }]}
             empty={
               <EmptyState
@@ -199,7 +209,11 @@ export function AnomaliesPage() {
         )}
       </Card>
 
-      <AnomalySheet anomaly={selected} open={Boolean(search.id)} onClose={() => setSearch({ id: undefined })} />
+      <AnomalySheet
+        anomaly={selected}
+        open={Boolean(search.id)}
+        onClose={() => setSearch({ id: undefined })}
+      />
     </Page>
   );
 }
@@ -240,7 +254,10 @@ function HeatmapCard() {
   const heatmap = useGetAnomalyHeatmap();
   return (
     <Card>
-      <CardHeader title="When anomalies happen" description="Day of week × hour (UTC), last 7 days." />
+      <CardHeader
+        title="When anomalies happen"
+        description="Day of week × hour (UTC), last 7 days."
+      />
       <CardContent>
         {heatmap.error ? (
           <ErrorPanel error={heatmap.error} className="m-0" />
@@ -248,7 +265,11 @@ function HeatmapCard() {
           <Skeleton className="h-48" />
         ) : (
           <Heatmap
-            cells={heatmap.data.cells.map((c) => ({ row: c.dayIndex, col: c.hour, count: c.count }))}
+            cells={heatmap.data.cells.map((c) => ({
+              row: c.dayIndex,
+              col: c.hour,
+              count: c.count,
+            }))}
             maxCount={heatmap.data.maxCount}
             rowLabels={DAYS}
             ariaLabel="Anomaly count by day of week and hour"
@@ -296,7 +317,9 @@ function AnomalyDetail({ anomaly }: { anomaly: Anomaly }) {
     <div>
       <div className="mb-4 flex flex-wrap gap-1.5">
         <SeverityBadge severity={anomaly.severity} />
-        <Badge tone={anomaly.resolved ? "success" : "outline"}>{anomaly.resolved ? "Resolved" : "Open"}</Badge>
+        <Badge tone={anomaly.resolved ? "success" : "outline"}>
+          {anomaly.resolved ? "Resolved" : "Open"}
+        </Badge>
         <Badge tone="outline">{humanize(anomaly.anomalyType)}</Badge>
       </div>
 
@@ -329,13 +352,20 @@ function AnomalyDetail({ anomaly }: { anomaly: Anomaly }) {
         <SheetSection title="Remediation">
           <Link
             to="/actions"
-            search={{ tab: anomaly.action.status === "pending_approval" ? "pending" : "history", id: anomaly.action.id }}
+            search={{
+              tab: anomaly.action.status === "pending_approval" ? "pending" : "history",
+              id: anomaly.action.id,
+            }}
             className="flex items-center gap-3 rounded-md border border-border px-3 py-2.5 hover:bg-surface-muted/60"
           >
             <ActionStatusBadge status={anomaly.action.status} />
-            <span className="flex-1 text-sm font-medium">{humanize(anomaly.action.actionType)}</span>
+            <span className="flex-1 text-sm font-medium">
+              {humanize(anomaly.action.actionType)}
+            </span>
             {anomaly.action.savingsMonthlyProjected ? (
-              <span className="num text-sm text-success">{money(anomaly.action.savingsMonthlyProjected)}/mo</span>
+              <span className="num text-sm text-success">
+                {money(anomaly.action.savingsMonthlyProjected)}/mo
+              </span>
             ) : null}
             <ArrowRight className="size-4 text-muted-foreground" aria-hidden />
           </Link>
@@ -357,7 +387,12 @@ function AnomalyDetail({ anomaly }: { anomaly: Anomaly }) {
             ["Detected", dateTime(anomaly.detectedAt)],
             ["Anomaly score", anomaly.score.toFixed(3)],
             ...(anomaly.resolved
-              ? ([["Resolved", `${dateTime(anomaly.resolvedAt)}${anomaly.resolvedBy ? ` by ${anomaly.resolvedBy}` : ""}`]] as [string, string][])
+              ? ([
+                  [
+                    "Resolved",
+                    `${dateTime(anomaly.resolvedAt)}${anomaly.resolvedBy ? ` by ${anomaly.resolvedBy}` : ""}`,
+                  ],
+                ] as [string, string][])
               : []),
           ]}
         />
@@ -365,7 +400,14 @@ function AnomalyDetail({ anomaly }: { anomaly: Anomaly }) {
 
       {metrics.length ? (
         <SheetSection title="Metrics at detection">
-          <KeyValues items={metrics.map(([k, v]) => [humanize(k), <span key={k} className="num">{formatMetric(v)}</span>])} />
+          <KeyValues
+            items={metrics.map(([k, v]) => [
+              humanize(k),
+              <span key={k} className="num">
+                {formatMetric(v)}
+              </span>,
+            ])}
+          />
         </SheetSection>
       ) : null}
 
@@ -423,12 +465,14 @@ function FeedbackSection({ anomaly }: { anomaly: Anomaly }) {
             </Button>
           </div>
           <p className="mt-2 text-xs text-muted-foreground">
-            Feedback feeds the false-positive rate and tunes future detection. Click again to clear it.
+            Feedback feeds the false-positive rate and tunes future detection. Click again to clear
+            it.
           </p>
         </>
       ) : (
         <p className="text-sm text-muted-foreground">
-          {current ? `Marked: ${humanize(current)}.` : "No feedback yet."} Approvers and admins can give feedback.
+          {current ? `Marked: ${humanize(current)}.` : "No feedback yet."} Approvers and admins can
+          give feedback.
         </p>
       )}
     </SheetSection>

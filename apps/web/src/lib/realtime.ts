@@ -46,7 +46,9 @@ function notify(event: RealtimeEvent) {
     case "action.completed":
       toast.success(`${humanize(event.data.actionType)} completed`, {
         description:
-          event.data.savingsMonthly > 0 ? `Saves ${money(event.data.savingsMonthly)}/mo` : undefined,
+          event.data.savingsMonthly > 0
+            ? `Saves ${money(event.data.savingsMonthly)}/mo`
+            : undefined,
       });
       break;
     case "budget.alert":

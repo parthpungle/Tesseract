@@ -1,0 +1,36 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "api-demo",
+      "runtimeExecutable": "corepack",
+      "runtimeArgs": [
+        "pnpm",
+        "--filter",
+        "@tesseract/api",
+        "dev:demo"
+      ],
+      "port": 4100
+    },
+    {
+      "name": "web",
+      "runtimeExecutable": "corepack",
+      "runtimeArgs": [
+        "pnpm",
+        "--filter",
+        "@tesseract/web",
+        "dev"
+      ],
+      "port": 5173
+    },
+    {
+      "name": "ml",
+      "runtimeExecutable": "corepack",
+      "runtimeArgs": [
+        "pnpm",
+        "dev:ml"
+      ],
+      "port": 5001
+    }
+  ]
+}

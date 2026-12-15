@@ -59,7 +59,15 @@ export function Kpi({
 }
 
 /** A small label/value pair for KPI strips. */
-export function Stat({ label, value, hint }: { label: string; value: ReactNode; hint?: ReactNode }) {
+export function Stat({
+  label,
+  value,
+  hint,
+}: {
+  label: string;
+  value: ReactNode;
+  hint?: ReactNode;
+}) {
   return (
     <div className="min-w-0">
       <dt className="eyebrow">{label}</dt>
@@ -75,7 +83,9 @@ export function ScanButton({ size = "md" }: { size?: "sm" | "md" }) {
   const scan = useTriggerScan({
     mutation: {
       onSuccess: () => {
-        toast.success("Scan queued", { description: "Results appear here as each stage finishes." });
+        toast.success("Scan queued", {
+          description: "Results appear here as each stage finishes.",
+        });
         void invalidatePaths("/api/dashboard");
       },
     },

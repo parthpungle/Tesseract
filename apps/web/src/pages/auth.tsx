@@ -1,12 +1,12 @@
 /** Sign-in, OIDC callback, invite acceptance and first-organization setup. */
 import { zodResolver } from "@hookform/resolvers/zod";
+import { Link, useNavigate, useSearch } from "@tanstack/react-router";
 import {
   ApiError,
   getGetMeQueryKey,
   useAcceptInvite,
   useCreateOrganization,
 } from "@tesseract/api-client";
-import { Link, useNavigate, useSearch } from "@tanstack/react-router";
 import { Box, Building2, Loader2, LogIn, MailCheck } from "lucide-react";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
@@ -23,7 +23,15 @@ import { safeRedirect } from "@/router";
 
 const INVITE_KEY = "tesseract.pending-invite";
 
-function AuthLayout({ title, description, children }: { title: string; description?: ReactNode; children: ReactNode }) {
+function AuthLayout({
+  title,
+  description,
+  children,
+}: {
+  title: string;
+  description?: ReactNode;
+  children: ReactNode;
+}) {
   return (
     <div className="grid min-h-dvh place-items-center bg-background px-4 py-10">
       <div className="w-full max-w-sm">
@@ -137,7 +145,10 @@ export function OidcCallbackPage() {
           </Button>
         </>
       ) : (
-        <Loader2 className="mx-auto size-5 animate-spin text-muted-foreground" aria-label="Loading" />
+        <Loader2
+          className="mx-auto size-5 animate-spin text-muted-foreground"
+          aria-label="Loading"
+        />
       )}
     </AuthLayout>
   );
@@ -172,7 +183,10 @@ export function InvitePage() {
 
   if (!token) {
     return (
-      <AuthLayout title="Invite link incomplete" description="Ask your admin to send the link again.">
+      <AuthLayout
+        title="Invite link incomplete"
+        description="Ask your admin to send the link again."
+      >
         <Button asChild variant="outline" className="w-full">
           <Link to="/">Go to Tesseract</Link>
         </Button>
@@ -211,7 +225,11 @@ export function InvitePage() {
         </p>
       ) : null}
       <div className="grid gap-2">
-        <Button size="lg" loading={accept.isPending} onClick={() => accept.mutate({ data: { token } })}>
+        <Button
+          size="lg"
+          loading={accept.isPending}
+          onClick={() => accept.mutate({ data: { token } })}
+        >
           <MailCheck /> Accept invite
         </Button>
         {err?.status === 403 ? (
@@ -261,7 +279,11 @@ export function OnboardingPage() {
         className="grid gap-4"
         noValidate
       >
-        <Field label="Organization name" htmlFor="org-name" error={form.formState.errors.name?.message}>
+        <Field
+          label="Organization name"
+          htmlFor="org-name"
+          error={form.formState.errors.name?.message}
+        >
           <Input
             id="org-name"
             placeholder="Acme Platform Team"
@@ -274,7 +296,8 @@ export function OnboardingPage() {
           <Building2 /> Create organization
         </Button>
         <p className="text-xs text-muted-foreground">
-          A demo cloud project with sample resources is added automatically, so you can explore right away.
+          A demo cloud project with sample resources is added automatically, so you can explore
+          right away.
         </p>
         <Button type="button" variant="ghost" onClick={() => void signOut()}>
           Sign out

@@ -1,5 +1,7 @@
 /** Organization settings: name, members and roles, invites, API keys, integrations. */
 import { zodResolver } from "@hookform/resolvers/zod";
+import { useNavigate, useSearch } from "@tanstack/react-router";
+import { createColumnHelper } from "@tanstack/react-table";
 import {
   type ApiKey,
   getGetMeQueryKey,
@@ -19,8 +21,6 @@ import {
   useUpdateOrganization,
 } from "@tesseract/api-client";
 import { MemberRole } from "@tesseract/shared";
-import { useNavigate, useSearch } from "@tanstack/react-router";
-import { createColumnHelper } from "@tanstack/react-table";
 import { KeyRound, LogOut, MailPlus, Plus, UserMinus, Users } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
@@ -52,12 +52,18 @@ const ROLE_HELP: Record<MemberRole, string> = {
 
 const SLACK_RESULT: Record<(typeof SLACK_RESULTS)[number], () => void> = {
   connected: () =>
-    toast.success("Slack connected", { description: "Add a channel below to start receiving messages." }),
+    toast.success("Slack connected", {
+      description: "Add a channel below to start receiving messages.",
+    }),
   cancelled: () => toast.info("Slack connection cancelled"),
   expired: () =>
-    toast.error("Slack connection expired", { description: "That took too long or the link was reused. Try again." }),
+    toast.error("Slack connection expired", {
+      description: "That took too long or the link was reused. Try again.",
+    }),
   error: () =>
-    toast.error("Couldn't connect Slack", { description: "Only admins can connect it. Try again, or check the API log." }),
+    toast.error("Couldn't connect Slack", {
+      description: "Only admins can connect it. Try again, or check the API log.",
+    }),
 };
 
 export function SettingsPage() {
@@ -77,7 +83,10 @@ export function SettingsPage() {
   return (
     <Page className="max-w-5xl">
       <PageHeader title="Settings" description="Your organization, who can access it and how." />
-      <Tabs value={tab} onValueChange={(v) => void navigate({ search: { tab: v as Tab }, replace: true })}>
+      <Tabs
+        value={tab}
+        onValueChange={(v) => void navigate({ search: { tab: v as Tab }, replace: true })}
+      >
         <TabsList>
           <TabsTrigger value="organization">Organization</TabsTrigger>
           <TabsTrigger value="members">Members</TabsTrigger>
@@ -111,7 +120,12 @@ export function SettingsPage() {
 
 // ─── Shared bits ──────────────────────────────────────────────────────────────
 
-function RoleSelect(props: { id: string; value?: MemberRole; onChange?: (r: MemberRole) => void; disabled?: boolean }) {
+function RoleSelect(props: {
+  id: string;
+  value?: MemberRole;
+  onChange?: (r: MemberRole) => void;
+  disabled?: boolean;
+}) {
   return (
     <Select
       id={props.id}
@@ -163,7 +177,12 @@ function OrganizationTab() {
   });
 
   if (org.error) return <ErrorPanel error={org.error} className="mx-0" />;
-  if (!org.data) return <Card><SkeletonRows rows={3} /></Card>;
+  if (!org.data)
+    return (
+      <Card>
+        <SkeletonRows rows={3} />
+      </Card>
+    );
 
   return (
     <div className="grid gap-4">
@@ -176,9 +195,18 @@ function OrganizationTab() {
             onSubmit={form.handleSubmit((data) => update.mutate({ data }))}
           >
             <Field label="Name" htmlFor="org-name" error={form.formState.errors.name?.message}>
-              <Input id="org-name" disabled={!canEdit} aria-invalid={Boolean(form.formState.errors.name)} {...form.register("name")} />
+              <Input
+                id="org-name"
+                disabled={!canEdit}
+                aria-invalid={Boolean(form.formState.errors.name)}
+                {...form.register("name")}
+              />
             </Field>
-            <Field label="Slug" htmlFor="org-slug" hint="Used in URLs and the API. Set when the organization was created.">
+            <Field
+              label="Slug"
+              htmlFor="org-slug"
+              hint="Used in URLs and the API. Set when the organization was created."
+            >
               <Input id="org-slug" value={org.data.slug} readOnly disabled className="num" />
             </Field>
             <p className="text-xs text-muted-foreground">
@@ -195,7 +223,10 @@ function OrganizationTab() {
         </CardContent>
       </Card>
       <Card>
-        <CardHeader title="Leave organization" description="You lose access right away. An admin can invite you back." />
+        <CardHeader
+          title="Leave organization"
+          description="You lose access right away. An admin can invite you back."
+        />
         <CardContent>
           <ConfirmButton
             variant="outline"
@@ -253,7 +284,9 @@ function MembersTab() {
               </Badge>
             ) : null}
           </div>
-          {c.row.original.name ? <div className="truncate text-xs text-muted-foreground">{c.row.original.email}</div> : null}
+          {c.row.original.name ? (
+            <div className="truncate text-xs text-muted-foreground">{c.row.original.email}</div>
+          ) : null}
         </div>
       ),
     }),
@@ -276,7 +309,11 @@ function MembersTab() {
       cell: (c) => (c.getValue() ? ago(c.getValue()) : "Never"),
       meta: { hideOnMobile: true },
     }),
-    memberCol.accessor("joinedAt", { header: "Joined", cell: (c) => dateTime(c.getValue()), meta: { hideOnMobile: true } }),
+    memberCol.accessor("joinedAt", {
+      header: "Joined",
+      cell: (c) => dateTime(c.getValue()),
+      meta: { hideOnMobile: true },
+    }),
     memberCol.display({
       id: "remove",
       header: "",
@@ -289,7 +326,9 @@ function MembersTab() {
             description="They lose access right away. Their past approvals stay in the audit trail."
             confirm="Remove member"
             pending={remove.isPending}
-            onConfirm={(close) => remove.mutate({ userId: c.row.original.userId }, { onSuccess: close })}
+            onConfirm={(close) =>
+              remove.mutate({ userId: c.row.original.userId }, { onSuccess: close })
+            }
           />
         ) : null,
       meta: { className: "w-px text-right" },
@@ -330,7 +369,12 @@ function MembersTab() {
 
 const InviteForm = z.object({ email: z.email("Enter an email address"), role: MemberRole });
 
-const INVITE_TONE = { pending: "warning", accepted: "success", revoked: "neutral", expired: "neutral" } as const;
+const INVITE_TONE = {
+  pending: "warning",
+  accepted: "success",
+  revoked: "neutral",
+  expired: "neutral",
+} as const;
 const inviteCol = createColumnHelper<Invite>();
 
 function InvitesTab() {
@@ -345,7 +389,10 @@ function InvitesTab() {
     },
   });
   const columns = [
-    inviteCol.accessor("email", { header: "Email", cell: (c) => <span className="font-medium">{c.getValue()}</span> }),
+    inviteCol.accessor("email", {
+      header: "Email",
+      cell: (c) => <span className="font-medium">{c.getValue()}</span>,
+    }),
     inviteCol.accessor("role", { header: "Role", cell: (c) => humanize(c.getValue()) }),
     inviteCol.accessor("status", {
       header: "Status",
@@ -392,7 +439,13 @@ function InvitesTab() {
           data={invites.data.data}
           getRowId={(i) => i.id}
           initialSort={[{ id: "expiresAt", desc: true }]}
-          empty={<EmptyState icon={MailPlus} title="No invites" description="Invite teammates to approve actions or view costs." />}
+          empty={
+            <EmptyState
+              icon={MailPlus}
+              title="No invites"
+              description="Invite teammates to approve actions or view costs."
+            />
+          }
         />
       )}
     </Card>
@@ -445,9 +498,19 @@ function CreateInviteDialog() {
             </div>
           </>
         ) : (
-          <form className="grid gap-4" noValidate onSubmit={form.handleSubmit((data) => create.mutate({ data }))}>
+          <form
+            className="grid gap-4"
+            noValidate
+            onSubmit={form.handleSubmit((data) => create.mutate({ data }))}
+          >
             <Field label="Email" htmlFor="inv-email" error={form.formState.errors.email?.message}>
-              <Input id="inv-email" type="email" autoFocus aria-invalid={Boolean(form.formState.errors.email)} {...form.register("email")} />
+              <Input
+                id="inv-email"
+                type="email"
+                autoFocus
+                aria-invalid={Boolean(form.formState.errors.email)}
+                {...form.register("email")}
+              />
             </Field>
             <Field label="Role" htmlFor="inv-role" hint={ROLE_HELP[role]}>
               <Select id="inv-role" {...form.register("role")}>
@@ -507,11 +570,23 @@ function ApiKeysTab() {
       ),
     }),
     keyCol.accessor("role", { header: "Role", cell: (c) => humanize(c.getValue()) }),
-    keyCol.accessor((k) => (k.revokedAt ? "revoked" : k.expiresAt && Date.parse(k.expiresAt) < Date.now() ? "expired" : "active"), {
-      id: "state",
-      header: "Status",
-      cell: (c) => <Badge tone={c.getValue() === "active" ? "success" : "neutral"}>{humanize(c.getValue())}</Badge>,
-    }),
+    keyCol.accessor(
+      (k) =>
+        k.revokedAt
+          ? "revoked"
+          : k.expiresAt && Date.parse(k.expiresAt) < Date.now()
+            ? "expired"
+            : "active",
+      {
+        id: "state",
+        header: "Status",
+        cell: (c) => (
+          <Badge tone={c.getValue() === "active" ? "success" : "neutral"}>
+            {humanize(c.getValue())}
+          </Badge>
+        ),
+      },
+    ),
     keyCol.accessor("lastUsedAt", {
       header: "Last used",
       cell: (c) => (c.getValue() ? ago(c.getValue()) : "Never"),
@@ -609,12 +684,26 @@ function CreateKeyDialog() {
             noValidate
             onSubmit={form.handleSubmit((v) =>
               create.mutate({
-                data: { name: v.name, role: v.role, expiresInDays: v.expiresInDays === "" ? undefined : v.expiresInDays },
+                data: {
+                  name: v.name,
+                  role: v.role,
+                  expiresInDays: v.expiresInDays === "" ? undefined : v.expiresInDays,
+                },
               }),
             )}
           >
-            <Field label="Name" htmlFor="key-name" hint="What uses it, e.g. “CI deploy check”." error={e.name?.message}>
-              <Input id="key-name" autoFocus aria-invalid={Boolean(e.name)} {...form.register("name")} />
+            <Field
+              label="Name"
+              htmlFor="key-name"
+              hint="What uses it, e.g. “CI deploy check”."
+              error={e.name?.message}
+            >
+              <Input
+                id="key-name"
+                autoFocus
+                aria-invalid={Boolean(e.name)}
+                {...form.register("name")}
+              />
             </Field>
             <Field label="Role" htmlFor="key-role">
               <Select id="key-role" {...form.register("role")}>
@@ -625,8 +714,20 @@ function CreateKeyDialog() {
                 ))}
               </Select>
             </Field>
-            <Field label="Expires after (days)" htmlFor="key-exp" hint="Leave empty for no expiry." error={e.expiresInDays?.message}>
-              <Input id="key-exp" type="number" min={1} max={365} inputMode="numeric" {...form.register("expiresInDays")} />
+            <Field
+              label="Expires after (days)"
+              htmlFor="key-exp"
+              hint="Leave empty for no expiry."
+              error={e.expiresInDays?.message}
+            >
+              <Input
+                id="key-exp"
+                type="number"
+                min={1}
+                max={365}
+                inputMode="numeric"
+                {...form.register("expiresInDays")}
+              />
             </Field>
             <div className="flex justify-end gap-2">
               <DialogClose asChild>

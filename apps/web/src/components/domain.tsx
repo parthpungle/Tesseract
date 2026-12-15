@@ -103,7 +103,13 @@ export function ResourceCell({
 }
 
 /** Label/value rows for detail panels. Values are mono when they are numbers. */
-export function KeyValues({ items, className }: { items: [string, ReactNode][]; className?: string }) {
+export function KeyValues({
+  items,
+  className,
+}: {
+  items: [string, ReactNode][];
+  className?: string;
+}) {
   return (
     <dl className={cn("grid grid-cols-[minmax(8rem,auto)_1fr] gap-x-4 gap-y-2 text-sm", className)}>
       {items.map(([label, value]) => (
@@ -117,7 +123,15 @@ export function KeyValues({ items, className }: { items: [string, ReactNode][]; 
 }
 
 /** A titled block inside a detail sheet. */
-export function SheetSection({ title, children, className }: { title: string; children: ReactNode; className?: string }) {
+export function SheetSection({
+  title,
+  children,
+  className,
+}: {
+  title: string;
+  children: ReactNode;
+  className?: string;
+}) {
   return (
     <section className={cn("border-b border-border py-4 first:pt-0 last:border-0", className)}>
       <h3 className="eyebrow mb-2">{title}</h3>

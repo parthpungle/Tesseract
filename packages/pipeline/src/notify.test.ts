@@ -179,7 +179,10 @@ describe("notifications", () => {
     );
 
     // Someone approves it in the web app; the API then queues execute + notify.
-    await db.update(actions).set({ status: "approved", decidedBy: userId }).where(eq(actions.id, action.id));
+    await db
+      .update(actions)
+      .set({ status: "approved", decidedBy: userId })
+      .where(eq(actions.id, action.id));
     await db.insert(actionEvents).values({
       orgId,
       actionId: action.id,

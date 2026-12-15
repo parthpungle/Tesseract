@@ -259,8 +259,8 @@ export function InviteEmail(p: InviteEmailProps) {
       </p>
       <ButtonLink href={p.acceptUrl}>Accept invite</ButtonLink>
       <p style={st.small}>
-        The link works once and expires {expiry(p.expiresAt)}. If you weren't expecting this,
-        ignore it.
+        The link works once and expires {expiry(p.expiresAt)}. If you weren't expecting this, ignore
+        it.
       </p>
     </Layout>
   );

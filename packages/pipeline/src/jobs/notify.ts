@@ -88,7 +88,8 @@ export function notifyingPublisher(
     publish(orgId, event) {
       inner.publish(orgId, event);
       const n = notifyEventFor(event);
-      if (n) queue.add("notify", { orgId, event: n }, { attempts: 4, backoffMs: 10_000 }).catch(onError);
+      if (n)
+        queue.add("notify", { orgId, event: n }, { attempts: 4, backoffMs: 10_000 }).catch(onError);
     },
   };
 }
@@ -116,7 +117,11 @@ export function targetFor(
   switch (channel.kind) {
     case "slack":
       if (!integration?.secret) throw new Error("Slack channel has no connected workspace");
-      return { kind: "slack", channel: channel.target, botToken: s.secrets.open(integration.secret) };
+      return {
+        kind: "slack",
+        channel: channel.target,
+        botToken: s.secrets.open(integration.secret),
+      };
     case "teams": {
       const serviceUrl = channel.config.serviceUrl;
       if (typeof serviceUrl !== "string") throw new Error("Teams channel has no service URL");
@@ -173,7 +178,10 @@ export async function notify(ctx: Ctx, orgId: string, event: NotifyEvent, job: J
     try {
       target = targetFor(s, channel, integration);
     } catch (err) {
-      ctx.logger.warn({ channelId: channel.id, err: errMessage(err) }, "notification channel unusable");
+      ctx.logger.warn(
+        { channelId: channel.id, err: errMessage(err) },
+        "notification channel unusable",
+      );
       continue;
     }
 
@@ -190,7 +198,10 @@ export async function notify(ctx: Ctx, orgId: string, event: NotifyEvent, job: J
         counts.updated++;
       } catch (err) {
         // Not retried: the next status change renders the card again.
-        ctx.logger.warn({ channelId: channel.id, err: errMessage(err) }, "notification update failed");
+        ctx.logger.warn(
+          { channelId: channel.id, err: errMessage(err) },
+          "notification update failed",
+        );
       }
       continue;
     }
@@ -320,7 +331,13 @@ async function loadSubject(
   };
 }
 
-const VIA = { user: "web", slack: "slack", teams: "teams", api_key: "api_key", system: "system" } as const;
+const VIA = {
+  user: "web",
+  slack: "slack",
+  teams: "teams",
+  api_key: "api_key",
+  system: "system",
+} as const;
 
 /** Who approved or rejected the action, from its audit trail. */
 async function loadDecision(tx: Tx, orgId: string, actionId: string): Promise<Decision | null> {
