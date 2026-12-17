@@ -9,7 +9,7 @@ design (Terraform on GCP: Cloud Run, Cloud SQL, Memorystore) stays in
 | Web (`apps/web`) | Cloudflare Pages | Static build, never sleeps |
 | API + pipeline (`apps/api`) | Render free web service | `WORKER_MODE=embedded`: the worker runs in the API process, so no Redis and no separate worker. Sleeps after 15 min without traffic (the uptime ping below keeps it awake) |
 | ML (`services/ml`) | Hugging Face Space (Docker, CPU basic) | Sleeps after ~48 h without traffic |
-| Database | Neon free Postgres | TimescaleDB isn't available; the migration skips it and the tables stay plain |
+| Database | Neon free Postgres | Neon's TimescaleDB is the Apache build (no retention policies or continuous aggregates); the migration detects that and keeps plain tables |
 | Sign-in | Auth0 free | Email/password and Google |
 | Images | GitHub Container Registry | Free for public repos |
 | CI/CD | GitHub Actions: [`ci.yml`](../.github/workflows/ci.yml) → [`deploy-free.yml`](../.github/workflows/deploy-free.yml) | Free for public repos |
@@ -162,7 +162,7 @@ Run **Actions → Deploy → Run workflow**. Then:
 ## Limits to know
 
 - First request after Render or the Space slept takes 30–60 s. With UptimeRobot this shouldn't happen.
-- Neon free storage is small (about 0.5 GB). Without TimescaleDB there's no automatic metric retention, so watch the usage page in Neon's console.
+- Neon free storage is small (about 0.5 GB). Neon ships the Apache build of TimescaleDB, so the migration keeps plain tables and the pipeline's prune job deletes metrics older than 30 days.
 - Render free has 512 MB of RAM. If the API restarts with out-of-memory errors in Render's logs, that's the limit.
 - ML models live in `/tmp` and are retrained after the Space restarts.
 - The GitHub `NEON_OWNER_DATABASE_URL` secret is the database owner; the API itself only ever uses the app role.

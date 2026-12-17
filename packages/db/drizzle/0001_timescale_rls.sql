@@ -1,16 +1,26 @@
 -- Custom migration: TimescaleDB time-series setup + Row-Level Security.
 --
 -- TimescaleDB is optional. On plain Postgres (or PGlite in tests) the
--- time-series tables stay ordinary tables and the worker must prune old
--- metrics itself (phase 3). Continuous aggregates are created WITH NO DATA
--- because the migrator runs inside a transaction; their refresh policies
--- backfill them.
+-- time-series tables stay ordinary tables and the worker prunes old metrics
+-- itself. The same applies to the Apache-licensed build some hosts ship
+-- (Neon): it has no retention policies or continuous aggregates. Continuous
+-- aggregates are created WITH NO DATA because the migrator runs inside a
+-- transaction; their refresh policies backfill them.
 
 DO $$
+DECLARE
+  preinstalled boolean := EXISTS (SELECT 1 FROM pg_extension WHERE extname = 'timescaledb');
 BEGIN
   IF EXISTS (SELECT 1 FROM pg_available_extensions WHERE name = 'timescaledb') THEN
     CREATE EXTENSION IF NOT EXISTS timescaledb;
+  END IF;
 
+  IF coalesce(current_setting('timescaledb.license', true), '') <> 'timescale' THEN
+    IF NOT preinstalled THEN
+      DROP EXTENSION IF EXISTS timescaledb;
+    END IF;
+    RAISE NOTICE 'timescaledb (community license) not available: metrics and cost_samples remain plain tables';
+  ELSE
     PERFORM create_hypertable('metrics', by_range('time', INTERVAL '1 day'),
       if_not_exists => TRUE, migrate_data => TRUE);
     PERFORM create_hypertable('cost_samples', by_range('time', INTERVAL '7 days'),
@@ -47,8 +57,6 @@ BEGIN
     PERFORM add_continuous_aggregate_policy('cost_daily',
       start_offset => INTERVAL '35 days', end_offset => INTERVAL '1 day',
       schedule_interval => INTERVAL '1 hour', if_not_exists => TRUE);
-  ELSE
-    RAISE NOTICE 'timescaledb not available: metrics and cost_samples remain plain tables';
   END IF;
 END $$;
 --> statement-breakpoint
