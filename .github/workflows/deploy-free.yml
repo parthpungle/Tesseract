@@ -2,16 +2,16 @@ name: Deploy (free tier)
 
 # Free-tier hosting for the live demo (see docs/DEPLOY_FREE.md):
 #   api  → image on GitHub Container Registry, migrations on Neon, Render web service
-#   ml   → Hugging Face Space (Docker)
+#   ml   → image on GitHub Container Registry, a second Render web service
 #   web  → Cloudflare Pages
 # Called from deploy.yml after CI passes, when the repository variable
 # FREE_DEPLOY is "true". Each job skips its last step until its secrets exist,
 # so the first run (before the hosts are set up) still publishes the images.
 #
-# Repository variables: FREE_DEPLOY, API_URL, WEB_PAGES_PROJECT, HF_SPACE,
+# Repository variables: FREE_DEPLOY, API_URL, WEB_PAGES_PROJECT,
 #   VITE_OIDC_AUTHORITY, VITE_OIDC_CLIENT_ID, VITE_OIDC_AUDIENCE, APP_DB_ROLE (optional)
-# Repository secrets: NEON_OWNER_DATABASE_URL, RENDER_DEPLOY_HOOK_URL, HF_TOKEN,
-#   CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID
+# Repository secrets: NEON_OWNER_DATABASE_URL, RENDER_DEPLOY_HOOK_URL,
+#   RENDER_ML_DEPLOY_HOOK_URL, CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID
 on:
   workflow_call:
   workflow_dispatch:
@@ -75,35 +75,46 @@ jobs:
           echo "Render is deploying $IMAGE"
 
   ml:
-    name: ML → Hugging Face Space
+    name: ML → Render
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      packages: write
     steps:
       - uses: actions/checkout@v5
 
-      # A Space is a git repo whose README front matter configures it; the
-      # service's own README follows the front matter.
-      - name: Push to the Space
+      - name: Image name
+        id: image
+        run: echo "name=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/tesseract-ml" >> "$GITHUB_OUTPUT"
+
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - uses: docker/setup-buildx-action@v3
+
+      - name: Build and push
+        uses: docker/build-push-action@v6
+        with:
+          context: services/ml
+          build-args: |
+            APP_VERSION=${{ github.sha }}
+          tags: ${{ steps.image.outputs.name }}:${{ github.sha }},${{ steps.image.outputs.name }}:latest
+          push: true
+          cache-from: type=gha,scope=ml
+
+      # Render sets PORT; the image's CMD listens on it.
+      - name: Deploy to Render
         env:
-          HF_TOKEN: ${{ secrets.HF_TOKEN }}
-          HF_SPACE: ${{ vars.HF_SPACE }}
+          HOOK: ${{ secrets.RENDER_ML_DEPLOY_HOOK_URL }}
+          IMAGE: ${{ steps.image.outputs.name }}:${{ github.sha }}
         run: |
-          if [ -z "$HF_TOKEN" ] || [ -z "$HF_SPACE" ]; then echo "HF_TOKEN or HF_SPACE not set; skipping"; exit 0; fi
-          git clone --depth 1 "https://user:${HF_TOKEN}@huggingface.co/spaces/${HF_SPACE}" space
-          find space -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
-          rsync -a --exclude .venv --exclude __pycache__ --exclude models --exclude .env \
-            --exclude .pytest_cache --exclude .ruff_cache --exclude tests services/ml/ space/
-          {
-            printf -- '---\ntitle: Tesseract ML\nsdk: docker\napp_port: 8080\npinned: false\n---\n\n'
-            cat services/ml/README.md
-          } > space/README.md
-          cd space
-          git config user.name "github-actions"
-          git config user.email "github-actions@users.noreply.github.com"
-          git add -A
-          git diff --cached --quiet && { echo "No changes"; exit 0; }
-          git commit -q -m "Deploy ${GITHUB_SHA::7}"
-          git push -q origin HEAD:main
+          if [ -z "$HOOK" ]; then echo "RENDER_ML_DEPLOY_HOOK_URL not set; skipping"; exit 0; fi
+          curl -fsS -G "$HOOK" --data-urlencode "imgURL=$IMAGE" > /dev/null
+          echo "Render is deploying $IMAGE"
 
   web:
     name: Web → Cloudflare Pages

@@ -101,7 +101,7 @@ The API, worker and ML service export OpenTelemetry traces and metrics over OTLP
 - **Images:** `docker/node.Dockerfile` (API and worker), `docker/web.Dockerfile` (ops console on nginx) and `services/ml/Dockerfile`. Build them from the repository root; the commands are in each file's header.
 - **Infrastructure:** [infra/terraform](infra/terraform/README.md) creates the stack on Google Cloud: Cloud Run (API, worker, ML, web, a migrate job), Cloud SQL for PostgreSQL 16 (or an external Timescale), Memorystore Redis, Secret Manager, Artifact Registry and a GCS bucket for models.
 - **CI/CD:** [`.github/workflows/ci.yml`](.github/workflows/ci.yml) runs on pull requests: typecheck, tests and Biome for TypeScript, pytest and Ruff for the ML service, the four image builds, and `terraform validate`. [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml) runs the same checks on `main`, then, once the repository has the deploy variables, pushes images, runs migrations and rolls out each Cloud Run service. It authenticates with Workload Identity Federation (no stored keys).
-- **Free-tier demo:** [docs/DEPLOY_FREE.md](docs/DEPLOY_FREE.md) runs the app for $0: Cloudflare Pages (web), Render (API with the embedded pipeline, no Redis), a Hugging Face Space (ML), Neon (Postgres) and Auth0 (sign-in), deployed by [`.github/workflows/deploy-free.yml`](.github/workflows/deploy-free.yml) when `FREE_DEPLOY=true`.
+- **Free-tier demo:** [docs/DEPLOY_FREE.md](docs/DEPLOY_FREE.md) runs the app for $0: Cloudflare Pages (web), Render (API with the embedded pipeline, no Redis, plus the ML service), Neon (Postgres) and Auth0 (sign-in), deployed by [`.github/workflows/deploy-free.yml`](.github/workflows/deploy-free.yml) when `FREE_DEPLOY=true`.
 
 ## Testing and linting
 
@@ -122,7 +122,7 @@ corepack pnpm lint:ml    # Ruff check and format
 - [apps/web/README.md](apps/web/README.md): the ops console
 - [packages/cloud/README.md](packages/cloud/README.md): cloud adapters, credentials and permissions
 - [infra/terraform/README.md](infra/terraform/README.md): deploying to Google Cloud
-- [docs/DEPLOY_FREE.md](docs/DEPLOY_FREE.md): free-tier live demo (Render, Neon, Hugging Face, Cloudflare Pages, Auth0)
+- [docs/DEPLOY_FREE.md](docs/DEPLOY_FREE.md): free-tier live demo (Render, Neon, Cloudflare Pages, Auth0)
 - [docs/STACK_PLAN.md](docs/STACK_PLAN.md): the plan behind the rebuild
 
 ## Legacy code

@@ -1,10 +1,11 @@
-# Render Blueprint for the free-tier demo API (docs/DEPLOY_FREE.md).
-# The image comes from GitHub Container Registry; .github/workflows/deploy-free.yml
-# pushes a new one and triggers the deploy hook with its SHA tag.
+# Render Blueprint for the free-tier demo: the API and the ML service
+# (docs/DEPLOY_FREE.md). Images come from GitHub Container Registry;
+# .github/workflows/deploy-free.yml pushes new ones and triggers each service's
+# deploy hook with the SHA tag.
 #
 # No Redis: WORKER_MODE=embedded runs the pipeline (collect, detect, act) in
-# this process. Values marked `sync: false` are asked for when the Blueprint is
-# created; see the doc for what each one is.
+# the API process. Values marked `sync: false` are asked for when the Blueprint
+# is created; see the doc for what each one is.
 services:
   - type: web
     name: tesseract-api
@@ -36,7 +37,7 @@ services:
         sync: false
       - key: AUTH_AUDIENCE
         sync: false
-      # https://<user>-<space>.hf.space and the Space's ML_SERVICE_TOKEN.
+      # https://tesseract-ml.onrender.com and the same token as tesseract-ml.
       - key: ML_SERVICE_URL
         sync: false
       - key: ML_SERVICE_TOKEN
@@ -48,6 +49,31 @@ services:
         sync: false
       # https://tesseract-api.onrender.com (or whatever Render assigns)
       - key: PUBLIC_API_URL
+        sync: false
+      # Optional monitoring; leave empty to turn off.
+      - key: SENTRY_DSN
+        sync: false
+      - key: OTEL_EXPORTER_OTLP_ENDPOINT
+        sync: false
+      - key: OTEL_EXPORTER_OTLP_HEADERS
+        sync: false
+
+  - type: web
+    name: tesseract-ml
+    runtime: image
+    image:
+      url: ghcr.io/parthpungle/tesseract-ml:latest
+    plan: free
+    region: oregon
+    healthCheckPath: /health
+    envVars:
+      # The free plan has no disk: models are retrained after a restart.
+      - key: MODEL_STORE_URL
+        value: /tmp/models
+      # Random strings (see the doc). ML_SERVICE_TOKEN must match the API's.
+      - key: ML_SERVICE_TOKEN
+        sync: false
+      - key: MODEL_STORE_KEY
         sync: false
       # Optional monitoring; leave empty to turn off.
       - key: SENTRY_DSN
