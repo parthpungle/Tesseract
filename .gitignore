@@ -15,3 +15,6 @@ services/ml/models/
 .turbo/
 # Local .env files kept from the removed legacy client/
 .legacy-env/
+
+# Local chat handoff notes
+CONTEXT_HANDOFF.md
