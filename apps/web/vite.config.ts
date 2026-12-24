@@ -11,7 +11,11 @@ export default defineConfig(({ mode }) => {
   const api = env.VITE_DEV_API_PROXY ?? "http://localhost:4100";
   return {
     plugins: [react(), tailwindcss()],
-    resolve: { alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) } },
+    resolve: {
+      alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) },
+      // The provider here and the hooks in @tesseract/api-client must share one copy.
+      dedupe: ["react", "react-dom", "@tanstack/react-query"],
+    },
     server: {
       port: 5173,
       proxy: {
